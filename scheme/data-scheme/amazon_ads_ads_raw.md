@@ -4,7 +4,7 @@
 - Available in: Amazon Ads
 - Data scheme index: ../data-scheme.md
 
-Snapshots of Amazon Ads ad configuration and creative settings. Rows are identified by ad, ad product, and ad type. Includes archived, enabled, and paused ads. Snapshots are refreshed every 48 hours. Live entity state can be obtained using Actions.
+Snapshots of Amazon Ads ad configuration and creative settings. Rows are identified by ad, ad product, and ad type. Includes archived, enabled, and paused ads. Also includes enabled and paused customer action ads, such as Review Requests, which have ad_customer_action_type set. Snapshots are refreshed every 48 hours. Live entity state can be obtained using Actions.
 
 - Source type: `AMAZON_ADS`
 - Source ID: `d78c8d084a149700169a6acec6fc7c76c06849a4ee60e376eeb4b77e12c81595`
@@ -29,7 +29,7 @@ Snapshots of Amazon Ads ad configuration and creative settings. Rows are identif
 
 actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
 
-## Columns (33)
+## Columns (35)
 
 - `marketplace_id` (`TEXT`, required) — Amazon provided ID that represents a specific country where the Seller or Vendor operates.
 - `marketplace_country_code` (`TEXT`, required) — ISO country code for the Amazon marketplace.
@@ -64,6 +64,8 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `ad_creative_custom_images` (`JSON`, nullable) — Same as JSON payload from Amazon Ads API.
 - `ad_creative_videos` (`JSON`, nullable) — Same as JSON payload from Amazon Ads API.
 - `ad_creative_cards` (`JSON`, nullable) — Same as JSON payload from Amazon Ads API.
+- `ad_customer_action_type` (`TEXT`, nullable) — Action the ad asks shoppers to take. REVIEW_REQUEST marks a Review Requests ad, and its campaign is a Review Requests campaign. Null for other ads.
+- `ad_customer_action_asin` (`TEXT`, nullable) — ASIN the customer action ad asks shoppers about, such as the product to review.
 
 ---
 
