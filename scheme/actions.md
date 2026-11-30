@@ -1891,7 +1891,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 50 (API) / 25 (MCP)
-- Description: Add one Sponsored Products VIDEO ad extension to an existing product ad. Send one item per video. Finding no extension does not mean video creation is unavailable.
+- Description: Amazon does not support creating Sponsored Products VIDEO ad extensions through the Ads API, so DataDoe rejects this Action when you validate it and charges no AI Tokens. Attach the video in the Amazon Ads console.
 - Result: Created ad extension IDs and any item errors.
 
 #### `AMAZON_ADS_AD_EXTENSIONS_UPDATE`: Update ad extension
@@ -1945,9 +1945,9 @@ Amazon accepts up to 100 IDs in one ID filter (`campaignIdFilter`, `adGroupIdFil
 
 #### Guide: Sponsored Products feature videos
 
-Sponsored Products feature videos are ad extensions on an existing product ad. Use `AMAZON_ADS_AD_EXTENSIONS_ADD`, not `AMAZON_ADS_ADS_ADD`.
+Sponsored Products feature videos are ad extensions on an existing product ad. Amazon does not support creating them through the Ads API: it rejects every `AMAZON_ADS_AD_EXTENSIONS_ADD` request with `FIELD_VALUE_IS_EMPTY` and `ACTION_NOT_SUPPORTED`, even for a video that can be attached in the Amazon Ads console. DataDoe rejects the Action when you validate it, and it does not charge AI Tokens. Attach the video in the Amazon Ads console. Do not use `AMAZON_ADS_ADS_ADD` for it.
 
-Send one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: "SPONSORED_PRODUCTS"`, `adExtensionType: "VIDEO"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: "SINGLE_MARKETPLACE"`, and `marketplaces: ["US"]`.
+The request format below is kept for reference until Amazon documents a working create. Send one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: "SPONSORED_PRODUCTS"`, `adExtensionType: "VIDEO"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: "SINGLE_MARKETPLACE"`, and `marketplaces: ["US"]`.
 
 `adExtensionSettings.videoExtension` takes `videoType: "SPOTLIGHT"`, the registered `assetId` and `assetVersion`, and an optional feature title (`headline`, at most 3 words and 15 characters) and `description`. Amazon's create schema does not publish these video fields. DataDoe forwards them. A successful asset registration does not prove the video is approved for Sponsored Products. A read of existing extensions does not guarantee the next create is unique.
 

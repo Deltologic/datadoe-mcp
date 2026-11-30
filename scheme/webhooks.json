@@ -17883,7 +17883,8 @@
                         "users",
                         "service_accounts",
                         "security",
-                        "bigquery"
+                        "bigquery",
+                        "studio"
                       ]
                     },
                     "before": {
@@ -18295,7 +18296,8 @@
                     "users",
                     "service_accounts",
                     "security",
-                    "bigquery"
+                    "bigquery",
+                    "studio"
                   ]
                 },
                 {
