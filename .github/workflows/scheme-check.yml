@@ -1,11 +1,11 @@
-# Checks every day that scheme/ matches the public DataDoe specification and posts to Slack when it does not.
+# Checks every week that scheme/ matches the public DataDoe specification and posts to Slack when it does not.
 # Runs only from the default branch (schedule or manual dispatch), so pull requests from forks never get the Slack secret.
-name: Daily scheme check
+name: Weekly scheme check
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 7 * * *'
+    - cron: '5 7 * * 1'
       timezone: 'Europe/Warsaw'
 
 permissions:
