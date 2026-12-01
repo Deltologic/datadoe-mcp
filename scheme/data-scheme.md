@@ -1450,7 +1450,7 @@ Target performance by target and date. Sponsored Products includes keywords and 
 - Columns: 42
 - Markdown: data-scheme/amazon_ads_search_terms_by_campaign_by_date.md
 
-Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Not Brand Analytics search terms and not Search Query Performance.
+Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Attributed sales, orders and units use a seven-day click window for Sponsored Products and 14 days for Sponsored Brands. Not Brand Analytics search terms and not Search Query Performance.
 
 ### Search Term Impression Share
 
@@ -1458,7 +1458,7 @@ Customer search queries that matched an advertised keyword or product target, fo
 - Columns: 17
 - Markdown: data-scheme/amazon_ads_search_term_impression_share_by_date.md
 
-Daily account-wide search impression share and rank for Sponsored Products and Sponsored Brands. One row is one Ads connection, advertiser account, ad product, search term, date, and occurrence. A global advertiser account covers several marketplaces, and Amazon reports a search term once per marketplace without saying which one: a term with search_term_occurrences above 1 ran in several marketplaces of the account. Every Ads connection of the same advertiser account holds a copy of the account's rows; to count an account once across all sellers and vendors of the Organization, filter is_account_primary_copy = TRUE. Do not use that filter for one seller or vendor or a subset of them: the marked copy can belong to a connection outside the selection. marketplace_id is the marketplace of the connection that fetched the account's report, not of the row. impression_share is Amazon's percentage from 0% to 100%, not a ratio from 0 to 1. impression_share_rank is a positive whole number when Amazon sends it. Do not add shares or average ranks across dates, accounts, or search terms. This is not ad_top_of_search_impression_share on a keyword, and it is not amazon_ads_recommendation_snapshots. Sponsored Display, Sponsored Television, and Full-Funnel are not included. A product with no rows does not have 0% share. The first fetch covers the latest 30 completed days in the advertiser account's Ads reporting time zone. A refresh every two days covers the latest 21 completed days and replaces those days, including search terms that are no longer in the file and dates with no rows. Today is not included. The marketplace time zone is used only when the reporting time zone is not stored.
+Daily account-wide search impression share and rank for Sponsored Products and Sponsored Brands. One row is one Ads connection, advertiser account, ad product, search term, date, and occurrence. A global advertiser account covers several marketplaces, and Amazon reports a search term once per marketplace without saying which one: a term with search_term_occurrences above 1 ran in several marketplaces of the account. Every Ads connection of the same advertiser account holds a copy of the account's rows; to count an account once across all sellers and vendors of the Organization, filter is_account_primary_copy = TRUE. Do not use that filter for one seller or vendor or a subset of them: the marked copy can belong to a connection outside the selection. marketplace_id is the marketplace of the connection that fetched the account's report, not of the row. impression_share is Amazon's percentage from 0% to 100%, not a ratio from 0 to 1. impression_share_rank is a positive whole number when Amazon sends it. Do not add shares or average ranks across dates, accounts, or search terms. This is not ad_top_of_search_impression_share on a keyword, and it is not amazon_ads_recommendation_snapshots. Sponsored Display, Sponsored Television, and Full-Funnel are not included. A product with no rows does not have 0% share. The first fetch covers the latest 30 completed days in the advertiser account's Ads reporting time zone. A refresh every two days covers the latest 21 completed days and replaces those days, including search terms that are no longer in the file and dates with no rows. Today is not included. The marketplace time zone is used only when the reporting time zone is not stored. This is a premium table.
 
 ### Ad Profit by Target and Date
 
@@ -1543,10 +1543,10 @@ Snapshots of Amazon Ads ad group configuration and settings. Rows are identified
 ### Ads (raw)
 
 - Table name: `amazon_ads_ads_raw`
-- Columns: 33
+- Columns: 35
 - Markdown: data-scheme/amazon_ads_ads_raw.md
 
-Snapshots of Amazon Ads ad configuration and creative settings. Rows are identified by ad, ad product, and ad type. Includes archived, enabled, and paused ads. Snapshots are refreshed every 48 hours. Live entity state can be obtained using Actions.
+Snapshots of Amazon Ads ad configuration and creative settings. Rows are identified by ad, ad product, and ad type. Includes archived, enabled, and paused ads. Also includes enabled and paused customer action ads, such as Review Requests, which have ad_customer_action_type set. Snapshots are refreshed every 48 hours. Live entity state can be obtained using Actions.
 
 ### Ad Targets (raw)
 
@@ -1650,7 +1650,7 @@ Amazon Marketing Stream ad configuration events from dataset ads-campaign-manage
 - Columns: 18
 - Markdown: data-scheme/amazon_ads_ams_budget_usage.md
 
-Amazon Marketing Stream budget consumption events from dataset budget-usage.
+Amazon Marketing Stream budget consumption events from dataset budget-usage. A live budget usage Action can be newer than the latest stored event.
 
 ### AMS Campaign Diagnostics
 
@@ -1714,7 +1714,7 @@ Amazon Marketing Stream Sponsored Brands rich media / video engagement metrics.
 - Columns: 24
 - Markdown: data-scheme/amazon_ads_ams_sp_budget_recommendations.md
 
-Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee.
+Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee. A live recommendation Action can be newer than the latest stored event. Sponsored Brands and Sponsored Display recommendations are not in this table.
 
 ### Negative Keywords
 

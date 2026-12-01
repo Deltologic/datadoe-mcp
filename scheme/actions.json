@@ -58,13 +58,13 @@
       "guides": [
         {
           "id": "a-content-images",
-          "title": "A+ Content images",
-          "markdown": "To include images in A+ Content documents, upload files to the `APLUS_IMAGES` group first, then reference file UUIDs in image components inside `AMAZON_APLUS_CONTENT_ADD`, `AMAZON_APLUS_CONTENT_UPDATE`, or `AMAZON_APLUS_CONTENT_VALIDATE`."
+          "title": "A+ Content images and videos",
+          "markdown": "To include images in A+ Content documents, upload files to the `APLUS_IMAGES` group first, then reference file UUIDs in image components inside `AMAZON_APLUS_CONTENT_ADD`, `AMAZON_APLUS_CONTENT_UPDATE`, or `AMAZON_APLUS_CONTENT_VALIDATE`.\n\nTo add a Premium A+ video, upload an MP4 file of up to 200 MB to the `APLUS_VIDEOS` group and register it with `AMAZON_APLUS_MEDIA_ADD`. One Action uploads up to 3 videos. Use `uploadMode: UPLOAD_URL` in MCP `files_create` for videos."
         },
         {
           "id": "premium-a-and-brand-story",
           "title": "Premium A+ and Brand Story",
-          "markdown": "A+ Content Actions accept Standard (`STANDARD_*`), Premium (`PREMIUM_*`), and Brand Story (`BRAND_STORY_*`) modules. Keep one module family per document:\n\n- Standard and Premium documents use `contentType` `EBC` (sellers) or `EMC` (vendors) and take up to seven modules. Standard documents of vendors take up to five.\n- Brand Story documents use `contentType` `BrandStory`: exactly one `BRAND_STORY_IMAGE_WITH_LOGO` background module plus up to 19 cards, for sellers and vendors.\n\nPremium video modules (`PREMIUM_VIDEO_TEXT`, `PREMIUM_HERO_VIDEO`, `PREMIUM_VIDEO_IMAGE_CAROUSEL`) reference a video and its thumbnail by `videoMediaId` and `imageMediaId`. Register the pairing with `AMAZON_APLUS_MEDIA_ADD`: pass the existing video `mediaId`, its `descriptions` (one per locale), and a thumbnail image as an `APLUS_IMAGES` file, an existing media library path, or a `mediaId`. DataDoe does not upload video files. Amazon can take up to 48 hours to process a video; check its status with `AMAZON_APLUS_MEDIA_FIND`.\n\nYou can send `AMAZON_APLUS_CONTENT_FIND` output back to `AMAZON_APLUS_CONTENT_UPDATE` after your changes. Every image needs `imageCropSpecification`, except catalog images (`/images/I/…`) that Amazon fills in for ASIN cards.\n\nEach `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `data`. It maps each A+ media library image path, such as `aplus-media-library-service-media/…`, to a public image URL that you can open in a browser. It leaves out Brand Story and catalog image paths. Leave out `publicImageUrls` when you send the output to `AMAZON_APLUS_CONTENT_UPDATE`.\n\n`AMAZON_APLUS_CONTENT_FIND` skips documents with premium modules that Amazon SP-API does not expose. Those documents are listed under `skipped` and do not fail the Action."
+          "markdown": "A+ Content Actions accept Standard (`STANDARD_*`), Premium (`PREMIUM_*`), and Brand Story (`BRAND_STORY_*`) modules. Keep one module family per document:\n\n- Standard and Premium documents use `contentType` `EBC` (sellers) or `EMC` (vendors) and take up to seven modules. Standard documents of vendors take up to five.\n- Brand Story documents use `contentType` `BrandStory`: exactly one `BRAND_STORY_IMAGE_WITH_LOGO` background module plus up to 19 cards, for sellers and vendors.\n\nPremium video modules (`PREMIUM_VIDEO_TEXT`, `PREMIUM_HERO_VIDEO`, `PREMIUM_VIDEO_IMAGE_CAROUSEL`) reference a video and its thumbnail by `videoMediaId` and `imageMediaId`. Register a video with `AMAZON_APLUS_MEDIA_ADD`: pass an `APLUS_VIDEOS` file as `fileId` to upload a new video, or the `mediaId` of an existing one, plus `descriptions` (one per locale) and a thumbnail. The thumbnail can be an `APLUS_IMAGES` file, an existing media library path, or a `mediaId`. Amazon can take up to 48 hours to process a video; check its status with `AMAZON_APLUS_MEDIA_FIND`.\n\nYou can send `AMAZON_APLUS_CONTENT_FIND` output back to `AMAZON_APLUS_CONTENT_UPDATE` after your changes. Include `imageCropSpecification` on every image. FIND can omit it on catalog images (`/images/I/…`) for some ASIN cards. `PREMIUM_COMPARISON_SCROLLER` product images still need a crop, including catalog images. Amazon rejects the document when that crop is missing.\n\nEach `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `data`. It maps each A+ media library image path, such as `aplus-media-library-service-media/…`, to a public image URL that you can open in a browser. It leaves out Brand Story and catalog image paths. Leave out `publicImageUrls` when you send the output to `AMAZON_APLUS_CONTENT_UPDATE`.\n\n`AMAZON_APLUS_CONTENT_FIND` skips documents with premium modules that Amazon SP-API does not expose. Those documents are listed under `skipped` and do not fail the Action."
         }
       ]
     },
@@ -176,7 +176,7 @@
         {
           "id": "sponsored-products-video-extensions",
           "title": "Sponsored Products feature videos",
-          "markdown": "Sponsored Products feature videos are ad extensions on an existing product ad. Use `AMAZON_ADS_AD_EXTENSIONS_ADD`, not `AMAZON_ADS_ADS_ADD`.\n\nSend one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: \"SPONSORED_PRODUCTS\"`, `adExtensionType: \"VIDEO\"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: \"SINGLE_MARKETPLACE\"`, and `marketplaces: [\"US\"]`.\n\n`adExtensionSettings.videoExtension` takes `videoType: \"SPOTLIGHT\"`, the registered `assetId` and `assetVersion`, and an optional feature title (`headline`, at most 3 words and 15 characters) and `description`. Amazon's create schema does not publish these video fields. DataDoe forwards them. A successful asset registration does not prove the video is approved for Sponsored Products. A read of existing extensions does not guarantee the next create is unique.\n\n`AMAZON_ADS_AD_EXTENSIONS_UPDATE` enables or pauses an extension by `adExtensionId`. It does not change the video, title, or description, and it does not create a replacement. There is no remove Action. `AMAZON_ADS_AD_EXTENSIONS_FIND` returns the extensions that match the query, including `nextToken` when more remain. An empty list is a successful read.\n\n```json\n{\n  \"adExtensions\": [\n    {\n      \"adProduct\": \"SPONSORED_PRODUCTS\",\n      \"adExtensionType\": \"VIDEO\",\n      \"adGroupId\": \"ad-group-id\",\n      \"adId\": \"ad-id\",\n      \"state\": \"ENABLED\",\n      \"marketplaceScope\": \"SINGLE_MARKETPLACE\",\n      \"marketplaces\": [\"US\"],\n      \"adExtensionSettings\": {\n        \"videoExtension\": {\n          \"videoType\": \"SPOTLIGHT\",\n          \"assetId\": \"amzn1.assetlibrary.asset1.example\",\n          \"assetVersion\": \"version_v1\",\n          \"headline\": \"Soft texture\",\n          \"description\": \"Close-up of the product texture.\"\n        }\n      }\n    }\n  ]\n}\n```"
+          "markdown": "Sponsored Products feature videos are ad extensions on an existing product ad. Amazon does not support creating them through the Ads API: it rejects every `AMAZON_ADS_AD_EXTENSIONS_ADD` request with `FIELD_VALUE_IS_EMPTY` and `ACTION_NOT_SUPPORTED`, even for a video that can be attached in the Amazon Ads console. DataDoe rejects the Action when you validate it, and it does not charge AI Tokens. Attach the video in the Amazon Ads console. Do not use `AMAZON_ADS_ADS_ADD` for it.\n\nThe request format below is kept for reference until Amazon documents a working create. Send one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: \"SPONSORED_PRODUCTS\"`, `adExtensionType: \"VIDEO\"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: \"SINGLE_MARKETPLACE\"`, and `marketplaces: [\"US\"]`.\n\n`adExtensionSettings.videoExtension` takes `videoType: \"SPOTLIGHT\"`, the registered `assetId` and `assetVersion`, and an optional feature title (`headline`, at most 3 words and 15 characters) and `description`. Amazon's create schema does not publish these video fields. DataDoe forwards them. A successful asset registration does not prove the video is approved for Sponsored Products. A read of existing extensions does not guarantee the next create is unique.\n\n`AMAZON_ADS_AD_EXTENSIONS_UPDATE` enables or pauses an extension by `adExtensionId`. It does not change the video, title, or description, and it does not create a replacement. There is no remove Action. `AMAZON_ADS_AD_EXTENSIONS_FIND` returns the extensions that match the query, including `nextToken` when more remain. An empty list is a successful read.\n\n```json\n{\n  \"adExtensions\": [\n    {\n      \"adProduct\": \"SPONSORED_PRODUCTS\",\n      \"adExtensionType\": \"VIDEO\",\n      \"adGroupId\": \"ad-group-id\",\n      \"adId\": \"ad-id\",\n      \"state\": \"ENABLED\",\n      \"marketplaceScope\": \"SINGLE_MARKETPLACE\",\n      \"marketplaces\": [\"US\"],\n      \"adExtensionSettings\": {\n        \"videoExtension\": {\n          \"videoType\": \"SPOTLIGHT\",\n          \"assetId\": \"amzn1.assetlibrary.asset1.example\",\n          \"assetVersion\": \"version_v1\",\n          \"headline\": \"Soft texture\",\n          \"description\": \"Close-up of the product texture.\"\n        }\n      }\n    }\n  ]\n}\n```"
         },
         {
           "id": "sponsored-brands-campaigns",
@@ -214,6 +214,11 @@
           "markdown": "Automatic vs manual targeting is locked when the campaign is created. Use `AMAZON_ADS_CAMPAIGNS_ADD` with `targetingType: \"AUTO\"` (preferred) or `autoCreationSettings.autoCreateTargets: true`. Then create an ad group and at least one product ad. Amazon creates the four Auto theme targets (Close Match, Loose Match, Substitutes, Complements). List them with `AMAZON_ADS_TARGETS_FIND` and optionally set bids with `AMAZON_ADS_TARGETS_UPDATE` or `AMAZON_ADS_SP_BID_RECOMMENDATIONS_FIND`. Amazon does not allow creating these targets, so `AMAZON_ADS_TARGETS_ADD` rejects positive `THEME` targets with these match types. `INTERESTED_AUDIENCE` is a separate Review Requests target. See Review Requests campaigns.\n\nDo not set `targetingType` or `autoCreationSettings` on `AMAZON_ADS_CAMPAIGNS_UPDATE`. To change Auto vs Manual, create a new campaign."
         },
         {
+          "id": "sponsored-products-keyword-and-product-targets",
+          "title": "Sponsored Products keyword and product targets",
+          "markdown": "In a manual Sponsored Products campaign, keep positive keyword targets and positive product targets in separate ad groups. Amazon can reject product targets added to an ad group that already has keyword targets, and every item of an `AMAZON_ADS_TARGETS_ADD` Action that adds both types to the same ad group. Amazon reports these as `FIELD_VALUE_NOT_UNIQUE` duplicates even when `AMAZON_ADS_TARGETS_FIND` shows no matching target.\n\nTo add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`."
+        },
+        {
           "id": "sponsored-products-roas-targets",
           "title": "Sponsored Products ROAS targets",
           "markdown": "Use `roasTarget` on `AMAZON_ADS_CAMPAIGNS_UPDATE` to set the return on ad spend target for a Sponsored Products campaign. The value is a ratio, so `2.2` stays `2.2`. Do not put this target in `kpi` or `kpiValue`.\n\nLeave `roasTarget` out to keep the current target. DataDoe rejects null, zero, negative, and non-numeric values. You cannot clear a target.\n\nSend `bidStrategy: \"RULE_BASED\"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. Send `adProduct: \"SPONSORED_PRODUCTS\"` only together with `roasTarget`. An update without `roasTarget` still rejects `adProduct`.\n\nIf Amazon reports that the campaign is not eligible, the Action returns Amazon's reason and leaves the bid strategy unchanged. `dryRun: true` does not call Amazon.\n\n`AMAZON_ADS_CAMPAIGNS_FIND` adds `ruleBasedBidding` to Sponsored Products campaigns that use rule-based bidding. The object has `roasTarget`, `campaignOptimizationId`, `ruleState`, and `ruleStatus`. `ruleBasedBidding: null` means Amazon has no optimization rule for that campaign. If the lookup fails, the campaign leaves out `ruleBasedBidding` and includes `ruleBasedBiddingLookup` with `status: \"FAILED\"`. The observed return on ad spend in performance metrics is not this target.\n\nWhen a rule-based Sponsored Products campaign has no optimization rule, `AMAZON_ADS_CAMPAIGNS_FIND` returns `ruleBasedBidding: null` and no custom target. Scheduled bid increases use `AMAZON_ADS_SP_BID_RULES`.\n\n```json\n{\n    \"type\": \"AMAZON_ADS_CAMPAIGNS_UPDATE\",\n    \"sellerOrVendorId\": \"11111111-1111-4111-8111-111111111111\",\n    \"details\": {\n        \"campaigns\": [\n            {\n                \"campaignId\": \"123456789012345\",\n                \"adProduct\": \"SPONSORED_PRODUCTS\",\n                \"bidStrategy\": \"RULE_BASED\",\n                \"roasTarget\": 2.2\n            }\n        ]\n    }\n}\n```"
@@ -245,6 +250,11 @@
           "id": "manage-scheduled-bid-increases",
           "title": "Manage scheduled bid increases",
           "markdown": "Sponsored Products scheduled bid rules increase bids during a clock-time window. Dayparting means raising bids during set hours, and these Actions are useful for that. Amazon applies the schedule. DataDoe does not send a bid update each time the window starts or ends.\n\nCreate a rule with `AMAZON_ADS_SP_BID_RULES_ADD`, then attach the returned optimization rule ID with `AMAZON_ADS_SP_BID_RULES_ASSOCIATE`. Creating a rule does not attach it to a Campaign. These Actions are separate from budget rules and from Sponsored Products ROAS optimization rules.\n\nEach created rule needs `ruleName`, `bidIncreasePercent`, `duration`, and `recurrence`. `bidIncreasePercent` is a whole number from 1 to 100. DataDoe sends Amazon an increase of that percentage. Optional `status` is `ENABLED` or `PAUSED`. When `status` is omitted, DataDoe sends `ENABLED`.\n\n`recurrence.type` is `DAILY` or `WEEKLY`. A weekly schedule needs `daysOfWeek`. A daily schedule does not accept `daysOfWeek`. Optional `timesOfDay` is one window. `startTime` and `endTime` are hours in `HH:00` in the Amazon Ads profile timezone. `endTime` may be `24:00` and must be later than `startTime`. `duration.startTime` and optional `duration.endTime` are absolute ISO-8601 timestamps with a timezone, such as `2026-12-01T00:00:00Z`. When you change a schedule, send `duration` and `recurrence` together. An update loads the current rule and sends Amazon the complete rule, including the name, percentage, and schedule you did not change.\n\nThere is no Action to unlink a rule from one Campaign or to delete a rule. Pause or resume a rule with `AMAZON_ADS_SP_BID_RULES_UPDATE` and `status`. Pausing stops that rule for every Campaign that uses it. It does not remove the association.\n\nSearch with `AMAZON_ADS_SP_BID_RULES_FIND`. Send either `optimizationRuleIds` or one `campaignId`, not both. A Campaign search returns only scheduled bid rules for that Campaign. There is no search that lists every rule. `pageSize` is from 1 to 100, and DataDoe sends it to Amazon as `maxResults`. When the result includes `nextToken`, send it again with the same filters.\n\nFor example, increase bids by 20 percent on Saturday and Sunday from 17:00 to 21:00 through `POST /api/v1/actions`:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_SP_BID_RULES_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"bidRules\": [\n            {\n                \"ruleName\": \"Weekend evening increase\",\n                \"bidIncreasePercent\": 20,\n                \"duration\": {\n                    \"startTime\": \"2026-12-01T00:00:00Z\",\n                    \"endTime\": \"2026-12-31T23:59:59Z\"\n                },\n                \"recurrence\": {\n                    \"type\": \"WEEKLY\",\n                    \"daysOfWeek\": [\"SATURDAY\", \"SUNDAY\"],\n                    \"timesOfDay\": [{ \"startTime\": \"17:00\", \"endTime\": \"21:00\" }]\n                }\n            }\n        ]\n    }\n}\n```\n\nAfter creating the rule in live mode, associate the returned ID:\n\n```json\n{\n    \"associations\": [\n        {\n            \"campaignId\": \"123456789012345\",\n            \"optimizationRuleIds\": [\"your-optimization-rule-id\"]\n        }\n    ]\n}\n```\n\nTo pause the rule for every associated Campaign:\n\n```json\n{\n    \"bidRules\": [{ \"optimizationRuleId\": \"your-optimization-rule-id\", \"status\": \"PAUSED\" }]\n}\n```\n\nCreate and update batches allow 25 rules through the API or 10 through MCP. Association limits count the campaign-rule pairs in the Action. A batch may contain both successful and failed items. Amazon can reject a rule when the profile or Campaign is not eligible; the Action result includes Amazon's message. DataDoe spaces scheduled bid rule requests at one request per second for each Ads profile, separately from budget rule requests."
+        },
+        {
+          "id": "read-account-budgets",
+          "title": "Read and manage account budgets",
+          "markdown": "These Actions read the current budget from Amazon. DataDoe keeps each Action result. When you use them through an AI client, DataDoe also records the tool call and its response.\n\nWarehouse tables are a separate copy, and they can be older than a live read:\n\n- `amazon_ads_budget_rules` and `amazon_ads_budget_rule_campaigns` refresh about every three hours\n- `amazon_ads_ams_budget_usage` stores Amazon Marketing Stream events for campaign and portfolio budget consumption, and it is not a copy of every live usage read\n- `amazon_ads_ams_sp_budget_recommendations` stores Sponsored Products budget recommendation events, while Sponsored Brands and Sponsored Display recommendations from the live Action are not in that table\n\n\n\n`AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND` and `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE` are for seller profiles. Vendor profiles do not have an account daily budget. The read returns the number Amazon sent. A very large value, often 999999999, usually means there is no account cap. DataDoe does not turn that number into an on or off switch. The update sends `dailyBudget` only. The profile id comes from the connection. DataDoe reports the write as confirmed when Amazon returns SUCCESS and a fresh profile read shows the new amount. A timeout or a read that does not match is uncertain and is not retried. JPY amounts must be whole numbers. Other currencies use at most two decimal places. The maximum you can send is 999999999.\n\n`AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND` and `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE` read and set `isOptedOutForAverageDailyBudgetIncrease` for the connected seller or vendor profile. The setting applies to Sponsored Products, Sponsored Brands and Sponsored Display. Amazon describes the two average daily budget increase levels as 25% and 100%. DataDoe returns the boolean Amazon stores.\n\nBudget rule FIND Actions take one search: `budgetRuleIds`, `campaignId`, `budgetRuleId` with `associatedCampaigns: true`, or neither for one page of rules. `pageSize` is 1 to 30 and defaults to 30 on paged searches. An unknown rule id is an error for that id only. An empty list of rules for a campaign does not prove the campaign exists.\n\n`AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND` and `AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND` return `budgetUsagePercent` as a percent. 0.98 means 0.98%. Values can be far above 100. `budget` can be a placeholder. `usageUpdatedTimestamp` can be old. Unknown ids are errors for those ids only.\n\n`AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND` uses one result shape for Sponsored Products, Sponsored Brands and Sponsored Display. `percentTimeInBudget` is a fraction from 0 to 1. Dates are YYYY-MM-DD. A missing recommendation is an error for that campaign. Sponsored Display often has no recommendation.\n\n`AMAZON_ADS_BUDGET_RULE_RECOMMENDATIONS_FIND` is for Sponsored Products or Sponsored Brands. Amazon accepts one campaign per call. An empty list does not prove the campaign exists. `eventId` can be sent as `eventTypeRuleDuration.eventId` when you create a budget rule.\n\n`AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND` recommends a starting daily budget for a Sponsored Products campaign that does not exist yet. Each targeting expression needs a bid. A `dailyBudget` of -1 from Amazon means not enough data and is returned as null. Send dates as YYYY-MM-DD.\n\nEach of these FIND Actions counts as one item.\n\nRead the seller account daily budget through `POST /api/v1/actions`:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {}\n}\n```\n\nSet that budget. The profile id comes from the connection:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": { \"dailyBudget\": 50 }\n}\n```\n\nLook up one Sponsored Products budget rule, including a rule id that is not only digits:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_SP_BUDGET_RULES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": { \"budgetRuleIds\": [\"rule-1\"] }\n}\n```\n\nRead campaign budget usage. `budgetUsagePercent` stays the percent Amazon sent:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"adProduct\": \"SPONSORED_PRODUCTS\",\n        \"campaignIds\": [\"123456789012345\"]\n    }\n}\n```\n\nAsk for a starting budget for a new Sponsored Products campaign. Every targeting expression needs a bid:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"targetingType\": \"manual\",\n        \"bidding\": { \"strategy\": \"MANUAL\" },\n        \"adGroups\": [\n            {\n                \"asins\": [\"B012345678\"],\n                \"targetingExpressions\": [\n                    { \"type\": \"KEYWORD_EXACT_MATCH\", \"value\": \"water bottle\", \"bid\": 0.75 }\n                ]\n            }\n        ]\n    }\n}\n```"
         }
       ]
     },
@@ -4438,6 +4448,116 @@
                                   "$ref": "#/$defs/AplusAsinText"
                                 },
                                 "desktopImage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fileId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "description": "UUID of an uploaded APLUS_IMAGES DataFile owned by the action seller or vendor. DataDoe uploads this file into Amazon A+ media library and substitutes uploadDestinationId. Do not put this UUID in uploadDestinationId."
+                                    },
+                                    "uploadDestinationId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Existing Amazon A+ media path from FIND (for example aplus-media-library-service-media/…, aplus-media/sc/…, or /images/I/… catalog images). Never put a DataDoe file UUID here — use fileId instead."
+                                    },
+                                    "altText": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "imageCropSpecification": {
+                                      "type": "object",
+                                      "properties": {
+                                        "size": {
+                                          "type": "object",
+                                          "properties": {
+                                            "width": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "height": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "width",
+                                            "height"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "offset": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "y": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "size"
+                                      ],
+                                      "additionalProperties": false,
+                                      "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                                    }
+                                  },
+                                  "required": [
+                                    "altText"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Comparison scroller product image. imageCropSpecification is required, including catalog images (/images/I/…) returned by FIND.",
                                   "$ref": "#/$defs/AplusImageComponentInput"
                                 }
                               },
@@ -5281,7 +5401,7 @@
                   "size"
                 ],
                 "additionalProperties": false,
-                "description": "Required by Amazon for every A+ image on VALIDATE/UPDATE/ADD, except catalog images (/images/I/…) that FIND returns without a crop. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
               }
             },
             "required": [
@@ -7097,6 +7217,116 @@
                                   "$ref": "#/$defs/AplusAsinText"
                                 },
                                 "desktopImage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fileId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "description": "UUID of an uploaded APLUS_IMAGES DataFile owned by the action seller or vendor. DataDoe uploads this file into Amazon A+ media library and substitutes uploadDestinationId. Do not put this UUID in uploadDestinationId."
+                                    },
+                                    "uploadDestinationId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Existing Amazon A+ media path from FIND (for example aplus-media-library-service-media/…, aplus-media/sc/…, or /images/I/… catalog images). Never put a DataDoe file UUID here — use fileId instead."
+                                    },
+                                    "altText": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "imageCropSpecification": {
+                                      "type": "object",
+                                      "properties": {
+                                        "size": {
+                                          "type": "object",
+                                          "properties": {
+                                            "width": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "height": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "width",
+                                            "height"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "offset": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "y": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "size"
+                                      ],
+                                      "additionalProperties": false,
+                                      "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                                    }
+                                  },
+                                  "required": [
+                                    "altText"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Comparison scroller product image. imageCropSpecification is required, including catalog images (/images/I/…) returned by FIND.",
                                   "$ref": "#/$defs/AplusImageComponentInput"
                                 }
                               },
@@ -7940,7 +8170,7 @@
                   "size"
                 ],
                 "additionalProperties": false,
-                "description": "Required by Amazon for every A+ image on VALIDATE/UPDATE/ADD, except catalog images (/images/I/…) that FIND returns without a crop. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
               }
             },
             "required": [
@@ -9909,6 +10139,116 @@
                                   "$ref": "#/$defs/AplusAsinText"
                                 },
                                 "desktopImage": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fileId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "description": "UUID of an uploaded APLUS_IMAGES DataFile owned by the action seller or vendor. DataDoe uploads this file into Amazon A+ media library and substitutes uploadDestinationId. Do not put this UUID in uploadDestinationId."
+                                    },
+                                    "uploadDestinationId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Existing Amazon A+ media path from FIND (for example aplus-media-library-service-media/…, aplus-media/sc/…, or /images/I/… catalog images). Never put a DataDoe file UUID here — use fileId instead."
+                                    },
+                                    "altText": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    },
+                                    "imageCropSpecification": {
+                                      "type": "object",
+                                      "properties": {
+                                        "size": {
+                                          "type": "object",
+                                          "properties": {
+                                            "width": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "height": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "width",
+                                            "height"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "offset": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            },
+                                            "y": {
+                                              "description": "Crop measure: a pixel integer or { value, units }. Bare numbers become { value, units: \"pixels\" }. Object units stay as provided (no px/PX aliases).",
+                                              "anyOf": [
+                                                {
+                                                  "type": "integer",
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "description": "Pixel integer. Coerced to { value, units: \"pixels\" } on intake."
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/AplusIntegerWithUnits"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "size"
+                                      ],
+                                      "additionalProperties": false,
+                                      "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                                    }
+                                  },
+                                  "required": [
+                                    "altText"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Comparison scroller product image. imageCropSpecification is required, including catalog images (/images/I/…) returned by FIND.",
                                   "$ref": "#/$defs/AplusImageComponentInput"
                                 }
                               },
@@ -10752,7 +11092,7 @@
                   "size"
                 ],
                 "additionalProperties": false,
-                "description": "Required by Amazon for every A+ image on VALIDATE/UPDATE/ADD, except catalog images (/images/I/…) that FIND returns without a crop. Accepts IntegerWithUnits or a bare pixel integer per dimension."
+                "description": "Required by Amazon for every A+ image on VALIDATE, UPDATE and ADD, except catalog images (/images/I/…) that FIND returns without a crop. PREMIUM_COMPARISON_SCROLLER product images still require a crop, including catalog images. Accepts IntegerWithUnits or a bare pixel integer per dimension."
               }
             },
             "required": [
@@ -11249,7 +11589,7 @@
         "api": 10,
         "mcp": 5
       },
-      "description": "Register A+ media assets: images, and video thumbnail pairings for Premium video modules.",
+      "description": "Register A+ media assets: images, videos from APLUS_VIDEOS files, and video thumbnail pairings for Premium video modules.",
       "result": "Media IDs, status, and related media per asset.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -11312,11 +11652,17 @@
                     "type": "string",
                     "const": "VIDEO"
                   },
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of an uploaded APLUS_VIDEOS DataFile (MP4) owned by the action seller or vendor. DataDoe uploads the video to Amazon and registers it. Amazon can take up to 48 hours to process a new video. Check its status with AMAZON_APLUS_MEDIA_FIND."
+                  },
                   "mediaId": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "mediaId of an existing A+ video asset, for example videoMediaId from AMAZON_APLUS_CONTENT_FIND. DataDoe does not upload video files."
+                    "description": "mediaId of an existing A+ video asset, for example videoMediaId from AMAZON_APLUS_CONTENT_FIND."
                   },
                   "relatedMedia": {
                     "minItems": 1,
@@ -11400,19 +11746,18 @@
                       ],
                       "additionalProperties": false
                     },
-                    "description": "Required by Amazon for every video registration. Must match the existing video-level descriptions; change them with AMAZON_APLUS_MEDIA_UPDATE."
+                    "description": "Required by Amazon for every video registration. For an existing mediaId, they must match the current video-level descriptions; change them with AMAZON_APLUS_MEDIA_UPDATE."
                   }
                 },
                 "required": [
                   "mediaType",
-                  "mediaId",
                   "relatedMedia",
                   "descriptions"
                 ],
                 "additionalProperties": false
               }
             ],
-            "description": "A+ media asset to register. IMAGE: exactly one of fileId, uploadDestinationId, or mediaId. VIDEO: an existing video mediaId with descriptions and one thumbnail pairing; the response returns the videoMediaId and imageMediaId used by Premium video modules."
+            "description": "A+ media asset to register. IMAGE: exactly one of fileId, uploadDestinationId, or mediaId. VIDEO: exactly one of fileId (new APLUS_VIDEOS upload) or mediaId (existing video), with descriptions and one thumbnail pairing; the response returns the videoMediaId and imageMediaId used by Premium video modules."
           }
         }
       }
@@ -39270,7 +39615,7 @@
         "api": 50,
         "mcp": 25
       },
-      "description": "Add one Sponsored Products VIDEO ad extension to an existing product ad. Send one item per video. Finding no extension does not mean video creation is unavailable.",
+      "description": "Amazon does not support creating Sponsored Products VIDEO ad extensions through the Ads API, so DataDoe rejects this Action when you validate it and charges no AI Tokens. Attach the video in the Amazon Ads console.",
       "result": "Created ad extension IDs and any item errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -41653,6 +41998,588 @@
           "removals"
         ],
         "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND",
+      "label": "Read SP account daily budget",
+      "group": "ads-budget-bid-rules",
+      "entity": "Account daily budget",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read the Sponsored Products account daily budget",
+      "result": "Profile id, country, currency and the daily budget Amazon returned.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Reads the Sponsored Products account daily budget from the connected seller profile. Vendor profiles have no account daily budget. The value is returned as Amazon sent it. A very large value, often 999999999, usually means there is no account cap. Other large values also occur, so DataDoe does not turn the number into an on/off flag."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE",
+      "label": "Set SP account daily budget",
+      "group": "ads-budget-bid-rules",
+      "entity": "Account daily budget",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Set the Sponsored Products account daily budget",
+      "result": "Previous and new daily budget, with the profile currency.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "dailyBudget": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 999999999,
+            "description": "Seller profile daily budget in the profile currency. The maximum is 999999999. Very large values, including 999999999, usually mean Amazon is not applying an account cap. This Action does not turn that cap off. JPY must be a whole number; DataDoe checks that from the profile currency when the Action runs."
+          }
+        },
+        "required": [
+          "dailyBudget"
+        ],
+        "additionalProperties": false,
+        "description": "Sets the Sponsored Products account daily budget on the connected seller profile. The profile id comes from the connection. DataDoe confirms the write only when Amazon returns SUCCESS and a fresh profile read shows the new amount. A timeout or an unconfirmed result is reported as uncertain and is not retried."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND",
+      "label": "Read daily budget increase setting",
+      "group": "ads-budget-bid-rules",
+      "entity": "Budget increase setting",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read the average daily budget increase setting",
+      "result": "The boolean Amazon stores for this profile.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Reads isOptedOutForAverageDailyBudgetIncrease for the connected seller or vendor profile. The setting applies to Sponsored Products, Sponsored Brands and Sponsored Display on that profile. Amazon describes the two average daily budget increase levels as 25% and 100%. DataDoe returns the boolean Amazon stores and does not convert it to a percent."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE",
+      "label": "Set daily budget increase setting",
+      "group": "ads-budget-bid-rules",
+      "entity": "Budget increase setting",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Update the average daily budget increase setting",
+      "result": "Previous and new setting.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "isOptedOutForAverageDailyBudgetIncrease": {
+            "type": "boolean",
+            "description": "When true, the profile is opted out of the higher average daily budget increase. The change applies to Sponsored Products, Sponsored Brands and Sponsored Display on this profile."
+          }
+        },
+        "required": [
+          "isOptedOutForAverageDailyBudgetIncrease"
+        ],
+        "additionalProperties": false,
+        "description": "Updates isOptedOutForAverageDailyBudgetIncrease for the whole connected profile. DataDoe confirms the write only when Amazon returns OK and a fresh read shows the new value."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SP_BUDGET_RULES_FIND",
+      "label": "Find SP budget rules",
+      "group": "ads-budget-bid-rules",
+      "entity": "SP budget rules",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Find Sponsored Products budget rules",
+      "result": "Budget rules, or campaigns on a rule, as Amazon returned them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Reads Sponsored Products, Sponsored Brands or Sponsored Display budget rules for the connected profile. Send exactly one search: budgetRuleIds (one Amazon read per id), campaignId (rules on that campaign), budgetRuleId with associatedCampaigns true (campaigns on that rule), or neither (one page of all rules). pageSize is 1 to 30 and defaults to 30 for paged searches. An unknown rule id is an error for that id only. An empty list does not prove a campaign exists when you search by campaign.",
+        "type": "object",
+        "properties": {
+          "budgetRuleIds": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "campaignId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "budgetRuleId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "associatedCampaigns": {
+            "type": "boolean",
+            "const": true
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SB_BUDGET_RULES_FIND",
+      "label": "Find SB budget rules",
+      "group": "ads-budget-bid-rules",
+      "entity": "SB budget rules",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Find Sponsored Brands budget rules",
+      "result": "Budget rules, or campaigns on a rule, as Amazon returned them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Reads Sponsored Products, Sponsored Brands or Sponsored Display budget rules for the connected profile. Send exactly one search: budgetRuleIds (one Amazon read per id), campaignId (rules on that campaign), budgetRuleId with associatedCampaigns true (campaigns on that rule), or neither (one page of all rules). pageSize is 1 to 30 and defaults to 30 for paged searches. An unknown rule id is an error for that id only. An empty list does not prove a campaign exists when you search by campaign.",
+        "type": "object",
+        "properties": {
+          "budgetRuleIds": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "campaignId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "budgetRuleId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "associatedCampaigns": {
+            "type": "boolean",
+            "const": true
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SD_BUDGET_RULES_FIND",
+      "label": "Find SD budget rules",
+      "group": "ads-budget-bid-rules",
+      "entity": "SD budget rules",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Find Sponsored Display budget rules",
+      "result": "Budget rules, or campaigns on a rule, as Amazon returned them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Reads Sponsored Products, Sponsored Brands or Sponsored Display budget rules for the connected profile. Send exactly one search: budgetRuleIds (one Amazon read per id), campaignId (rules on that campaign), budgetRuleId with associatedCampaigns true (campaigns on that rule), or neither (one page of all rules). pageSize is 1 to 30 and defaults to 30 for paged searches. An unknown rule id is an error for that id only. An empty list does not prove a campaign exists when you search by campaign.",
+        "type": "object",
+        "properties": {
+          "budgetRuleIds": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "campaignId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "budgetRuleId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "associatedCampaigns": {
+            "type": "boolean",
+            "const": true
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND",
+      "label": "Read campaign budget usage",
+      "group": "ads-budget-bid-rules",
+      "entity": "Campaign budget usage",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read campaign budget usage",
+      "result": "Budget, usage percent and update time for each campaign.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY"
+            ]
+          },
+          "campaignIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "adProduct",
+          "campaignIds"
+        ],
+        "additionalProperties": false,
+        "description": "Reads live budget usage. budgetUsagePercent is a percent and is not capped: 0.98 means 0.98 percent, and values can be far above 100. budget can be a placeholder. usageUpdatedTimestamp can be old. DataDoe returns the numbers Amazon sent. Unknown ids are errors for those ids only. Amazon may answer HTTP 200 or 207."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND",
+      "label": "Read portfolio budget usage",
+      "group": "ads-budget-bid-rules",
+      "entity": "Portfolio budget usage",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read portfolio budget usage",
+      "result": "Budget, usage percent and update time for each portfolio.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "portfolioIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "portfolioIds"
+        ],
+        "additionalProperties": false,
+        "description": "Reads live budget usage. budgetUsagePercent is a percent and is not capped: 0.98 means 0.98 percent, and values can be far above 100. budget can be a placeholder. usageUpdatedTimestamp can be old. DataDoe returns the numbers Amazon sent. Unknown ids are errors for those ids only. Amazon may answer HTTP 200 or 207."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND",
+      "label": "Read campaign budget recommendations",
+      "group": "ads-budget-bid-rules",
+      "entity": "Campaign budget recommendations",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read campaign budget recommendations",
+      "result": "Suggested budget and missed opportunities for each campaign.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY"
+            ]
+          },
+          "campaignIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "adProduct",
+          "campaignIds"
+        ],
+        "additionalProperties": false,
+        "description": "Reads campaign budget recommendations for one ad product. Results use one shape for Sponsored Products, Sponsored Brands and Sponsored Display. percentTimeInBudget is a fraction from 0 to 1. Dates are YYYY-MM-DD. A missing recommendation is an error for that campaign, not a failed Action. Sponsored Display often has no recommendation."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BUDGET_RULE_RECOMMENDATIONS_FIND",
+      "label": "Read budget rule recommendations",
+      "group": "ads-budget-bid-rules",
+      "entity": "Budget rule recommendations",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read budget rule recommendations",
+      "result": "Recommended events for each campaign.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS"
+            ]
+          },
+          "campaignIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "adProduct",
+          "campaignIds"
+        ],
+        "additionalProperties": false,
+        "description": "Reads special-event budget rule recommendations for Sponsored Products or Sponsored Brands. Amazon accepts one campaign per call. Dates are YYYY-MM-DD. An empty list does not prove the campaign exists: an unknown campaign also returns an empty list. eventId can be sent as eventTypeRuleDuration.eventId when you create a budget rule."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND",
+      "label": "Read new SP campaign budget",
+      "group": "ads-budget-bid-rules",
+      "entity": "New campaign budget",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read a starting budget for a new Sponsored Products campaign",
+      "result": "Recommended daily budget, benchmark and special events.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "targetingType": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          },
+          "bidding": {
+            "type": "object",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "AUTO_FOR_SALES",
+                  "LEGACY_FOR_SALES",
+                  "MANUAL",
+                  "RULE_BASED"
+                ]
+              },
+              "adjustments": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "predicate": {
+                      "type": "string",
+                      "enum": [
+                        "PLACEMENT_TOP",
+                        "PLACEMENT_REST_OF_SEARCH",
+                        "PLACEMENT_PRODUCT_PAGE"
+                      ]
+                    },
+                    "percentage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 900
+                    }
+                  },
+                  "required": [
+                    "predicate",
+                    "percentage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "strategy"
+            ],
+            "additionalProperties": false
+          },
+          "adGroups": {
+            "minItems": 1,
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "adGroupId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "asins": {
+                  "minItems": 1,
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{10}$"
+                  }
+                },
+                "targetingExpressions": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "CLOSE_MATCH",
+                          "LOOSE_MATCH",
+                          "SUBSTITUTES",
+                          "COMPLEMENTS",
+                          "KEYWORD_BROAD_MATCH",
+                          "KEYWORD_EXACT_MATCH",
+                          "KEYWORD_PHRASE_MATCH"
+                        ]
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "bid": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "bid"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "asins",
+                "targetingExpressions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "targetingType",
+          "bidding",
+          "adGroups"
+        ],
+        "additionalProperties": false,
+        "description": "Recommends a starting daily budget for a Sponsored Products campaign that does not exist yet. Each targeting expression needs a bid. Amazon rejects a request that omits bid. dailyBudget -1 from Amazon means not enough data and is returned as null. Send dates as YYYY-MM-DD."
       }
     },
     {

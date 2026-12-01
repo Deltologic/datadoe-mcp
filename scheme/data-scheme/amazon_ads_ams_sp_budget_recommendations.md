@@ -4,7 +4,7 @@
 - Available in: Amazon Ads
 - Data scheme index: ../data-scheme.md
 
-Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee.
+Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee. A live recommendation Action can be newer than the latest stored event. Sponsored Brands and Sponsored Display recommendations are not in this table.
 
 - Source type: `AMAZON_ADS`
 - Source ID: `4ab9033728531a195adb23ff56f7f75da811433beaa94a7d045d8c505394cf52`
@@ -19,6 +19,12 @@ Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales,
 ## Fetch periods
 
 - `CONTINUOUS`
+
+## Related actions
+
+- `AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+
+actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
 
 ## Columns (24)
 

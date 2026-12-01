@@ -73,7 +73,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `ad_group_name` (`TEXT`, required)
 - `ad_orders` (`NUMBER`, required) — Attributed ad orders (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS).
 - `ad_orders_same_sku` (`NUMBER`, required) — Attributed orders of the advertised SKU only (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS). Excludes brand-halo orders of other SKUs.
-- `ad_units_sold_click` (`NUMBER`, required) — Units sold attributed to a click. Excludes view-through units. Sponsored Brands uses 14 days.
+- `ad_units_sold_click` (`NUMBER`, required) — Units sold attributed to a click. Excludes view-through units. Sponsored Products uses seven days and Sponsored Brands uses 14 days.
 - `ad_sales` (`NUMBER`, required) — Attributed ad sales (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS).
 - `ad_spend` (`NUMBER`, required)
 - `ad_impressions` (`NUMBER`, required) — Times the ad was displayed after Amazon removed invalid traffic. Gross impressions, including invalid traffic, are ad_gross_impressions.

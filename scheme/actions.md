@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 226 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 238 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -334,7 +334,7 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 5 (MCP)
-- Description: Register A+ media assets: images, and video thumbnail pairings for Premium video modules.
+- Description: Register A+ media assets: images, videos from APLUS_VIDEOS files, and video thumbnail pairings for Premium video modules.
 - Result: Media IDs, status, and related media per asset.
 
 #### `AMAZON_APLUS_MEDIA_FIND`: Find A+ media
@@ -355,9 +355,11 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Description: Update the title or the accessibility descriptions of A+ media assets.
 - Result: Updated media metadata per asset.
 
-#### Guide: A+ Content images
+#### Guide: A+ Content images and videos
 
 To include images in A+ Content documents, upload files to the `APLUS_IMAGES` group first, then reference file UUIDs in image components inside `AMAZON_APLUS_CONTENT_ADD`, `AMAZON_APLUS_CONTENT_UPDATE`, or `AMAZON_APLUS_CONTENT_VALIDATE`.
+
+To add a Premium A+ video, upload an MP4 file of up to 200 MB to the `APLUS_VIDEOS` group and register it with `AMAZON_APLUS_MEDIA_ADD`. One Action uploads up to 3 videos. Use `uploadMode: UPLOAD_URL` in MCP `files_create` for videos.
 
 #### Guide: Premium A+ and Brand Story
 
@@ -366,9 +368,9 @@ A+ Content Actions accept Standard (`STANDARD_*`), Premium (`PREMIUM_*`), and Br
 - Standard and Premium documents use `contentType` `EBC` (sellers) or `EMC` (vendors) and take up to seven modules. Standard documents of vendors take up to five.
 - Brand Story documents use `contentType` `BrandStory`: exactly one `BRAND_STORY_IMAGE_WITH_LOGO` background module plus up to 19 cards, for sellers and vendors.
 
-Premium video modules (`PREMIUM_VIDEO_TEXT`, `PREMIUM_HERO_VIDEO`, `PREMIUM_VIDEO_IMAGE_CAROUSEL`) reference a video and its thumbnail by `videoMediaId` and `imageMediaId`. Register the pairing with `AMAZON_APLUS_MEDIA_ADD`: pass the existing video `mediaId`, its `descriptions` (one per locale), and a thumbnail image as an `APLUS_IMAGES` file, an existing media library path, or a `mediaId`. DataDoe does not upload video files. Amazon can take up to 48 hours to process a video; check its status with `AMAZON_APLUS_MEDIA_FIND`.
+Premium video modules (`PREMIUM_VIDEO_TEXT`, `PREMIUM_HERO_VIDEO`, `PREMIUM_VIDEO_IMAGE_CAROUSEL`) reference a video and its thumbnail by `videoMediaId` and `imageMediaId`. Register a video with `AMAZON_APLUS_MEDIA_ADD`: pass an `APLUS_VIDEOS` file as `fileId` to upload a new video, or the `mediaId` of an existing one, plus `descriptions` (one per locale) and a thumbnail. The thumbnail can be an `APLUS_IMAGES` file, an existing media library path, or a `mediaId`. Amazon can take up to 48 hours to process a video; check its status with `AMAZON_APLUS_MEDIA_FIND`.
 
-You can send `AMAZON_APLUS_CONTENT_FIND` output back to `AMAZON_APLUS_CONTENT_UPDATE` after your changes. Every image needs `imageCropSpecification`, except catalog images (`/images/I/…`) that Amazon fills in for ASIN cards.
+You can send `AMAZON_APLUS_CONTENT_FIND` output back to `AMAZON_APLUS_CONTENT_UPDATE` after your changes. Include `imageCropSpecification` on every image. FIND can omit it on catalog images (`/images/I/…`) for some ASIN cards. `PREMIUM_COMPARISON_SCROLLER` product images still need a crop, including catalog images. Amazon rejects the document when that crop is missing.
 
 Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `data`. It maps each A+ media library image path, such as `aplus-media-library-service-media/…`, to a public image URL that you can open in a browser. It leaves out Brand Story and catalog image paths. Leave out `publicImageUrls` when you send the output to `AMAZON_APLUS_CONTENT_UPDATE`.
 
@@ -1891,7 +1893,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 50 (API) / 25 (MCP)
-- Description: Add one Sponsored Products VIDEO ad extension to an existing product ad. Send one item per video. Finding no extension does not mean video creation is unavailable.
+- Description: Amazon does not support creating Sponsored Products VIDEO ad extensions through the Ads API, so DataDoe rejects this Action when you validate it and charges no AI Tokens. Attach the video in the Amazon Ads console.
 - Result: Created ad extension IDs and any item errors.
 
 #### `AMAZON_ADS_AD_EXTENSIONS_UPDATE`: Update ad extension
@@ -1945,9 +1947,9 @@ Amazon accepts up to 100 IDs in one ID filter (`campaignIdFilter`, `adGroupIdFil
 
 #### Guide: Sponsored Products feature videos
 
-Sponsored Products feature videos are ad extensions on an existing product ad. Use `AMAZON_ADS_AD_EXTENSIONS_ADD`, not `AMAZON_ADS_ADS_ADD`.
+Sponsored Products feature videos are ad extensions on an existing product ad. Amazon does not support creating them through the Ads API: it rejects every `AMAZON_ADS_AD_EXTENSIONS_ADD` request with `FIELD_VALUE_IS_EMPTY` and `ACTION_NOT_SUPPORTED`, even for a video that can be attached in the Amazon Ads console. DataDoe rejects the Action when you validate it, and it does not charge AI Tokens. Attach the video in the Amazon Ads console. Do not use `AMAZON_ADS_ADS_ADD` for it.
 
-Send one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: "SPONSORED_PRODUCTS"`, `adExtensionType: "VIDEO"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: "SINGLE_MARKETPLACE"`, and `marketplaces: ["US"]`.
+The request format below is kept for reference until Amazon documents a working create. Send one extension per video. Three videos on one product ad are three items. Each item needs the existing `adId` and `adGroupId`, `adProduct: "SPONSORED_PRODUCTS"`, `adExtensionType: "VIDEO"`, `state` `ENABLED` or `PAUSED`, `marketplaceScope: "SINGLE_MARKETPLACE"`, and `marketplaces: ["US"]`.
 
 `adExtensionSettings.videoExtension` takes `videoType: "SPOTLIGHT"`, the registered `assetId` and `assetVersion`, and an optional feature title (`headline`, at most 3 words and 15 characters) and `description`. Amazon's create schema does not publish these video fields. DataDoe forwards them. A successful asset registration does not prove the video is approved for Sponsored Products. A read of existing extensions does not guarantee the next create is unique.
 
@@ -2039,6 +2041,12 @@ Amazon enables Review Requests per advertiser. If the account or product is not 
 Automatic vs manual targeting is locked when the campaign is created. Use `AMAZON_ADS_CAMPAIGNS_ADD` with `targetingType: "AUTO"` (preferred) or `autoCreationSettings.autoCreateTargets: true`. Then create an ad group and at least one product ad. Amazon creates the four Auto theme targets (Close Match, Loose Match, Substitutes, Complements). List them with `AMAZON_ADS_TARGETS_FIND` and optionally set bids with `AMAZON_ADS_TARGETS_UPDATE` or `AMAZON_ADS_SP_BID_RECOMMENDATIONS_FIND`. Amazon does not allow creating these targets, so `AMAZON_ADS_TARGETS_ADD` rejects positive `THEME` targets with these match types. `INTERESTED_AUDIENCE` is a separate Review Requests target. See Review Requests campaigns.
 
 Do not set `targetingType` or `autoCreationSettings` on `AMAZON_ADS_CAMPAIGNS_UPDATE`. To change Auto vs Manual, create a new campaign.
+
+#### Guide: Sponsored Products keyword and product targets
+
+In a manual Sponsored Products campaign, keep positive keyword targets and positive product targets in separate ad groups. Amazon can reject product targets added to an ad group that already has keyword targets, and every item of an `AMAZON_ADS_TARGETS_ADD` Action that adds both types to the same ad group. Amazon reports these as `FIELD_VALUE_NOT_UNIQUE` duplicates even when `AMAZON_ADS_TARGETS_FIND` shows no matching target.
+
+To add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`.
 
 #### Guide: Sponsored Products ROAS targets
 
@@ -2232,6 +2240,114 @@ Amazon's public Sponsored Products v3 `expression` format is not the DataDoe con
 - Description: Remove Sponsored Display budget rules from campaigns
 - Result: Outcome for each rule and Campaign.
 
+#### `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND`: Read SP account daily budget
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the Sponsored Products account daily budget
+- Result: Profile id, country, currency and the daily budget Amazon returned.
+
+#### `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE`: Set SP account daily budget
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Set the Sponsored Products account daily budget
+- Result: Previous and new daily budget, with the profile currency.
+
+#### `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND`: Read daily budget increase setting
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the average daily budget increase setting
+- Result: The boolean Amazon stores for this profile.
+
+#### `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE`: Set daily budget increase setting
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Update the average daily budget increase setting
+- Result: Previous and new setting.
+
+#### `AMAZON_ADS_SP_BUDGET_RULES_FIND`: Find SP budget rules
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find Sponsored Products budget rules
+- Result: Budget rules, or campaigns on a rule, as Amazon returned them.
+
+#### `AMAZON_ADS_SB_BUDGET_RULES_FIND`: Find SB budget rules
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find Sponsored Brands budget rules
+- Result: Budget rules, or campaigns on a rule, as Amazon returned them.
+
+#### `AMAZON_ADS_SD_BUDGET_RULES_FIND`: Find SD budget rules
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find Sponsored Display budget rules
+- Result: Budget rules, or campaigns on a rule, as Amazon returned them.
+
+#### `AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND`: Read campaign budget usage
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read campaign budget usage
+- Result: Budget, usage percent and update time for each campaign.
+
+#### `AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND`: Read portfolio budget usage
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read portfolio budget usage
+- Result: Budget, usage percent and update time for each portfolio.
+
+#### `AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND`: Read campaign budget recommendations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read campaign budget recommendations
+- Result: Suggested budget and missed opportunities for each campaign.
+
+#### `AMAZON_ADS_BUDGET_RULE_RECOMMENDATIONS_FIND`: Read budget rule recommendations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read budget rule recommendations
+- Result: Recommended events for each campaign.
+
+#### `AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND`: Read new SP campaign budget
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read a starting budget for a new Sponsored Products campaign
+- Result: Recommended daily budget, benchmark and special events.
+
 #### `AMAZON_ADS_SP_BID_RULES_ADD`: Create SP bid rules
 
 - Access: Write
@@ -2413,6 +2529,101 @@ To pause the rule for every associated Campaign:
 ```
 
 Create and update batches allow 25 rules through the API or 10 through MCP. Association limits count the campaign-rule pairs in the Action. A batch may contain both successful and failed items. Amazon can reject a rule when the profile or Campaign is not eligible; the Action result includes Amazon's message. DataDoe spaces scheduled bid rule requests at one request per second for each Ads profile, separately from budget rule requests.
+
+#### Guide: Read and manage account budgets
+
+These Actions read the current budget from Amazon. DataDoe keeps each Action result. When you use them through an AI client, DataDoe also records the tool call and its response.
+
+Warehouse tables are a separate copy, and they can be older than a live read:
+
+- `amazon_ads_budget_rules` and `amazon_ads_budget_rule_campaigns` refresh about every three hours
+- `amazon_ads_ams_budget_usage` stores Amazon Marketing Stream events for campaign and portfolio budget consumption, and it is not a copy of every live usage read
+- `amazon_ads_ams_sp_budget_recommendations` stores Sponsored Products budget recommendation events, while Sponsored Brands and Sponsored Display recommendations from the live Action are not in that table
+
+`AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND` and `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE` are for seller profiles. Vendor profiles do not have an account daily budget. The read returns the number Amazon sent. A very large value, often 999999999, usually means there is no account cap. DataDoe does not turn that number into an on or off switch. The update sends `dailyBudget` only. The profile id comes from the connection. DataDoe reports the write as confirmed when Amazon returns SUCCESS and a fresh profile read shows the new amount. A timeout or a read that does not match is uncertain and is not retried. JPY amounts must be whole numbers. Other currencies use at most two decimal places. The maximum you can send is 999999999.
+
+`AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND` and `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE` read and set `isOptedOutForAverageDailyBudgetIncrease` for the connected seller or vendor profile. The setting applies to Sponsored Products, Sponsored Brands and Sponsored Display. Amazon describes the two average daily budget increase levels as 25% and 100%. DataDoe returns the boolean Amazon stores.
+
+Budget rule FIND Actions take one search: `budgetRuleIds`, `campaignId`, `budgetRuleId` with `associatedCampaigns: true`, or neither for one page of rules. `pageSize` is 1 to 30 and defaults to 30 on paged searches. An unknown rule id is an error for that id only. An empty list of rules for a campaign does not prove the campaign exists.
+
+`AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND` and `AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND` return `budgetUsagePercent` as a percent. 0.98 means 0.98%. Values can be far above 100. `budget` can be a placeholder. `usageUpdatedTimestamp` can be old. Unknown ids are errors for those ids only.
+
+`AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND` uses one result shape for Sponsored Products, Sponsored Brands and Sponsored Display. `percentTimeInBudget` is a fraction from 0 to 1. Dates are YYYY-MM-DD. A missing recommendation is an error for that campaign. Sponsored Display often has no recommendation.
+
+`AMAZON_ADS_BUDGET_RULE_RECOMMENDATIONS_FIND` is for Sponsored Products or Sponsored Brands. Amazon accepts one campaign per call. An empty list does not prove the campaign exists. `eventId` can be sent as `eventTypeRuleDuration.eventId` when you create a budget rule.
+
+`AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND` recommends a starting daily budget for a Sponsored Products campaign that does not exist yet. Each targeting expression needs a bid. A `dailyBudget` of -1 from Amazon means not enough data and is returned as null. Send dates as YYYY-MM-DD.
+
+Each of these FIND Actions counts as one item.
+
+Read the seller account daily budget through `POST /api/v1/actions`:
+
+```json
+{
+    "type": "AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": {}
+}
+```
+
+Set that budget. The profile id comes from the connection:
+
+```json
+{
+    "type": "AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": { "dailyBudget": 50 }
+}
+```
+
+Look up one Sponsored Products budget rule, including a rule id that is not only digits:
+
+```json
+{
+    "type": "AMAZON_ADS_SP_BUDGET_RULES_FIND",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": { "budgetRuleIds": ["rule-1"] }
+}
+```
+
+Read campaign budget usage. `budgetUsagePercent` stays the percent Amazon sent:
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": {
+        "adProduct": "SPONSORED_PRODUCTS",
+        "campaignIds": ["123456789012345"]
+    }
+}
+```
+
+Ask for a starting budget for a new Sponsored Products campaign. Every targeting expression needs a bid:
+
+```json
+{
+    "type": "AMAZON_ADS_SP_NEW_CAMPAIGN_BUDGET_RECOMMENDATION_FIND",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": {
+        "targetingType": "manual",
+        "bidding": { "strategy": "MANUAL" },
+        "adGroups": [
+            {
+                "asins": ["B012345678"],
+                "targetingExpressions": [
+                    { "type": "KEYWORD_EXACT_MATCH", "value": "water bottle", "bid": 0.75 }
+                ]
+            }
+        ]
+    }
+}
+```
 
 ### Recommendations and insights
 
