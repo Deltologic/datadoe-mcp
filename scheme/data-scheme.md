@@ -1450,7 +1450,7 @@ Target performance by target and date. Sponsored Products includes keywords and 
 - Columns: 42
 - Markdown: data-scheme/amazon_ads_search_terms_by_campaign_by_date.md
 
-Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Not Brand Analytics search terms and not Search Query Performance.
+Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Attributed sales, orders and units use a seven-day click window for Sponsored Products and 14 days for Sponsored Brands. Not Brand Analytics search terms and not Search Query Performance.
 
 ### Search Term Impression Share
 
@@ -1650,7 +1650,7 @@ Amazon Marketing Stream ad configuration events from dataset ads-campaign-manage
 - Columns: 18
 - Markdown: data-scheme/amazon_ads_ams_budget_usage.md
 
-Amazon Marketing Stream budget consumption events from dataset budget-usage.
+Amazon Marketing Stream budget consumption events from dataset budget-usage. A live budget usage Action can be newer than the latest stored event.
 
 ### AMS Campaign Diagnostics
 
@@ -1714,7 +1714,7 @@ Amazon Marketing Stream Sponsored Brands rich media / video engagement metrics.
 - Columns: 24
 - Markdown: data-scheme/amazon_ads_ams_sp_budget_recommendations.md
 
-Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee.
+Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee. A live recommendation Action can be newer than the latest stored event. Sponsored Brands and Sponsored Display recommendations are not in this table.
 
 ### Negative Keywords
 

@@ -41937,7 +41937,7 @@
           "name": "ad_units_sold_click",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Units sold attributed to a click. Excludes view-through units. Sponsored Brands uses 14 days."
+          "description": "Units sold attributed to a click. Excludes view-through units. Sponsored Products uses seven days and Sponsored Brands uses 14 days."
         },
         {
           "name": "ad_sales",
@@ -42280,7 +42280,7 @@
           "name": "ad_units_sold_click",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Units sold attributed to a click. Excludes view-through units. Sponsored Brands uses 14 days."
+          "description": "Units sold attributed to a click. Excludes view-through units. Sponsored Products uses seven days and Sponsored Brands uses 14 days."
         },
         {
           "name": "ad_sales",
@@ -42380,7 +42380,7 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Not Brand Analytics search terms and not Search Query Performance.",
+      "description": "Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Attributed sales, orders and units use a seven-day click window for Sponsored Products and 14 days for Sponsored Brands. Not Brand Analytics search terms and not Search Query Performance.",
       "requiresDatePeriod": true,
       "issues": [],
       "relatedActions": [
@@ -48891,9 +48891,19 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Amazon Marketing Stream budget consumption events from dataset budget-usage.",
+      "description": "Amazon Marketing Stream budget consumption events from dataset budget-usage. A live budget usage Action can be newer than the latest stored event.",
       "requiresDatePeriod": false,
       "issues": [],
+      "relatedActions": [
+        {
+          "type": "AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND",
+          "relation": "live"
+        }
+      ],
       "fetchPeriods": [
         {
           "type": "CONTINUOUS"
@@ -51078,9 +51088,15 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee.",
+      "description": "Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales, clicks, and impressions are Amazon estimates of what the campaign might have gained if it had not run out of budget, as a lower and upper bound, not a guarantee. A live recommendation Action can be newer than the latest stored event. Sponsored Brands and Sponsored Display recommendations are not in this table.",
       "requiresDatePeriod": false,
       "issues": [],
+      "relatedActions": [
+        {
+          "type": "AMAZON_ADS_CAMPAIGN_BUDGET_RECOMMENDATIONS_FIND",
+          "relation": "live"
+        }
+      ],
       "fetchPeriods": [
         {
           "type": "CONTINUOUS"
@@ -53442,6 +53458,18 @@
         {
           "type": "AMAZON_ADS_SD_BUDGET_RULES_REMOVE",
           "relation": "writes"
+        },
+        {
+          "type": "AMAZON_ADS_SP_BUDGET_RULES_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_SB_BUDGET_RULES_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_SD_BUDGET_RULES_FIND",
+          "relation": "live"
         }
       ],
       "fetchPeriods": [
@@ -53556,6 +53584,18 @@
         {
           "type": "AMAZON_ADS_SD_BUDGET_RULES_ASSOCIATE",
           "relation": "writes"
+        },
+        {
+          "type": "AMAZON_ADS_SP_BUDGET_RULES_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_SB_BUDGET_RULES_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_SD_BUDGET_RULES_FIND",
+          "relation": "live"
         }
       ],
       "fetchPeriods": [

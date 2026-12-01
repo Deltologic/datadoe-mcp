@@ -4,7 +4,7 @@
 - Available in: Amazon Ads
 - Data scheme index: ../data-scheme.md
 
-Amazon Marketing Stream budget consumption events from dataset budget-usage.
+Amazon Marketing Stream budget consumption events from dataset budget-usage. A live budget usage Action can be newer than the latest stored event.
 
 - Source type: `AMAZON_ADS`
 - Source ID: `79f84d1bbf3813d11d69cc42d2719cdff0b6a1c3854682568e900e8dddbdd101`
@@ -19,6 +19,13 @@ Amazon Marketing Stream budget consumption events from dataset budget-usage.
 ## Fetch periods
 
 - `CONTINUOUS`
+
+## Related actions
+
+- `AMAZON_ADS_CAMPAIGN_BUDGET_USAGE_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+- `AMAZON_ADS_PORTFOLIO_BUDGET_USAGE_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+
+actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
 
 ## Columns (18)
 

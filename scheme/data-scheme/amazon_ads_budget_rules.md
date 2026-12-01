@@ -31,6 +31,9 @@ Budget rules for Sponsored Products, Sponsored Brands and Sponsored Display, inc
 - `AMAZON_ADS_SD_BUDGET_RULES_ADD` — writes: writes rows to this table
 - `AMAZON_ADS_SD_BUDGET_RULES_UPDATE` — writes: writes rows to this table
 - `AMAZON_ADS_SD_BUDGET_RULES_REMOVE` — writes: writes rows to this table
+- `AMAZON_ADS_SP_BUDGET_RULES_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+- `AMAZON_ADS_SB_BUDGET_RULES_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+- `AMAZON_ADS_SD_BUDGET_RULES_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
 
 actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
 

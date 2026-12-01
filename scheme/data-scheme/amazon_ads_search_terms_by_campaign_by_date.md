@@ -4,7 +4,7 @@
 - Available in: Amazon Ads
 - Data scheme index: ../data-scheme.md
 
-Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Not Brand Analytics search terms and not Search Query Performance.
+Customer search queries that matched an advertised keyword or product target, for Sponsored Products and Sponsored Brands. ad_search_term is the shopper query; ad_keyword is the target it matched. Attributed sales, orders and units use a seven-day click window for Sponsored Products and 14 days for Sponsored Brands. Not Brand Analytics search terms and not Search Query Performance.
 
 - Source type: `AMAZON_ADS`
 - Source ID: `e94e9671989ce4aa2814ac729807c7ddcc1cc47a71ebcd75d9fe661ed80335be`
@@ -64,7 +64,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `ad_campaign_budget_currency` (`TEXT`, required)
 - `ad_group_id` (`TEXT`, required)
 - `ad_group_name` (`TEXT`, required)
-- `ad_units_sold_click` (`NUMBER`, required) — Units sold attributed to a click. Excludes view-through units. Sponsored Brands uses 14 days.
+- `ad_units_sold_click` (`NUMBER`, required) — Units sold attributed to a click. Excludes view-through units. Sponsored Products uses seven days and Sponsored Brands uses 14 days.
 - `ad_sales` (`NUMBER`, required) — Attributed ad sales (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS).
 - `ad_orders` (`NUMBER`, required) — Attributed ad orders (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS).
 - `ad_orders_same_sku` (`NUMBER`, required) — Attributed orders of the advertised SKU only (14d for SPONSORED_BRANDS and SPONSORED_DISPLAY, 7d for SPONSORED_PRODUCTS). Excludes brand-halo orders of other SKUs.
