@@ -2757,7 +2757,13 @@
           "name": "serial_number_required",
           "type": "LOGIC",
           "nullable": true,
-          "description": "True when Amazon requires a serial number for this order line. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable."
+          "description": "True when Amazon requires a serial number for this order line. This is the requirement flag, not the serial value. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable."
+        },
+        {
+          "name": "serial_numbers",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Serial values Amazon returned for this Fulfillment by Amazon line, stored as Amazon sent them. DataDoe keeps the latest list it has stored. Blank can mean Amazon returned no serial, collection is off, DataDoe has not collected it yet, or the request was dropped."
         },
         {
           "name": "item_supplier_name",
@@ -2846,6 +2852,127 @@
         "line items",
         "units sold"
       ]
+    },
+    {
+      "id": "9b64c17ead24c679d8566bd9612e3e8c512e88f0658cbf6eff336a5c0b12af8b",
+      "name": "FBA order item serial numbers",
+      "tableName": "amazon_order_item_serial_numbers",
+      "type": "SELLER_CENTRAL",
+      "columns": [
+        {
+          "name": "marketplace_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Amazon provided ID that represents a specific country where the Seller or Vendor operates."
+        },
+        {
+          "name": "marketplace_country_code",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "ISO country code for the Amazon marketplace."
+        },
+        {
+          "name": "marketplace_country_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable country name for the marketplace (derived from marketplace_id)."
+        },
+        {
+          "name": "seller_or_vendor_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead."
+        },
+        {
+          "name": "seller_or_vendor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe connection context display name for the seller or vendor."
+        },
+        {
+          "name": "marketplace_seller_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID."
+        },
+        {
+          "name": "amazon_order_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "amazon_order_item_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "asin",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "seller_sku",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "serial_numbers",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Serial values Amazon returned for this line, stored as Amazon sent them."
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "GET_ORDER for the live order fetch, or SEARCH_ORDERS for the initial load."
+        },
+        {
+          "name": "order_created_at",
+          "type": "DATE",
+          "nullable": true,
+          "description": "Time Amazon reports the order was created, in UTC."
+        },
+        {
+          "name": "observed_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Amazon last update time when the live order fetch includes one. Otherwise, the time DataDoe stored the row, in UTC."
+        }
+      ],
+      "userManaged": false,
+      "isPremium": false,
+      "defaultDataset": false,
+      "enabled": true,
+      "rowCountBilling": true,
+      "description": "Serial values Amazon returned for Fulfillment by Amazon order lines. Each row is one order line. DataDoe keeps the latest list it has stored for that line. Values are stored as Amazon sent them. A missing row can mean collection is off, DataDoe has not collected it yet, or the request was dropped.",
+      "requiresDatePeriod": false,
+      "issues": [],
+      "fetchPeriods": [
+        {
+          "type": "INITIAL",
+          "numberOfDays": 729
+        },
+        {
+          "type": "RECURRING_DAILY",
+          "numberOfDays": 30
+        }
+      ],
+      "dataAvailability": {
+        "type": "REAL_TIME",
+        "description": "Orders are available up to 1 hour after being placed.",
+        "refreshAt": "10am, 1pm, 4pm, 7pm"
+      },
+      "sources": [
+        "connections",
+        "raw_sp_api_order_item_serial_numbers"
+      ],
+      "containsPii": false,
+      "initialLoadProgress": null
     },
     {
       "id": "6ea445cdc459f9fbb9517c5c009384da60ef31a1e70d4de9187ea3d4c28535c4",
