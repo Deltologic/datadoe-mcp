@@ -5,7 +5,14 @@ import test from 'node:test';
 import { callTool } from '../src/index.ts';
 
 const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
-    tools: readonly { name: string; description?: string }[];
+    tools: readonly {
+        name: string;
+        description?: string;
+        inputSchema?: {
+            properties?: Record<string, { maximum?: number }>;
+            required?: readonly string[];
+        };
+    }[];
 };
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
@@ -46,9 +53,22 @@ test('should return a null item limit when every call counts as one item', () =>
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 11);
+    assert.equal(studioTools.length, 12);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
+    }
+});
+
+test('should describe Studio log pagination and Organization-wide execution filters', () => {
+    const logs = tools.tools.find(tool => tool.name === 'studio_executions_logs_get');
+    const list = tools.tools.find(tool => tool.name === 'studio_executions_list');
+    assert.ok(logs?.inputSchema);
+    assert.ok(list?.inputSchema);
+    assert.equal(logs.inputSchema.properties?.page?.maximum, 10_004);
+    assert.deepEqual(logs.inputSchema.required, ['executionId']);
+    assert.ok(!list.inputSchema.required?.includes('solutionId'));
+    for (const filter of ['solutionId', 'solutionType', 'status', 'trigger', 'queuedFrom', 'queuedTo']) {
+        assert.ok(list.inputSchema.properties?.[filter], filter);
     }
 });
 
