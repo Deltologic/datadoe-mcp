@@ -23,7 +23,7 @@ Serial values Amazon returned for Fulfillment by Amazon order lines. Each row is
 
 ## Data availability
 
-- `REAL_TIME` — Orders are available up to 1 hour after being placed. Refresh: 10am, 1pm, 4pm, 7pm.
+- `INTRADAY` — DataDoe collects serial numbers after Amazon marks the Fulfillment by Amazon (FBA) order as shipped. A request can stay queued for up to 14 days when the account is over its order limit. A missing row can mean the order has not shipped, collection is off, the request is still queued, or it was dropped.
 
 ## Columns (14)
 
