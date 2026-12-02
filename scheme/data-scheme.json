@@ -12815,8 +12815,8 @@
         {
           "name": "approval_date",
           "type": "DATE",
-          "nullable": false,
-          "description": null
+          "nullable": true,
+          "description": "UTC calendar date of the time Amazon approved the reimbursement. Null when Amazon sends no approval time."
         },
         {
           "name": "reimbursement_id",
@@ -18296,22 +18296,22 @@
           "name": "cogs_item_value",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Item COGS for this settlement row, stored negative. ORDER: order quantity × unit cost as of order date. REFUND: returned quantity × unit cost as of return receipt date (0 if no matching return).",
-          "definition": "0 - ((amazon_cogs.cost_item_value ?? 0) * (amazon_settlements_with_cogs.quantity ?? 0))"
+          "description": "Item COGS for this settlement row, stored negative. ORDER: order quantity × unit cost as of order date on rows that include a shipment, including zero-price replacement shipments; 0 on rows without a shipment, such as reimbursements and retrocharges. REFUND: returned quantity × unit cost as of return receipt date (0 if no matching return).",
+          "definition": "0 - ((amazon_cogs.cost_item_value ?? 0) * (amazon_settlements_with_cogs.settlement_type === 'REFUND' || max(refined_sp_api_finances_transactions.sp_connection_id === amazon_settlements_with_cogs.sp_connection_id && refined_sp_api_finances_transactions.order_id === amazon_settlements_with_cogs.amazon_order_id && refined_sp_api_finances_transactions.sku === amazon_settlements_with_cogs.sku && refined_sp_api_finances_transactions.settlement_id === amazon_settlements_with_cogs.settlement_id && refined_sp_api_finances_transactions.financial_event_group_id === amazon_settlements_with_cogs.financial_event_group_id && (refined_sp_api_finances_transactions.shipment_id.trim() !== '' || (refined_sp_api_finances_transactions.transaction_type === 'Order' && refined_sp_api_finances_transactions.amount_type === 'ItemPrice' && refined_sp_api_finances_transactions.amount_description === 'Principal')) ? 1 : 0) === 1 ? (amazon_settlements_with_cogs.quantity ?? 0) : 0))"
         },
         {
           "name": "cogs_shipping_value",
           "type": "NUMBER",
           "nullable": false,
           "description": "Shipping COGS for this settlement row, stored negative, using the same quantity and lookup date as cogs_item_value.",
-          "definition": "0 - ((amazon_cogs.cost_item_shipping_value ?? 0) * (amazon_settlements_with_cogs.quantity ?? 0))"
+          "definition": "0 - ((amazon_cogs.cost_item_shipping_value ?? 0) * (amazon_settlements_with_cogs.settlement_type === 'REFUND' || max(refined_sp_api_finances_transactions.sp_connection_id === amazon_settlements_with_cogs.sp_connection_id && refined_sp_api_finances_transactions.order_id === amazon_settlements_with_cogs.amazon_order_id && refined_sp_api_finances_transactions.sku === amazon_settlements_with_cogs.sku && refined_sp_api_finances_transactions.settlement_id === amazon_settlements_with_cogs.settlement_id && refined_sp_api_finances_transactions.financial_event_group_id === amazon_settlements_with_cogs.financial_event_group_id && (refined_sp_api_finances_transactions.shipment_id.trim() !== '' || (refined_sp_api_finances_transactions.transaction_type === 'Order' && refined_sp_api_finances_transactions.amount_type === 'ItemPrice' && refined_sp_api_finances_transactions.amount_description === 'Principal')) ? 1 : 0) === 1 ? (amazon_settlements_with_cogs.quantity ?? 0) : 0))"
         },
         {
           "name": "cogs_total_value",
           "type": "NUMBER",
           "nullable": false,
           "description": "Sum of cogs_item_value and cogs_shipping_value (negative).",
-          "definition": "0 - (((amazon_cogs.cost_item_value ?? 0) + (amazon_cogs.cost_item_shipping_value ?? 0)) * (amazon_settlements_with_cogs.quantity ?? 0))"
+          "definition": "0 - (((amazon_cogs.cost_item_value ?? 0) + (amazon_cogs.cost_item_shipping_value ?? 0)) * (amazon_settlements_with_cogs.settlement_type === 'REFUND' || max(refined_sp_api_finances_transactions.sp_connection_id === amazon_settlements_with_cogs.sp_connection_id && refined_sp_api_finances_transactions.order_id === amazon_settlements_with_cogs.amazon_order_id && refined_sp_api_finances_transactions.sku === amazon_settlements_with_cogs.sku && refined_sp_api_finances_transactions.settlement_id === amazon_settlements_with_cogs.settlement_id && refined_sp_api_finances_transactions.financial_event_group_id === amazon_settlements_with_cogs.financial_event_group_id && (refined_sp_api_finances_transactions.shipment_id.trim() !== '' || (refined_sp_api_finances_transactions.transaction_type === 'Order' && refined_sp_api_finances_transactions.amount_type === 'ItemPrice' && refined_sp_api_finances_transactions.amount_description === 'Principal')) ? 1 : 0) === 1 ? (amazon_settlements_with_cogs.quantity ?? 0) : 0))"
         },
         {
           "name": "cogs_present",
