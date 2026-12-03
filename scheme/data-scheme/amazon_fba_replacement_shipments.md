@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-FBA replacement shipments with original and replacement order references.
+FBA replacement shipments with original and replacement order references. Amazon offers the FBA Replacements report only for the US, Canada, Mexico, Brazil and India, so DataDoe collects this table only for those marketplaces. An empty table for another marketplace, such as the UK, does not mean there were no replacements. For Australia, the United Arab Emirates and Saudi Arabia, use order_is_replacement in amazon_order_items_with_cogs to find replacement orders. DataDoe does not currently have replacement data for the UK, other European marketplaces or Japan.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `2e123a1fcf957a35cc86a54d45a9a922a60e1bc4eda669f60f8b8da625ffce3e`

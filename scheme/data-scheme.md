@@ -262,7 +262,7 @@ FBA removal shipment details linked to removal orders.
 - Columns: 21
 - Markdown: data-scheme/amazon_fba_replacement_shipments.md
 
-FBA replacement shipments with original and replacement order references.
+FBA replacement shipments with original and replacement order references. Amazon offers the FBA Replacements report only for the US, Canada, Mexico, Brazil and India, so DataDoe collects this table only for those marketplaces. An empty table for another marketplace, such as the UK, does not mean there were no replacements. For Australia, the United Arab Emirates and Saudi Arabia, use order_is_replacement in amazon_order_items_with_cogs to find replacement orders. DataDoe does not currently have replacement data for the UK, other European marketplaces or Japan.
 
 ### FBA Restock Recommendations
 

@@ -2709,6 +2709,18 @@
           "description": "When TRUE, the order is a B2B order. When FALSE, the order is a B2C order."
         },
         {
+          "name": "order_is_replacement",
+          "type": "LOGIC",
+          "nullable": true,
+          "description": "TRUE when Amazon marks the order as a replacement order. FALSE when Amazon sends the flag without marking the order as a replacement. Blank when Amazon did not send the flag, so it is unknown. DataDoe reads the flag from Amazon's order report and order change notifications. Amazon marks replacement orders in the US, Mexico, Brazil, India, Australia, the United Arab Emirates and Saudi Arabia. In the UK, other European marketplaces, Canada and Japan, Amazon does not mark replacement orders in this data, so an order with FALSE there can still be a replacement. Sales, units and orders include replacement lines."
+        },
+        {
+          "name": "replaced_amazon_order_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Amazon order ID of the original order that this replacement order replaces. Amazon includes it in the order report only in the US, Mexico, Brazil and India, and not for every replacement order there. Blank for other orders."
+        },
+        {
           "name": "purchase_order_number",
           "type": "TEXT",
           "nullable": true,
@@ -8443,7 +8455,7 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "FBA replacement shipments with original and replacement order references.",
+      "description": "FBA replacement shipments with original and replacement order references. Amazon offers the FBA Replacements report only for the US, Canada, Mexico, Brazil and India, so DataDoe collects this table only for those marketplaces. An empty table for another marketplace, such as the UK, does not mean there were no replacements. For Australia, the United Arab Emirates and Saudi Arabia, use order_is_replacement in amazon_order_items_with_cogs to find replacement orders. DataDoe does not currently have replacement data for the UK, other European marketplaces or Japan.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
