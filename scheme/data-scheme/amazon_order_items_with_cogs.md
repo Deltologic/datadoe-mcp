@@ -46,7 +46,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - line items
 - units sold
 
-## Columns (53)
+## Columns (55)
 
 - `date` (`DATE`, required) — Purchase date in the connection country's time zone, including off-Amazon MCF lines.
 - `order_purchased_at_utc` (`DATE`, required) — Date and time of purchase in UTC timezone. May be different than the timezone of the marketplace or of the user.
@@ -95,6 +95,8 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `cogs_shipping_value` (`NUMBER`, nullable) — Shipping COGS for this order line: unit shipping cost from amazon_cogs as of the order date, times quantity. — definition: `(amazon_cogs.cost_item_shipping_value ?? 0) * (amazon_order_items_with_cogs.quantity ?? 0)`
 - `cogs_total_value` (`NUMBER`, nullable) — Sum of cogs_item_value and cogs_shipping_value. — definition: `((amazon_cogs.cost_item_value ?? 0) + (amazon_cogs.cost_item_shipping_value ?? 0)) * (amazon_order_items_with_cogs.quantity ?? 0)`
 - `cogs_present` (`LOGIC`, required) — True when an uploaded COGS record applies to this row. Zero cost can still be valid. To list SKUs sold in the last 30 days without COGS, use GET /api/v1/cogs/missing or the MCP tool cogs_missing_list.
+- `order_is_replacement` (`LOGIC`, nullable) — TRUE when Amazon marks the order as a replacement order. FALSE when Amazon sends the flag without marking the order as a replacement. Blank when Amazon did not send the flag, so it is unknown. DataDoe reads the flag from Amazon's order report and order change notifications. Amazon marks replacement orders in the US, Mexico, Brazil, India, Australia, the United Arab Emirates and Saudi Arabia. In the UK, other European marketplaces, Canada and Japan, Amazon does not mark replacement orders in this data, so an order with FALSE there can still be a replacement. Sales, units and orders include replacement lines.
+- `replaced_amazon_order_id` (`TEXT`, nullable) — Amazon order ID of the original order that this replacement order replaces. Amazon includes it in the order report only in the US, Mexico, Brazil and India, and not for every replacement order there. Blank for other orders.
 - `cogs_currency` (`TEXT`, nullable) — Currency code for COGS.
 - `is_transparency` (`LOGIC`, nullable) — True when Amazon reports the Transparency program on this order line. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable.
 - `serial_number_required` (`LOGIC`, nullable) — True when Amazon requires a serial number for this order line. This is the requirement flag, not the serial value. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable.
