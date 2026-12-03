@@ -10230,7 +10230,7 @@
     {
       "name": "studio_executions_get",
       "title": "Get Studio execution",
-      "description": "Gets a DataDoe Studio execution of a Flow or Agent by executionId: its status, trigger, version, input, output, error, attempts, timing and duration. Use the input to reproduce a run and studio_executions_logs_get to see what happened step by step. While the status is PENDING or RUNNING, check again in 5 seconds.",
+      "description": "Gets a DataDoe Studio execution of a Flow or Agent by executionId: its status, trigger, version, input, output, error, attempts, queue wait and execution time. For Flows, it also returns the time limit, memory use and limit, and the last export request outcome when recorded. Use the input to reproduce a run and studio_executions_logs_get to see what happened step by step. While the status is PENDING or RUNNING, check again in 5 seconds.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10445,6 +10445,98 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "queueWaitMs": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "flowDiagnostics": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "timeLimitMs": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Time allowed for the Flow in milliseconds."
+                          },
+                          "peakMemoryMiB": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Estimated peak memory of the execution environment in MiB."
+                          },
+                          "memoryLimitMiB": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Memory limit of the execution environment in MiB."
+                          },
+                          "lastExportOutcome": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ACCEPTED",
+                                  "PENDING",
+                                  "READY",
+                                  "REJECTED",
+                                  "NOT_AUTHORIZED",
+                                  "FAILED",
+                                  "UNAVAILABLE",
+                                  "RATE_LIMITED",
+                                  "REQUEST_FAILED"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Last export request outcome observed through the Flow client. This may differ from the final status of the export."
+                          }
+                        },
+                        "required": [
+                          "timeLimitMs",
+                          "peakMemoryMiB",
+                          "memoryLimitMiB",
+                          "lastExportOutcome"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -10462,7 +10554,9 @@
                   "output",
                   "error",
                   "attempts",
-                  "durationMs"
+                  "durationMs",
+                  "queueWaitMs",
+                  "flowDiagnostics"
                 ],
                 "additionalProperties": false
               },
