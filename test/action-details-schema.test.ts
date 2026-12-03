@@ -51,6 +51,14 @@ test('should return a null item limit when every call counts as one item', () =>
     assert.equal(data.docsPageName, 'Action types: Amazon Ads Campaign management');
 });
 
+test('should describe Create Transparency labels as unavailable', () => {
+    const data = dataOf('AMAZON_TRANSPARENCY_LABELS_CREATE');
+
+    assert.equal(data.enabled, false);
+    assert.match(String(data.description), /^Not available yet\./);
+    assert.deepEqual(data.group, { id: 'fbm-shipping', label: 'FBM shipping and tracking' });
+});
+
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
     assert.equal(studioTools.length, 12);

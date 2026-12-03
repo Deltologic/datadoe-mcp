@@ -14028,6 +14028,44 @@
       }
     },
     {
+      "type": "AMAZON_TRANSPARENCY_LABELS_CREATE",
+      "label": "Create Transparency labels",
+      "group": "fbm-shipping",
+      "entity": "Transparency labels",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Not available yet. Every start is rejected, dry runs included, and nothing is ordered or charged. Email contact@datadoe.com to tell us you need it. The planned Action orders new Amazon Transparency codes for one `gtin` and returns printable unit labels. To send codes you already have, use Create MFN shipment or Confirm shipment.",
+      "result": "None. The start is rejected with a message that says the Action is not available yet.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "gtin": {
+            "type": "string",
+            "pattern": "^\\d{8,14}$",
+            "description": "GTIN (UPC or EAN) of the product enrolled in Amazon Transparency."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Number of units that need a Transparency label."
+          }
+        },
+        "required": [
+          "gtin",
+          "quantity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "type": "AMAZON_SHIPMENT_TRACKING_SUBSCRIBE",
       "label": "Subscribe shipment tracking",
       "group": "fbm-shipping",
