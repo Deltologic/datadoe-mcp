@@ -1723,7 +1723,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads campaigns
-- Result: Full model of updated campaigns.
+- Result: Updated campaigns and the rule response from Amazon when the Action writes a ROAS target.
 
 #### `AMAZON_ADS_CAMPAIGNS_REMOVE`: Remove campaign
 
@@ -2058,6 +2058,8 @@ Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out whe
 
 If Amazon reports that the campaign is not eligible, the Action returns Amazon's reason and leaves the bid strategy unchanged. `dryRun: true` does not call Amazon.
 
+When the Action writes a ROAS target, `amazonRuleResponse` contains the update response from Amazon. If the campaign is removed from a shared rule first, `amazonSharedRuleResponse` contains the response for that change. To check the saved target, run `AMAZON_ADS_CAMPAIGNS_FIND` separately.
+
 `AMAZON_ADS_CAMPAIGNS_FIND` adds `ruleBasedBidding` to Sponsored Products campaigns that use rule-based bidding. The object has `roasTarget`, `campaignOptimizationId`, `ruleState`, and `ruleStatus`. `ruleBasedBidding: null` means Amazon has no optimization rule for that campaign. If the lookup fails, the campaign leaves out `ruleBasedBidding` and includes `ruleBasedBiddingLookup` with `status: "FAILED"`. The observed return on ad spend in performance metrics is not this target.
 
 When a rule-based Sponsored Products campaign has no optimization rule, `AMAZON_ADS_CAMPAIGNS_FIND` returns `ruleBasedBidding: null` and no custom target. Scheduled bid increases use `AMAZON_ADS_SP_BID_RULES`.
@@ -2256,7 +2258,7 @@ Amazon's public Sponsored Products v3 `expression` format is not the DataDoe con
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Set the Sponsored Products account daily budget
-- Result: Previous and new daily budget, with the profile currency.
+- Result: Previous daily budget, profile currency, and the update response from Amazon.
 
 #### `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND`: Read daily budget increase setting
 
@@ -2274,7 +2276,7 @@ Amazon's public Sponsored Products v3 `expression` format is not the DataDoe con
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Update the average daily budget increase setting
-- Result: Previous and new setting.
+- Result: Previous setting and the update response from Amazon.
 
 #### `AMAZON_ADS_SP_BUDGET_RULES_FIND`: Find SP budget rules
 
@@ -2540,9 +2542,9 @@ Warehouse tables are a separate copy, and they can be older than a live read:
 - `amazon_ads_ams_budget_usage` stores Amazon Marketing Stream events for campaign and portfolio budget consumption, and it is not a copy of every live usage read
 - `amazon_ads_ams_sp_budget_recommendations` stores Sponsored Products budget recommendation events, while Sponsored Brands and Sponsored Display recommendations from the live Action are not in that table
 
-`AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND` and `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE` are for seller profiles. Vendor profiles do not have an account daily budget. The read returns the number Amazon sent. A very large value, often 999999999, usually means there is no account cap. DataDoe does not turn that number into an on or off switch. The update sends `dailyBudget` only. The profile id comes from the connection. DataDoe reports the write as confirmed when Amazon returns SUCCESS and a fresh profile read shows the new amount. A timeout or a read that does not match is uncertain and is not retried. JPY amounts must be whole numbers. Other currencies use at most two decimal places. The maximum you can send is 999999999.
+`AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_FIND` and `AMAZON_ADS_SP_ACCOUNT_DAILY_BUDGET_UPDATE` are for seller profiles. Vendor profiles do not have an account daily budget. The read returns the number Amazon sent. A very large value, often 999999999, usually means there is no account cap. DataDoe does not turn that number into an on or off switch. The update sends `dailyBudget` only. The profile id comes from the connection. The update returns the previous budget and the update response from Amazon in `amazonResponse`. An acknowledgement can appear before the new amount is visible. Run FIND separately to check the current amount. JPY amounts must be whole numbers. Other currencies use at most two decimal places. The maximum you can send is 999999999.
 
-`AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND` and `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE` read and set `isOptedOutForAverageDailyBudgetIncrease` for the connected seller or vendor profile. The setting applies to Sponsored Products, Sponsored Brands and Sponsored Display. Amazon describes the two average daily budget increase levels as 25% and 100%. DataDoe returns the boolean Amazon stores.
+`AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_FIND` and `AMAZON_ADS_DAILY_BUDGET_INCREASE_SETTING_UPDATE` read and set `isOptedOutForAverageDailyBudgetIncrease` for the connected seller or vendor profile. The setting applies to Sponsored Products, Sponsored Brands and Sponsored Display. Amazon describes the two average daily budget increase levels as 25% and 100%. FIND returns the stored boolean. UPDATE returns the previous setting and the update response from Amazon in `amazonResponse`.
 
 Budget rule FIND Actions take one search: `budgetRuleIds`, `campaignId`, `budgetRuleId` with `associatedCampaigns: true`, or neither for one page of rules. `pageSize` is 1 to 30 and defaults to 30 on paged searches. An unknown rule id is an error for that id only. An empty list of rules for a campaign does not prove the campaign exists.
 
