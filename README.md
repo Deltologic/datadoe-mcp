@@ -322,7 +322,7 @@ To read personal data, also called personally identifiable information (PII), a 
 
 ## Available MCP tools
 
-The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it.
+The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it. DataDoe Work answers messages with your DataDoe data and tools. Each key or OAuth app sees only the conversations it started.
 
 <details>
 <summary><b>Every tool of the hosted server, by area</b> (click to open)</summary>
@@ -400,6 +400,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
+| `work_start` | Work | Sends a message to DataDoe Work, an AI agent that answers in the background. |
+| `work_get` | Work | Returns a DataDoe Work conversation with its status and replies, newest first. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
 | `datadoe_support_ticket_check` | Support | Reads a support request and its reply. |
 | `datadoe_support_ticket_update` | Support | Adds information to a support request. |

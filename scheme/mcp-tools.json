@@ -11018,6 +11018,415 @@
       }
     },
     {
+      "name": "work_start",
+      "title": "Send a message to DataDoe Work",
+      "description": "Sends a message to DataDoe Work, an AI agent that answers with your DataDoe data and tools. It can export data, run Actions that change your Amazon accounts, and search the web. It returns conversationId and responseId straight away and works in the background for up to 15 minutes. Call work_get with conversationId in 10 seconds, and again until the latest status is completed, incomplete, failed or cancelled. To continue a conversation, send its conversationId. You can send a message when the previous one has finished. The prompt can have up to 8192 characters. Conversations are kept for 7 days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "Your message to DataDoe Work, up to 8192 characters."
+          },
+          "conversationId": {
+            "description": "Conversation to continue, from an earlier work_start. Leave it out to start a new conversation.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "DATADOE_WORK_SMART",
+              "DATADOE_WORK_MAX",
+              "CLAUDE_HAIKU_5_5_LOW",
+              "CLAUDE_HAIKU_5_5_MEDIUM",
+              "CLAUDE_HAIKU_5_5_HIGH",
+              "CLAUDE_HAIKU_5_5_XHIGH",
+              "CLAUDE_HAIKU_5_5_MAX",
+              "CLAUDE_SONNET_5_5_LOW",
+              "CLAUDE_SONNET_5_5_MEDIUM",
+              "CLAUDE_SONNET_5_5_HIGH",
+              "CLAUDE_SONNET_5_5_XHIGH",
+              "CLAUDE_SONNET_5_5_MAX",
+              "CLAUDE_OPUS_5_5_LOW",
+              "CLAUDE_OPUS_5_5_MEDIUM",
+              "CLAUDE_OPUS_5_5_HIGH",
+              "CLAUDE_OPUS_5_5_XHIGH",
+              "CLAUDE_OPUS_5_5_MAX",
+              "MISTRAL_LARGE_4_LOW",
+              "MISTRAL_LARGE_4_MEDIUM",
+              "MISTRAL_LARGE_4_HIGH"
+            ],
+            "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The others name a model and its reasoning level. Default: DATADOE_WORK_SMART."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "conversationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "responseId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "in_progress",
+                      "completed",
+                      "incomplete",
+                      "failed",
+                      "cancelled"
+                    ],
+                    "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "DATADOE_WORK_SMART",
+                          "DATADOE_WORK_MAX",
+                          "CLAUDE_HAIKU_5_5_LOW",
+                          "CLAUDE_HAIKU_5_5_MEDIUM",
+                          "CLAUDE_HAIKU_5_5_HIGH",
+                          "CLAUDE_HAIKU_5_5_XHIGH",
+                          "CLAUDE_HAIKU_5_5_MAX",
+                          "CLAUDE_SONNET_5_5_LOW",
+                          "CLAUDE_SONNET_5_5_MEDIUM",
+                          "CLAUDE_SONNET_5_5_HIGH",
+                          "CLAUDE_SONNET_5_5_XHIGH",
+                          "CLAUDE_SONNET_5_5_MAX",
+                          "CLAUDE_OPUS_5_5_LOW",
+                          "CLAUDE_OPUS_5_5_MEDIUM",
+                          "CLAUDE_OPUS_5_5_HIGH",
+                          "CLAUDE_OPUS_5_5_XHIGH",
+                          "CLAUDE_OPUS_5_5_MAX",
+                          "MISTRAL_LARGE_4_LOW",
+                          "MISTRAL_LARGE_4_MEDIUM",
+                          "MISTRAL_LARGE_4_HIGH"
+                        ],
+                        "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The others name a model and its reasoning level. Default: DATADOE_WORK_SMART."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "conversationId",
+                  "responseId",
+                  "status",
+                  "model"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Send a message to DataDoe Work",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "work_get",
+      "title": "Get a DataDoe Work conversation",
+      "description": "Gets a DataDoe Work conversation by conversationId: its status and responses, newest first, 5 per page. Each response has your prompt, the reply text in output, and its status. queued and in_progress mean DataDoe Work is still working; check again in 10 seconds. incomplete means it stopped at a limit; send a new message to continue. Use page for older responses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Conversation ID from work_start."
+          },
+          "page": {
+            "default": 1,
+            "description": "Page of responses, newest first. Page 1 has the latest 5 responses.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "conversationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "in_progress",
+                          "completed",
+                          "incomplete",
+                          "failed",
+                          "cancelled"
+                        ],
+                        "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Status of the latest response."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "totalPages": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "totalResponses": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "responses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "responseId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "DATADOE_WORK_SMART",
+                                "DATADOE_WORK_MAX",
+                                "CLAUDE_HAIKU_5_5_LOW",
+                                "CLAUDE_HAIKU_5_5_MEDIUM",
+                                "CLAUDE_HAIKU_5_5_HIGH",
+                                "CLAUDE_HAIKU_5_5_XHIGH",
+                                "CLAUDE_HAIKU_5_5_MAX",
+                                "CLAUDE_SONNET_5_5_LOW",
+                                "CLAUDE_SONNET_5_5_MEDIUM",
+                                "CLAUDE_SONNET_5_5_HIGH",
+                                "CLAUDE_SONNET_5_5_XHIGH",
+                                "CLAUDE_SONNET_5_5_MAX",
+                                "CLAUDE_OPUS_5_5_LOW",
+                                "CLAUDE_OPUS_5_5_MEDIUM",
+                                "CLAUDE_OPUS_5_5_HIGH",
+                                "CLAUDE_OPUS_5_5_XHIGH",
+                                "CLAUDE_OPUS_5_5_MAX",
+                                "MISTRAL_LARGE_4_LOW",
+                                "MISTRAL_LARGE_4_MEDIUM",
+                                "MISTRAL_LARGE_4_HIGH"
+                              ],
+                              "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The others name a model and its reasoning level. Default: DATADOE_WORK_SMART."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "in_progress",
+                            "completed",
+                            "incomplete",
+                            "failed",
+                            "cancelled"
+                          ],
+                          "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                        },
+                        "output": {
+                          "type": "string",
+                          "description": "The reply text. While DataDoe Work is still working, it has the reply so far."
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "incompleteReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "max_steps",
+                                "max_time",
+                                "max_output_tokens",
+                                "content_filter",
+                                "awaiting_approval"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "completedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "responseId",
+                        "prompt",
+                        "model",
+                        "status",
+                        "output",
+                        "error",
+                        "incompleteReason",
+                        "createdAt",
+                        "completedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Newest first."
+                  }
+                },
+                "required": [
+                  "conversationId",
+                  "title",
+                  "status",
+                  "page",
+                  "pageSize",
+                  "totalPages",
+                  "totalResponses",
+                  "responses"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a DataDoe Work conversation",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "datadoe_support_ticket_create",
       "title": "Submit a DataDoe support ticket",
       "description": "Sends a support request to the DataDoe team as the authenticated user; service accounts cannot create support tickets. Optional contactEmails must belong to active members of the current Organization. Sends confirmation emails to the ticket recipients. Tell the user that the request was sent. No follow-up to the DataDoe team is needed. DataDoe recommends polling datadoe_support_ticket_check every hour. This does not open or read Amazon Selling Partner Support cases.",
