@@ -64,7 +64,7 @@
             "name": "fulfillmentChannel",
             "type": "STRING",
             "optional": true,
-            "description": "Order fulfillment channel from Amazon. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+            "description": "Order fulfillment channel from Amazon. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
           },
           {
             "name": "orderItems",
@@ -109,7 +109,29 @@
         ]
       },
       "category": "AMAZON",
-      "tokenCostPerMessage": 0.05
+      "tokenCostPerMessage": 0.05,
+      "filters": [
+        {
+          "key": "fulfillmentChannel",
+          "label": "Fulfillment",
+          "description": "Limit delivery to Fulfillment by Amazon (FBA, AFN), merchant-fulfilled orders (FBM, MFN), or all orders. A message with no fulfillment channel is still delivered. Filtered messages are not delivered and are not charged.",
+          "defaultValue": "ALL",
+          "options": [
+            {
+              "value": "ALL",
+              "label": "All orders"
+            },
+            {
+              "value": "AFN",
+              "label": "FBA only"
+            },
+            {
+              "value": "MFN",
+              "label": "FBM only"
+            }
+          ]
+        }
+      ]
     },
     {
       "messageType": "AMAZON_ORDER_BUYER_INFO_UPDATE",
@@ -175,7 +197,7 @@
             "name": "fulfillmentChannel",
             "type": "STRING",
             "optional": true,
-            "description": "Order fulfillment channel from Amazon. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+            "description": "Order fulfillment channel from Amazon. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
           }
         ]
       },
@@ -285,7 +307,29 @@
         ]
       },
       "category": "AMAZON",
-      "tokenCostPerMessage": 0.05
+      "tokenCostPerMessage": 0.05,
+      "filters": [
+        {
+          "key": "fulfillmentChannel",
+          "label": "Fulfillment",
+          "description": "Limit delivery to Fulfillment by Amazon (FBA, AFN), merchant-fulfilled orders (FBM, MFN), or all orders. A message with no fulfillment channel is still delivered. Filtered messages are not delivered and are not charged.",
+          "defaultValue": "ALL",
+          "options": [
+            {
+              "value": "ALL",
+              "label": "All orders"
+            },
+            {
+              "value": "AFN",
+              "label": "FBA only"
+            },
+            {
+              "value": "MFN",
+              "label": "FBM only"
+            }
+          ]
+        }
+      ]
     },
     {
       "messageType": "AMAZON_ORDER_FULL",
@@ -351,7 +395,7 @@
             "name": "fulfillmentChannel",
             "type": "STRING",
             "optional": true,
-            "description": "Order fulfillment channel from Amazon. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+            "description": "Order fulfillment channel from Amazon. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
           }
         ]
       },
@@ -386,7 +430,7 @@
                 "name": "fulfillmentChannel",
                 "type": "STRING",
                 "optional": true,
-                "description": "Order fulfillment channel from the orders report. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+                "description": "Order fulfillment channel from the orders report. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
               },
               {
                 "name": "merchantOrderId",
@@ -571,7 +615,29 @@
         ]
       },
       "category": "AMAZON",
-      "tokenCostPerMessage": 0.05
+      "tokenCostPerMessage": 0.05,
+      "filters": [
+        {
+          "key": "fulfillmentChannel",
+          "label": "Fulfillment",
+          "description": "Limit delivery to Fulfillment by Amazon (FBA, AFN), merchant-fulfilled orders (FBM, MFN), or all orders. A message with no fulfillment channel is still delivered. Filtered messages are not delivered and are not charged.",
+          "defaultValue": "ALL",
+          "options": [
+            {
+              "value": "ALL",
+              "label": "All orders"
+            },
+            {
+              "value": "AFN",
+              "label": "FBA only"
+            },
+            {
+              "value": "MFN",
+              "label": "FBM only"
+            }
+          ]
+        }
+      ]
     },
     {
       "messageType": "AMAZON_ORDER_FULL_BUYER_INFO",
@@ -638,7 +704,7 @@
             "name": "fulfillmentChannel",
             "type": "STRING",
             "optional": true,
-            "description": "Order fulfillment channel from Amazon. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+            "description": "Order fulfillment channel from Amazon. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
           }
         ]
       },
@@ -673,7 +739,7 @@
                 "name": "fulfillmentChannel",
                 "type": "STRING",
                 "optional": true,
-                "description": "Order fulfillment channel from the orders report. Enum values: AFN (Amazon Fulfilled Network) or MFN (Merchant Fulfilled Network)."
+                "description": "Order fulfillment channel from the orders report. AFN is Fulfillment by Amazon (FBA). MFN is merchant fulfilled (FBM). A webhook can filter order messages on this value. A message with no channel is still delivered."
               },
               {
                 "name": "merchantOrderId",
@@ -966,7 +1032,29 @@
         ]
       },
       "category": "AMAZON",
-      "tokenCostPerMessage": 0.05
+      "tokenCostPerMessage": 0.05,
+      "filters": [
+        {
+          "key": "fulfillmentChannel",
+          "label": "Fulfillment",
+          "description": "Limit delivery to Fulfillment by Amazon (FBA, AFN), merchant-fulfilled orders (FBM, MFN), or all orders. A message with no fulfillment channel is still delivered. Filtered messages are not delivered and are not charged.",
+          "defaultValue": "ALL",
+          "options": [
+            {
+              "value": "ALL",
+              "label": "All orders"
+            },
+            {
+              "value": "AFN",
+              "label": "FBA only"
+            },
+            {
+              "value": "MFN",
+              "label": "FBM only"
+            }
+          ]
+        }
+      ]
     },
     {
       "messageType": "AMAZON_ACCOUNT_STATUS_CHANGED",
@@ -11591,6 +11679,11 @@
                   "AMAZON_ORDERS_CREATE_SHIPMENT",
                   "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
                   "AMAZON_ORDERS_CANCEL_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+                  "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+                  "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
                   "AMAZON_ORDERS_FIND",
                   "AMAZON_ORDERS_GET_METRICS",
                   "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -11731,7 +11824,56 @@
                   "AMAZON_MESSAGING_AUTOMATIONS_FIND",
                   "AMAZON_MESSAGING_AUTOMATIONS_GET",
                   "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+                  "WALMART_ORDERS_ACKNOWLEDGE",
+                  "WALMART_PRICES_UPDATE",
+                  "WALMART_ORDERS_CONFIRM_SHIPMENT",
+                  "WALMART_ORDERS_CANCEL",
+                  "WALMART_INVENTORY_UPDATE",
+                  "WALMART_RETURNS_REFUND",
+                  "WALMART_SHIPPING_LABELS_CREATE",
+                  "WALMART_SHIPPING_LABELS_CANCEL",
+                  "WALMART_ITEMS_CREATE",
+                  "WALMART_ITEMS_UPDATE",
+                  "WALMART_ITEMS_RETIRE",
+                  "WALMART_ITEMS_OFFERS_ADD",
+                  "WALMART_ITEMS_DELETE",
+                  "WALMART_ITEMS_LAG_TIME_UPDATE",
+                  "WALMART_ITEMS_WFS_CONVERT",
+                  "WALMART_ORDERS_REFUND",
+                  "WALMART_REPRICER_STRATEGIES_ADD",
+                  "WALMART_REPRICER_STRATEGIES_UPDATE",
+                  "WALMART_REPRICER_STRATEGIES_REMOVE",
+                  "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+                  "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ADD",
+                  "WALMART_SHIPPING_TEMPLATES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+                  "WALMART_MCS_ORDERS_ADD",
+                  "WALMART_MCS_ORDERS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+                  "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+                  "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+                  "WALMART_RETURNS_ITEM_RULES_UPDATE",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+                  "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+                  "WALMART_SHIPPING_SETTINGS_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_REMOVE",
+                  "WALMART_MCS_CHANNELS_UPDATE",
+                  "WALMART_MCS_RETURNS_ADD",
+                  "WALMART_MCS_RETURNS_CANCEL",
+                  "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+                  "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+                  "WALMART_WFS_ITEMS_CREATE",
+                  "WALMART_ITEMS_BUNDLES_CREATE",
+                  "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
                 ]
               },
               "creator": {
@@ -12094,6 +12236,11 @@
               "AMAZON_ORDERS_CREATE_SHIPMENT",
               "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
               "AMAZON_ORDERS_CANCEL_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+              "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+              "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+              "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
               "AMAZON_ORDERS_FIND",
               "AMAZON_ORDERS_GET_METRICS",
               "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -12234,7 +12381,56 @@
               "AMAZON_MESSAGING_AUTOMATIONS_FIND",
               "AMAZON_MESSAGING_AUTOMATIONS_GET",
               "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+              "WALMART_ORDERS_ACKNOWLEDGE",
+              "WALMART_PRICES_UPDATE",
+              "WALMART_ORDERS_CONFIRM_SHIPMENT",
+              "WALMART_ORDERS_CANCEL",
+              "WALMART_INVENTORY_UPDATE",
+              "WALMART_RETURNS_REFUND",
+              "WALMART_SHIPPING_LABELS_CREATE",
+              "WALMART_SHIPPING_LABELS_CANCEL",
+              "WALMART_ITEMS_CREATE",
+              "WALMART_ITEMS_UPDATE",
+              "WALMART_ITEMS_RETIRE",
+              "WALMART_ITEMS_OFFERS_ADD",
+              "WALMART_ITEMS_DELETE",
+              "WALMART_ITEMS_LAG_TIME_UPDATE",
+              "WALMART_ITEMS_WFS_CONVERT",
+              "WALMART_ORDERS_REFUND",
+              "WALMART_REPRICER_STRATEGIES_ADD",
+              "WALMART_REPRICER_STRATEGIES_UPDATE",
+              "WALMART_REPRICER_STRATEGIES_REMOVE",
+              "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+              "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ADD",
+              "WALMART_SHIPPING_TEMPLATES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+              "WALMART_MCS_ORDERS_ADD",
+              "WALMART_MCS_ORDERS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+              "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+              "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+              "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+              "WALMART_RETURNS_ITEM_RULES_UPDATE",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+              "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+              "WALMART_SHIPPING_SETTINGS_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_REMOVE",
+              "WALMART_MCS_CHANNELS_UPDATE",
+              "WALMART_MCS_RETURNS_ADD",
+              "WALMART_MCS_RETURNS_CANCEL",
+              "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+              "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+              "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+              "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+              "WALMART_WFS_ITEMS_CREATE",
+              "WALMART_ITEMS_BUNDLES_CREATE",
+              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
             ]
           },
           {
@@ -12571,6 +12767,11 @@
                   "AMAZON_ORDERS_CREATE_SHIPMENT",
                   "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
                   "AMAZON_ORDERS_CANCEL_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+                  "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+                  "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
                   "AMAZON_ORDERS_FIND",
                   "AMAZON_ORDERS_GET_METRICS",
                   "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -12711,7 +12912,56 @@
                   "AMAZON_MESSAGING_AUTOMATIONS_FIND",
                   "AMAZON_MESSAGING_AUTOMATIONS_GET",
                   "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+                  "WALMART_ORDERS_ACKNOWLEDGE",
+                  "WALMART_PRICES_UPDATE",
+                  "WALMART_ORDERS_CONFIRM_SHIPMENT",
+                  "WALMART_ORDERS_CANCEL",
+                  "WALMART_INVENTORY_UPDATE",
+                  "WALMART_RETURNS_REFUND",
+                  "WALMART_SHIPPING_LABELS_CREATE",
+                  "WALMART_SHIPPING_LABELS_CANCEL",
+                  "WALMART_ITEMS_CREATE",
+                  "WALMART_ITEMS_UPDATE",
+                  "WALMART_ITEMS_RETIRE",
+                  "WALMART_ITEMS_OFFERS_ADD",
+                  "WALMART_ITEMS_DELETE",
+                  "WALMART_ITEMS_LAG_TIME_UPDATE",
+                  "WALMART_ITEMS_WFS_CONVERT",
+                  "WALMART_ORDERS_REFUND",
+                  "WALMART_REPRICER_STRATEGIES_ADD",
+                  "WALMART_REPRICER_STRATEGIES_UPDATE",
+                  "WALMART_REPRICER_STRATEGIES_REMOVE",
+                  "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+                  "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ADD",
+                  "WALMART_SHIPPING_TEMPLATES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+                  "WALMART_MCS_ORDERS_ADD",
+                  "WALMART_MCS_ORDERS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+                  "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+                  "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+                  "WALMART_RETURNS_ITEM_RULES_UPDATE",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+                  "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+                  "WALMART_SHIPPING_SETTINGS_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_REMOVE",
+                  "WALMART_MCS_CHANNELS_UPDATE",
+                  "WALMART_MCS_RETURNS_ADD",
+                  "WALMART_MCS_RETURNS_CANCEL",
+                  "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+                  "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+                  "WALMART_WFS_ITEMS_CREATE",
+                  "WALMART_ITEMS_BUNDLES_CREATE",
+                  "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
                 ]
               },
               "creator": {
@@ -13074,6 +13324,11 @@
               "AMAZON_ORDERS_CREATE_SHIPMENT",
               "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
               "AMAZON_ORDERS_CANCEL_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+              "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+              "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+              "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
               "AMAZON_ORDERS_FIND",
               "AMAZON_ORDERS_GET_METRICS",
               "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -13214,7 +13469,56 @@
               "AMAZON_MESSAGING_AUTOMATIONS_FIND",
               "AMAZON_MESSAGING_AUTOMATIONS_GET",
               "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+              "WALMART_ORDERS_ACKNOWLEDGE",
+              "WALMART_PRICES_UPDATE",
+              "WALMART_ORDERS_CONFIRM_SHIPMENT",
+              "WALMART_ORDERS_CANCEL",
+              "WALMART_INVENTORY_UPDATE",
+              "WALMART_RETURNS_REFUND",
+              "WALMART_SHIPPING_LABELS_CREATE",
+              "WALMART_SHIPPING_LABELS_CANCEL",
+              "WALMART_ITEMS_CREATE",
+              "WALMART_ITEMS_UPDATE",
+              "WALMART_ITEMS_RETIRE",
+              "WALMART_ITEMS_OFFERS_ADD",
+              "WALMART_ITEMS_DELETE",
+              "WALMART_ITEMS_LAG_TIME_UPDATE",
+              "WALMART_ITEMS_WFS_CONVERT",
+              "WALMART_ORDERS_REFUND",
+              "WALMART_REPRICER_STRATEGIES_ADD",
+              "WALMART_REPRICER_STRATEGIES_UPDATE",
+              "WALMART_REPRICER_STRATEGIES_REMOVE",
+              "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+              "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ADD",
+              "WALMART_SHIPPING_TEMPLATES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+              "WALMART_MCS_ORDERS_ADD",
+              "WALMART_MCS_ORDERS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+              "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+              "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+              "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+              "WALMART_RETURNS_ITEM_RULES_UPDATE",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+              "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+              "WALMART_SHIPPING_SETTINGS_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_REMOVE",
+              "WALMART_MCS_CHANNELS_UPDATE",
+              "WALMART_MCS_RETURNS_ADD",
+              "WALMART_MCS_RETURNS_CANCEL",
+              "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+              "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+              "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+              "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+              "WALMART_WFS_ITEMS_CREATE",
+              "WALMART_ITEMS_BUNDLES_CREATE",
+              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
             ]
           },
           {
@@ -13551,6 +13855,11 @@
                   "AMAZON_ORDERS_CREATE_SHIPMENT",
                   "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
                   "AMAZON_ORDERS_CANCEL_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+                  "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+                  "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+                  "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
                   "AMAZON_ORDERS_FIND",
                   "AMAZON_ORDERS_GET_METRICS",
                   "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -13691,7 +14000,56 @@
                   "AMAZON_MESSAGING_AUTOMATIONS_FIND",
                   "AMAZON_MESSAGING_AUTOMATIONS_GET",
                   "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+                  "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+                  "WALMART_ORDERS_ACKNOWLEDGE",
+                  "WALMART_PRICES_UPDATE",
+                  "WALMART_ORDERS_CONFIRM_SHIPMENT",
+                  "WALMART_ORDERS_CANCEL",
+                  "WALMART_INVENTORY_UPDATE",
+                  "WALMART_RETURNS_REFUND",
+                  "WALMART_SHIPPING_LABELS_CREATE",
+                  "WALMART_SHIPPING_LABELS_CANCEL",
+                  "WALMART_ITEMS_CREATE",
+                  "WALMART_ITEMS_UPDATE",
+                  "WALMART_ITEMS_RETIRE",
+                  "WALMART_ITEMS_OFFERS_ADD",
+                  "WALMART_ITEMS_DELETE",
+                  "WALMART_ITEMS_LAG_TIME_UPDATE",
+                  "WALMART_ITEMS_WFS_CONVERT",
+                  "WALMART_ORDERS_REFUND",
+                  "WALMART_REPRICER_STRATEGIES_ADD",
+                  "WALMART_REPRICER_STRATEGIES_UPDATE",
+                  "WALMART_REPRICER_STRATEGIES_REMOVE",
+                  "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+                  "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ADD",
+                  "WALMART_SHIPPING_TEMPLATES_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+                  "WALMART_MCS_ORDERS_ADD",
+                  "WALMART_MCS_ORDERS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+                  "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+                  "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+                  "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+                  "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+                  "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+                  "WALMART_RETURNS_ITEM_RULES_UPDATE",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+                  "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+                  "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+                  "WALMART_SHIPPING_SETTINGS_UPDATE",
+                  "WALMART_SHIPPING_TEMPLATES_REMOVE",
+                  "WALMART_MCS_CHANNELS_UPDATE",
+                  "WALMART_MCS_RETURNS_ADD",
+                  "WALMART_MCS_RETURNS_CANCEL",
+                  "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+                  "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+                  "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+                  "WALMART_WFS_ITEMS_CREATE",
+                  "WALMART_ITEMS_BUNDLES_CREATE",
+                  "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
                 ]
               },
               "creator": {
@@ -14054,6 +14412,11 @@
               "AMAZON_ORDERS_CREATE_SHIPMENT",
               "AMAZON_ORDERS_GET_SHIPMENT_DOCS",
               "AMAZON_ORDERS_CANCEL_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES",
+              "AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS",
+              "AMAZON_ORDERS_MFN_CREATE_SHIPMENT",
+              "AMAZON_ORDERS_MFN_GET_SHIPMENT",
+              "AMAZON_ORDERS_MFN_CANCEL_SHIPMENT",
               "AMAZON_ORDERS_FIND",
               "AMAZON_ORDERS_GET_METRICS",
               "AMAZON_FBA_REMOVAL_ORDERS_ADD",
@@ -14194,7 +14557,56 @@
               "AMAZON_MESSAGING_AUTOMATIONS_FIND",
               "AMAZON_MESSAGING_AUTOMATIONS_GET",
               "AMAZON_MESSAGING_AUTOMATIONS_ADD",
-              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE"
+              "AMAZON_MESSAGING_AUTOMATIONS_UPDATE",
+              "WALMART_ORDERS_ACKNOWLEDGE",
+              "WALMART_PRICES_UPDATE",
+              "WALMART_ORDERS_CONFIRM_SHIPMENT",
+              "WALMART_ORDERS_CANCEL",
+              "WALMART_INVENTORY_UPDATE",
+              "WALMART_RETURNS_REFUND",
+              "WALMART_SHIPPING_LABELS_CREATE",
+              "WALMART_SHIPPING_LABELS_CANCEL",
+              "WALMART_ITEMS_CREATE",
+              "WALMART_ITEMS_UPDATE",
+              "WALMART_ITEMS_RETIRE",
+              "WALMART_ITEMS_OFFERS_ADD",
+              "WALMART_ITEMS_DELETE",
+              "WALMART_ITEMS_LAG_TIME_UPDATE",
+              "WALMART_ITEMS_WFS_CONVERT",
+              "WALMART_ORDERS_REFUND",
+              "WALMART_REPRICER_STRATEGIES_ADD",
+              "WALMART_REPRICER_STRATEGIES_UPDATE",
+              "WALMART_REPRICER_STRATEGIES_REMOVE",
+              "WALMART_REPRICER_STRATEGIES_ASSOCIATE",
+              "WALMART_SHIPPING_ITEM_OVERRIDES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ADD",
+              "WALMART_SHIPPING_TEMPLATES_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_ASSOCIATE",
+              "WALMART_MCS_ORDERS_ADD",
+              "WALMART_MCS_ORDERS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENTS_ADD",
+              "WALMART_WFS_INBOUND_SHIPMENTS_CANCEL",
+              "WALMART_WFS_INBOUND_SHIPMENT_QUANTITIES_UPDATE",
+              "WALMART_WFS_INBOUND_SHIPMENT_TRACKING_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_UPDATE",
+              "WALMART_INCENTIVES_WALMART_FUNDED_PREFERENCE_UPDATE",
+              "WALMART_INCENTIVES_REFERRAL_FEE_ENROLL",
+              "WALMART_RETURNS_ITEM_RULES_UPDATE",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_ADD",
+              "WALMART_SHIPPING_FULFILLMENT_CENTERS_UPDATE",
+              "WALMART_SHIPPING_SCAN_FORMS_CREATE",
+              "WALMART_SHIPPING_SETTINGS_UPDATE",
+              "WALMART_SHIPPING_TEMPLATES_REMOVE",
+              "WALMART_MCS_CHANNELS_UPDATE",
+              "WALMART_MCS_RETURNS_ADD",
+              "WALMART_MCS_RETURNS_CANCEL",
+              "WALMART_WFS_CARRIER_QUOTES_GENERATE",
+              "WALMART_WFS_CARRIER_BOOKINGS_CONFIRM",
+              "WALMART_WFS_CARRIER_BOOKINGS_CANCEL",
+              "WALMART_WFS_CARRIER_PICKUP_UPDATE",
+              "WALMART_WFS_ITEMS_CREATE",
+              "WALMART_ITEMS_BUNDLES_CREATE",
+              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
             ]
           },
           {
@@ -17956,6 +18368,7 @@
                         "service_accounts",
                         "security",
                         "bigquery",
+                        "studio.apps",
                         "studio"
                       ]
                     },
@@ -18369,6 +18782,7 @@
                     "service_accounts",
                     "security",
                     "bigquery",
+                    "studio.apps",
                     "studio"
                   ]
                 },
