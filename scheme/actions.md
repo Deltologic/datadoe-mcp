@@ -615,6 +615,15 @@ Each list query returns one page. Pass `paginationToken` with the same other fie
 - Description: Void a paid Amazon Buy Shipping label before carrier scan.
 - Result: `{ shipmentId, canceled: true }`. Requires `confirm: true`.
 
+#### `AMAZON_TRANSPARENCY_LABELS_CREATE`: Create Transparency labels
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Not available yet. Every start is rejected, dry runs included, and nothing is ordered or charged. Email contact@datadoe.com to tell us you need it. The planned Action orders new Amazon Transparency codes for one `gtin` and returns printable unit labels. To send codes you already have, use Create MFN shipment or Confirm shipment.
+- Result: None. The start is rejected with a message that says the Action is not available yet.
+
 #### `AMAZON_SHIPMENT_TRACKING_SUBSCRIBE`: Subscribe shipment tracking
 
 - Access: Write
