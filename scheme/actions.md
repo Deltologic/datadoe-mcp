@@ -2730,7 +2730,7 @@ Both billing Actions take an optional `locale`, such as `en_GB` or `ja_JP`.
 
 `AMAZON_ADS_PROFILE_FIND` reads the connected profile. The result includes the profile id, country, currency, time zone, daily budget and account info: type, id, name and whether the payment method is valid. A very large `dailyBudget`, including 999999999, is the number Amazon stores. It does not show that billing is healthy, and it does not show that an account cap is off.
 
-If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FOUND`. If Amazon returns HTTP 401 or 403, reconnect Amazon Ads and run the Action again. If Amazon puts this advertiser in the `error` array, the Action fails and still returns that response. An empty alert list for a successful advertiser is a completed read.
+If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FOUND`. If Amazon returns HTTP 401 or 403, reconnect Amazon Ads and run the Action again. If Amazon puts this advertiser in the `error` array, the Action fails. The result keeps `status`, `code` and `message`, and the same `success` and `error` arrays as a completed read. The failed item includes the advertiser and marketplace Amazon returned. An empty alert list for a successful advertiser is a completed read. A demo dry run uses this same `success` and `error` layout.
 
 ```json
 {
