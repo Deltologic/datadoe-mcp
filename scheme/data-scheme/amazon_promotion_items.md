@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets.
+Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets. Earlier ASIN lists are kept in amazon_promotion_item_versions. A list there with list_complete set to false stopped before the last page.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `d16e37cdf85c425f65883fc9e1303d58bfc55d5a3708e04d680544f09a8a3c70`

@@ -6,7 +6,7 @@ DataDoe syncs Amazon Seller Central, Vendor Central and Amazon Ads data into rea
 - Have a DataDoe account? Connect the DataDoe MCP and use `exports_sources_get` / `exports_source_get` — they return the tables available for your connected accounts.
 - Interactive explorer: https://www.datadoe.com/hub/data-scheme
 
-## Seller Central (105 tables)
+## Seller Central (107 tables)
 
 ### Profit by SKU & Date
 
@@ -78,7 +78,7 @@ One row per connection, marketplace, SKU, and price audience. Audiences include 
 - Columns: 46
 - Markdown: data-scheme/amazon_promotions.md
 
-Promotion configuration per promotion, including schedule, benefit, budget, fees, and selection metadata. Complements amazon_promotion_performance, which contains historical performance metrics.
+Promotion configuration per promotion, including schedule, benefit, budget, fees, and selection metadata. Complements amazon_promotion_performance, which contains historical performance metrics. Earlier configurations are kept in amazon_promotion_versions.
 
 ### Promotion Items
 
@@ -86,7 +86,23 @@ Promotion configuration per promotion, including schedule, benefit, budget, fees
 - Columns: 22
 - Markdown: data-scheme/amazon_promotion_items.md
 
-Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets.
+Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets. Earlier ASIN lists are kept in amazon_promotion_item_versions. A list there with list_complete set to false stopped before the last page.
+
+### Promotion versions
+
+- Table name: `amazon_promotion_versions`
+- Columns: 56
+- Markdown: data-scheme/amazon_promotion_versions.md
+
+Saved promotion configurations from the release of this table onward. DataDoe adds a row when the discount, schedule, budget, fee, or selection changes, including a return to an earlier configuration. A repeated read of the same configuration does not add a row. Status is the status first stored for that version. A later status-only change does not add a row. Use start_date and end_date to see whether the promotion was scheduled. valid_from is version_updated_at when Amazon's update time is later than the previous version. When Amazon repeats that time, valid_from is first_seen_at, the time DataDoe stored the change, and valid_from_is_observed_time is true. valid_to is the next version's valid_from. It is empty for the latest version. Configurations from before this release are not available. promotion_ids on amazon_order_items_with_cogs is raw text and can contain several labels. It is not a verified match to promotion_id or tracking_id. amazon_order_id and child_asin do not select one promotion. Choose the promotion first, then match that promotion to an order for the same seller and marketplace: SELECT o.amazon_order_id, v.promotion_id, v.benefit_percent_off FROM amazon_order_items_with_cogs AS o JOIN amazon_promotion_versions AS v ON v.seller_or_vendor_id = o.seller_or_vendor_id AND v.marketplace_id = o.marketplace_id AND v.promotion_id = 'promotion id' WHERE CAST(o.order_purchased_at_utc AS TIMESTAMP) >= v.valid_from AND (v.valid_to IS NULL OR CAST(o.order_purchased_at_utc AS TIMESTAMP) < v.valid_to). Replace promotion id with the known promotion. For the ASIN list, join amazon_promotion_item_versions on the same seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. list_complete is false when that list stopped before the last page.
+
+### Promotion item versions
+
+- Table name: `amazon_promotion_item_versions`
+- Columns: 28
+- Markdown: data-scheme/amazon_promotion_item_versions.md
+
+ASIN and SKU lists for each selection revision, from the release of this table onward. One list can belong to several promotion versions that share selection_id and selection_revision_id. Join amazon_promotion_versions on seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. This table does not repeat the list once for each promotion version. No rows means the list has not been fetched yet, or the selection was empty. list_complete is false when the saved rows stopped before the last page. Do not treat that list as complete. Lists from before this release are not available. A copied release list can still include an ASIN that the current items table kept after Amazon removed it.
 
 ### Listings
 
