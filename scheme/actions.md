@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 238 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 246 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -395,7 +395,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 5000 (API) / 50 (MCP)
-- Description: Confirm shipment for an Amazon order item and upload tracking information. Optional Transparency codes and a package reference confirm a package through Amazon shipment confirmation. Ordinary lines stay on the fulfillment feed.
+- Description: Confirm shipment for an Amazon order item and upload tracking information. Optional Transparency codes and a package reference confirm a package through Amazon shipment confirmation. Lines without codes and without a package reference stay on the fulfillment feed, where Amazon may reject a line that needs codes.
 - Result: Each Transparency package is accepted, rejected, or unknown. Retry an unknown package with the same package reference. An ordinary shipment confirms that Amazon accepted the feed.
 
 #### `AMAZON_ORDERS_FIND`: Find orders
@@ -615,6 +615,51 @@ Each list query returns one page. Pass `paginationToken` with the same other fie
 - Description: Void a paid Amazon Buy Shipping label before carrier scan.
 - Result: `{ shipmentId, canceled: true }`. Requires `confirm: true`.
 
+#### `AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES`: Get MFN shipping services
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 10 (API) / 5 (MCP)
+- Description: Quote Amazon Merchant Fulfillment services for one package of an FBM order. Merchant Fulfillment labels are Amazon Buy Shipping labels, like the labels from Create FBM shipment. Use these Actions when the order has Transparency items, because Amazon marks the order shipped when you buy the label. `shipFrom` needs `email` and `phone`. Weights use `OUNCE` or `GRAM`. `deliveryExperience` defaults to `DeliveryConfirmationWithoutSignature` and `carrierWillPickUp` to `false`. Do not send Transparency codes here. Amazon does not check them in a quote.
+- Result: Each request returns `services` with `shippingServiceId`, `shippingServiceOfferId`, carrier, rate, delivery dates, `availableLabelFormats`, `requiresAdditionalSellerInputs` and `benefits`. `benefits.includedBenefits` lists the Buy Shipping protections Amazon includes with that service, such as `CLAIMS_PROTECTED`. `benefits.excludedBenefits` lists the protections it leaves out, each with Amazon's `reasonCodes`. It also returns `rejectedServices` with a reason code, and the `shipmentRequest` to send unchanged to Create MFN shipment. MCP returns the first 25 rejected services, and `rejectedServicesTotal` gives the full count. When Amazon leaves out `requiresAdditionalSellerInputs`, DataDoe returns `false`.
+
+#### `AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS`: Get MFN shipping additional inputs
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 10 (API) / 5 (MCP)
+- Description: Load the seller inputs Amazon needs for one Merchant Fulfillment service. Call it only when the chosen service has `requiresAdditionalSellerInputs` true. Send the same `orderId` and `shipFrom` as the quote.
+- Result: `shipmentLevelFields` and `itemLevelFieldsList` as Amazon returns them. Copy matching values into Create MFN shipment `shipmentLevelSellerInputs` and `items[].sellerInputs`.
+
+#### `AMAZON_ORDERS_MFN_CREATE_SHIPMENT`: Create MFN shipment
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 10 (API) / 5 (MCP)
+- Description: Buy an Amazon Merchant Fulfillment label. Amazon marks the order shipped when the label is bought, so send Transparency codes here, not with Confirm shipment. Send the `shipmentRequest` from Get MFN shipping services unchanged, with the chosen `shippingServiceId` and `shippingServiceOfferId`. `items[].transparencyCodes` is optional. When sent, it needs one distinct code per unit. Pick `labelFormat` from the service `availableLabelFormats`. When the service has `requiresAdditionalSellerInputs` true, set it to true and send the inputs, each with one `valueAs` field that matches its `dataType`. DataDoe checks them against a fresh Amazon schema and does not buy the label if they are missing or do not match. If Amazon says the offer is no longer available, quote again. If Amazon says the items already shipped, a label was already bought. If the purchase times out, do not buy again. If the Action stops during a purchase, DataDoe does not buy that label again. Check the order before you retry it.
+- Result: Each purchase returns `shipmentId`, `trackingId`, `status`, carrier, service, rate and a signed `labelDownloadUrl` valid until `expiresAt` (about 5 minutes). Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, for example after those 7 days, `labelDownloadUrl` is null. Reprint the label with Get MFN shipment using the `shipmentId`. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label. A failed purchase returns its own message. Transparency codes are never returned.
+
+#### `AMAZON_ORDERS_MFN_GET_SHIPMENT`: Get MFN shipment
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 20 (API) / 10 (MCP)
+- Description: Get a Merchant Fulfillment shipment by its `shipmentId` (a UUID). Use it to reprint a label or check a refund. An unknown `shipmentId` returns "shipment not found or not owned by this seller".
+- Result: `status` (`Purchased`, `RefundPending`, `RefundRejected` or `RefundApplied`), `trackingId`, service, and a fresh signed `labelDownloadUrl` valid until `expiresAt`. Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, `labelDownloadUrl` is null. Run Get MFN shipment again for a new label. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label.
+
+#### `AMAZON_ORDERS_MFN_CANCEL_SHIPMENT`: Cancel MFN shipment
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 20 (API) / 10 (MCP)
+- Description: Void a Merchant Fulfillment label by its `shipmentId`. Requires `confirm: true`. Cancelling asks Amazon for a refund. Amazon can still reject it. Check the final status with Get MFN shipment: `RefundApplied` means Amazon refunded the label, and `RefundRejected` means it did not.
+- Result: `shipmentId` and `status`, normally `RefundPending`. `RefundPending` does not mean the label is refunded yet.
+
 #### `AMAZON_SHIPMENT_TRACKING_SUBSCRIBE`: Subscribe shipment tracking
 
 - Access: Write
@@ -647,6 +692,17 @@ Amazon adds the ASIN. You supply a manufacturer part number or a model number fo
 4. Omit both fields when the rate does not require additional inputs.
 
 If the schema check fails, the label was not bought. Correct the values, or request rates again. Do not buy the same label again after a purchase timeout. A timeout can mean Amazon already bought the label. An expired token or a mismatched rate fails before purchase.
+
+#### Guide: Merchant Fulfillment labels with Transparency codes
+
+Amazon marks an order shipped when you buy its label. Use the Merchant Fulfillment Actions when a package has Transparency items, so the codes go with the purchase. Confirm shipment comes too late for these orders.
+
+1. Call `AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES`. `shipFrom` needs `email` and `phone`. Do not send codes here.
+2. If the chosen service has `requiresAdditionalSellerInputs` true, call `AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS`.
+3. Call `AMAZON_ORDERS_MFN_CREATE_SHIPMENT` with the returned `shipmentRequest` unchanged, the chosen `shippingServiceId` and `shippingServiceOfferId`, and one distinct code per unit in `items[].transparencyCodes`.
+4. Reprint the label with `AMAZON_ORDERS_MFN_GET_SHIPMENT`, or void it with `AMAZON_ORDERS_MFN_CANCEL_SHIPMENT`.
+
+If Amazon says the offer is no longer available, quote again. Do not buy the same label again after a purchase timeout. Voiding a label asks Amazon for a refund. Check `AMAZON_ORDERS_MFN_GET_SHIPMENT` until the status is `RefundApplied` or `RefundRejected`.
 
 ### FBA and MCF
 
@@ -759,6 +815,14 @@ MCF order lifecycle uses Fulfillment Outbound **v2026-07-04**. Return actions us
 - Max items: 10 (API) / 5 (MCP)
 - Description: Check whether a SKU is sellable and what quantity Amazon can fulfill, using `getOrderPreview` as a proxy. Not a full MCF order draft — use `AMAZON_MCF_ORDERS_PREVIEW` for that.
 - Result: Preview-backed sellability and quantity per SKU.
+
+#### Guide: Choose the country for a removal order
+
+`AMAZON_FBA_REMOVAL_ORDERS_ADD` sends each removal order to the marketplace of the Seller account you select. To take the units from the fulfillment centers in one country, set `removeFromCountryCode` on the removal order to a 2-letter country code, such as `DE` or `CZ`. The country does not need its own marketplace connection in DataDoe.
+
+If you omit `removeFromCountryCode`, DataDoe does not send a country to Amazon.
+
+Amazon can cancel a removal order after it accepts the file. A successful Action does not mean that the units will ship. Check the order status in Seller Central.
 
 #### Guide: India payment on delivery
 
@@ -2278,6 +2342,33 @@ Amazon's public Sponsored Products v3 `expression` format is not the DataDoe con
 - Description: Update the average daily budget increase setting
 - Result: Previous setting and the update response from Amazon.
 
+#### `AMAZON_ADS_BILLING_STATUSES_FIND`: Read Ads billing statuses
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read Ads billing status
+- Result: Amazon success and error arrays, including billingStatusCode and message.
+
+#### `AMAZON_ADS_BILLING_NOTIFICATIONS_FIND`: Read Ads billing notifications
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read Ads billing notifications
+- Result: Amazon success and error arrays. Alerts include severity, impact, title and description.
+
+#### `AMAZON_ADS_PROFILE_FIND`: Read Ads profile
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read the connected Ads profile
+- Result: Profile id, country, currency, time zone, daily budget and account info, as Amazon sent them.
+
 #### `AMAZON_ADS_SP_BUDGET_RULES_FIND`: Find SP budget rules
 
 - Access: Read
@@ -2624,6 +2715,29 @@ Ask for a starting budget for a new Sponsored Products campaign. Every targeting
             }
         ]
     }
+}
+```
+
+#### Guide: Read Ads billing status
+
+**Eligibility: seller and vendor advertising profiles. Read only.** These Actions use the profile stored on the connection. You cannot send a different profile id.
+
+`AMAZON_ADS_BILLING_STATUSES_FIND` reads billing status for that advertiser and marketplace. Amazon returns `billingStatusCode` and `message` in `success` and `error` arrays. DataDoe returns those arrays as Amazon sent them.
+
+`AMAZON_ADS_BILLING_NOTIFICATIONS_FIND` reads active billing alerts for the same advertiser. An alert includes `notificationName`, `severity`, `impact`, `title` and `description`. An `impact` of `CAMPAIGNS_SUSPENDED` means Amazon has suspended the campaigns. DataDoe keeps other fields Amazon sends, including `notificationParameters`.
+
+Both billing Actions take an optional `locale`, such as `en_GB` or `ja_JP`.
+
+`AMAZON_ADS_PROFILE_FIND` reads the connected profile. The result includes the profile id, country, currency, time zone, daily budget and account info: type, id, name and whether the payment method is valid. A very large `dailyBudget`, including 999999999, is the number Amazon stores. It does not show that billing is healthy, and it does not show that an account cap is off.
+
+If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FOUND`. If Amazon returns HTTP 401 or 403, reconnect Amazon Ads and run the Action again. If Amazon puts this advertiser in the `error` array, the Action fails and still returns that response. An empty alert list for a successful advertiser is a completed read.
+
+```json
+{
+    "type": "AMAZON_ADS_BILLING_STATUSES_FIND",
+    "sellerOrVendorId": "your-seller-or-vendor-id",
+    "dryRun": true,
+    "details": { "locale": "en_US" }
 }
 ```
 
