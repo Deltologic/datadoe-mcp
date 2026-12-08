@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets.
+Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets. Earlier ASIN lists are kept in amazon_promotion_item_versions. list_complete false there means the list is not confirmed yet. It does not mean a returned product is missing. The products already shown can already be every product Amazon returned.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `d16e37cdf85c425f65883fc9e1303d58bfc55d5a3708e04d680544f09a8a3c70`

@@ -3672,7 +3672,7 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Promotion configuration per promotion, including schedule, benefit, budget, fees, and selection metadata. Complements amazon_promotion_performance, which contains historical performance metrics.",
+      "description": "Promotion configuration per promotion, including schedule, benefit, budget, fees, and selection metadata. Complements amazon_promotion_performance, which contains historical performance metrics. Earlier configurations are kept in amazon_promotion_versions.",
       "requiresDatePeriod": false,
       "issues": [],
       "fetchPeriods": [
@@ -3831,7 +3831,7 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets.",
+      "description": "Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU benefits and budgets. Earlier ASIN lists are kept in amazon_promotion_item_versions. list_complete false there means the list is not confirmed yet. It does not mean a returned product is missing. The products already shown can already be every product Amazon returned.",
       "requiresDatePeriod": false,
       "issues": [],
       "fetchPeriods": [
@@ -3842,6 +3842,566 @@
       "sources": [
         "connections",
         "raw_sp_api_promotion_items"
+      ],
+      "containsPii": false,
+      "initialLoadProgress": null
+    },
+    {
+      "id": "97155a2618a4ebeb1e175adde607d307a3d2972df3953847ac6462737e689164",
+      "name": "Promotion versions",
+      "tableName": "amazon_promotion_versions",
+      "type": "SELLER_CENTRAL",
+      "columns": [
+        {
+          "name": "date",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Marketplace day stored with the fetched promotion. This is not the order day and not valid_from. Available in BigQuery.",
+          "bigQueryOnly": true
+        },
+        {
+          "name": "marketplace_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Amazon provided ID that represents a specific country where the Seller or Vendor operates."
+        },
+        {
+          "name": "marketplace_country_code",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "ISO country code for the Amazon marketplace."
+        },
+        {
+          "name": "marketplace_country_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable country name for the marketplace (derived from marketplace_id)."
+        },
+        {
+          "name": "seller_or_vendor_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead."
+        },
+        {
+          "name": "seller_or_vendor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe connection context display name for the seller or vendor."
+        },
+        {
+          "name": "marketplace_seller_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID."
+        },
+        {
+          "name": "promotion_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "tracking_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "promotion_title",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "promotion_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "coupon_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Status Amazon reported when this version was first stored. A later status change does not add a version."
+        },
+        {
+          "name": "start_date",
+          "type": "DATE",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "end_date",
+          "type": "DATE",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "event_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_value",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "selection_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "selection_revision_id",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "selection_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_discount_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_percent_off",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Percent points off list price when the discount type is a percent. Not a 0–1 fraction. Unused when the discount is a currency amount."
+        },
+        {
+          "name": "benefit_amount_off",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_per_customer_uses",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_stacking",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_quantity",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "purchase_req_quantity_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "purchase_req_quantity",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "claim_code_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "claim_code_value",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "display_on_website",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "upfront_fee_amount",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "upfront_fee_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "upfront_fee_frequency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "variable_fee_pct",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "variable_fee_cap_amount",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "variable_fee_cap_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "latest_revision_status",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "created_date",
+          "type": "DATE",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "last_updated_date",
+          "type": "DATE",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "last_synced_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "issues",
+          "type": "JSON",
+          "nullable": true,
+          "description": "Same as JSON payload from Amazon SP-API."
+        },
+        {
+          "name": "customer_segments",
+          "type": "JSON",
+          "nullable": true,
+          "description": "Same as JSON payload from Amazon SP-API."
+        },
+        {
+          "name": "additional_tiers",
+          "type": "JSON",
+          "nullable": true,
+          "description": "Same as JSON payload from Amazon SP-API."
+        },
+        {
+          "name": "version_updated_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": "last_updated_date when Amazon sent one, otherwise created_date. A promotion with neither date is not stored."
+        },
+        {
+          "name": "valid_from",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Start of this configuration. Equals version_updated_at when Amazon's update time is later than every earlier start. Equals first_seen_at when Amazon repeats an update time or a later update time is not after the previous start. Stays at the previous start when that stored time is still not later, so the periods do not overlap."
+        },
+        {
+          "name": "valid_to",
+          "type": "DATE",
+          "nullable": true,
+          "description": "Start of the next stored configuration. Empty for the latest version. This start is never earlier than valid_from."
+        },
+        {
+          "name": "valid_from_is_observed_time",
+          "type": "LOGIC",
+          "nullable": false,
+          "description": "True when valid_from is first_seen_at because Amazon's update time was repeated or was not later than the previous start. False when valid_from is Amazon's update time or stays at the previous start."
+        },
+        {
+          "name": "is_current_version",
+          "type": "LOGIC",
+          "nullable": false,
+          "description": "True when this is the latest stored version."
+        },
+        {
+          "name": "version_number",
+          "type": "NUMBER",
+          "nullable": false,
+          "description": "1 for the earliest stored version. Later versions count upward."
+        },
+        {
+          "name": "config_hash",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Identifier of the stored configuration. Status and issues are left out, so a status-only change keeps the same identifier."
+        },
+        {
+          "name": "first_seen_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Time DataDoe first stored this version."
+        },
+        {
+          "name": "version_source",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "poll when a fetch stored the version. seed when the first version was copied from the current promotion at release."
+        }
+      ],
+      "userManaged": false,
+      "isPremium": false,
+      "defaultDataset": false,
+      "enabled": true,
+      "rowCountBilling": true,
+      "description": "Saved promotion configurations from the release of this table onward. DataDoe adds a row when the discount, schedule, budget, fee, or selection changes, including a return to an earlier configuration. A repeated read of the same configuration does not add a row. Status is the status first stored for that version. A later status-only change does not add a row. Use start_date and end_date to see whether the promotion was scheduled. Versions are ordered by first_seen_at, the time DataDoe stored each one. valid_from is version_updated_at when that Amazon update time is later than every earlier start. When Amazon repeats an update time, or a later update time is not after the previous start, valid_from is first_seen_at and valid_from_is_observed_time is true. If that stored time is still not later, valid_from stays at the previous start so the periods do not overlap. valid_to is the next version's valid_from. It is empty for the latest version. Configurations from before this release are not available. promotion_ids on amazon_order_items_with_cogs is raw text and can contain several labels. It is not a verified match to promotion_id or tracking_id. amazon_order_id and child_asin do not select one promotion. The purchase period does not show that an order line used the promotion. Identify the order line and the promotion first. Then read the discount for that line only: SELECT o.amazon_order_id, o.amazon_order_item_id, v.promotion_id, v.benefit_percent_off FROM amazon_order_items_with_cogs AS o JOIN amazon_promotion_versions AS v ON v.seller_or_vendor_id = o.seller_or_vendor_id AND v.marketplace_id = o.marketplace_id AND v.promotion_id = 'promotion id' WHERE o.amazon_order_id = 'order id' AND o.amazon_order_item_id = 'order item id' AND CAST(o.order_purchased_at_utc AS TIMESTAMP) >= v.valid_from AND (v.valid_to IS NULL OR CAST(o.order_purchased_at_utc AS TIMESTAMP) < v.valid_to). Replace promotion id, order id, and order item id with that known pair. A second order in the same period is not included. For the ASIN list, join amazon_promotion_item_versions on the same seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. list_complete is false while a fetch or its export is unfinished. That does not mean a returned product is missing. It is true for a confirmed Amazon fetch only when every returned product is in the warehouse. A completed release copy can also be true. That copy comes from the current item rows, not from a new Amazon fetch.",
+      "requiresDatePeriod": true,
+      "issues": [],
+      "fetchPeriods": [
+        {
+          "type": "CONTINUOUS"
+        }
+      ],
+      "sources": [
+        "connections",
+        "raw_sp_api_promotion_versions"
+      ],
+      "containsPii": false,
+      "initialLoadProgress": null
+    },
+    {
+      "id": "2d74b25fdc9990be1d4594fe2ad0c1dcd7e0f9cabfce162def86e402a890713f",
+      "name": "Promotion item versions",
+      "tableName": "amazon_promotion_item_versions",
+      "type": "SELLER_CENTRAL",
+      "columns": [
+        {
+          "name": "date",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Marketplace day stored with the fetched item. This is not the order day. Available in BigQuery.",
+          "bigQueryOnly": true
+        },
+        {
+          "name": "marketplace_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Amazon provided ID that represents a specific country where the Seller or Vendor operates."
+        },
+        {
+          "name": "marketplace_country_code",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "ISO country code for the Amazon marketplace."
+        },
+        {
+          "name": "marketplace_country_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable country name for the marketplace (derived from marketplace_id)."
+        },
+        {
+          "name": "seller_or_vendor_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead."
+        },
+        {
+          "name": "seller_or_vendor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe connection context display name for the seller or vendor."
+        },
+        {
+          "name": "marketplace_seller_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID."
+        },
+        {
+          "name": "promotion_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "asin",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "sku",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "benefit_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_discount_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_percent_off",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Percent points off list price when the discount type is a percent. Not a 0–1 fraction. Unused when the discount is a currency amount."
+        },
+        {
+          "name": "benefit_amount_off",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_discount_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_fixed_price",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_fixed_price_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "benefit_per_customer_uses",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_type",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_value",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "budget_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "issues",
+          "type": "JSON",
+          "nullable": true,
+          "description": "Same as JSON payload from Amazon SP-API."
+        },
+        {
+          "name": "last_synced_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "selection_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Selection this ASIN list belongs to."
+        },
+        {
+          "name": "selection_revision_id",
+          "type": "NUMBER",
+          "nullable": false,
+          "description": "Revision of that selection. Several promotion versions can share one revision."
+        },
+        {
+          "name": "list_complete",
+          "type": "LOGIC",
+          "nullable": false,
+          "description": "True when a confirmed Amazon fetch has every returned product in this table. Also true for a completed release copy taken from the current item rows. That copy is not a new Amazon fetch. False while the fetch or its export is unfinished. The rows already stored can already include every returned product, so false does not mean a product is missing. A returned product stays in the list when a later copy stores the same ASIN and SKU. A completed release copy can still include an ASIN that Amazon had already removed."
+        },
+        {
+          "name": "first_seen_at",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Time DataDoe first stored this ASIN on this revision."
+        },
+        {
+          "name": "version_source",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "poll when a fetch stored the list. seed when the first list was copied from the current items at release."
+        }
+      ],
+      "userManaged": false,
+      "isPremium": false,
+      "defaultDataset": false,
+      "enabled": true,
+      "rowCountBilling": true,
+      "description": "ASIN and SKU lists for each selection revision, from the release of this table onward. One list can belong to several promotion versions that share selection_id and selection_revision_id. Join amazon_promotion_versions on seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. This table does not repeat the list once for each promotion version. No rows means the list has not been fetched yet, or the selection was empty. list_complete is false while a fetch or its export is unfinished. The products already in this table can already be every product Amazon returned, including when the last page is empty and has not arrived. False does not mean a product is missing. list_complete is true for a confirmed Amazon fetch only when every product that fetch returned is in this table. A completed release copy can also be true. That copy is taken from the current item rows and is not a new Amazon fetch. It can still include an ASIN that the current items table kept after Amazon removed it. Lists from before this release are not available.",
+      "requiresDatePeriod": true,
+      "issues": [],
+      "fetchPeriods": [
+        {
+          "type": "CONTINUOUS"
+        }
+      ],
+      "sources": [
+        "connections",
+        "raw_sp_api_promotion_item_versions"
       ],
       "containsPii": false,
       "initialLoadProgress": null
