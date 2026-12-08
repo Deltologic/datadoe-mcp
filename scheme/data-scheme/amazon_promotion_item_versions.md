@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-ASIN and SKU lists for each selection revision, from the release of this table onward. One list can belong to several promotion versions that share selection_id and selection_revision_id. Join amazon_promotion_versions on seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. This table does not repeat the list once for each promotion version. No rows means the list has not been fetched yet, or the selection was empty. list_complete is false when the saved rows stopped before the last page, including a release copy while a later page is still waiting. Do not treat that list as complete. Lists from before this release are not available. A copied release list can still include an ASIN that the current items table kept after Amazon removed it.
+ASIN and SKU lists for each selection revision, from the release of this table onward. One list can belong to several promotion versions that share selection_id and selection_revision_id. Join amazon_promotion_versions on seller_or_vendor_id, marketplace_id, promotion_id, selection_id, and selection_revision_id. This table does not repeat the list once for each promotion version. No rows means the list has not been fetched yet, or the selection was empty. list_complete is false when a product Amazon returned is not in this table yet, including a release copy while a later page is still waiting. Do not treat that list as complete. Lists from before this release are not available. A copied release list can still include an ASIN that the current items table kept after Amazon removed it.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `2d74b25fdc9990be1d4594fe2ad0c1dcd7e0f9cabfce162def86e402a890713f`
@@ -47,7 +47,7 @@ ASIN and SKU lists for each selection revision, from the release of this table o
 - `last_synced_at` (`DATE`, required)
 - `selection_id` (`TEXT`, required) — Selection this ASIN list belongs to.
 - `selection_revision_id` (`NUMBER`, required) — Revision of that selection. Several promotion versions can share one revision.
-- `list_complete` (`LOGIC`, required) — True when every page of this selection revision was stored. False when the saved rows stopped before the last page, including a release copy while a later page is still waiting. A copied release list can still include an ASIN that Amazon had already removed.
+- `list_complete` (`LOGIC`, required) — True when every product Amazon returned for this selection revision is in this table. False when a returned product is still missing, including when the saved rows stopped before the last page or a later page has not arrived. A returned product stays in the list when a later copy stores the same ASIN and SKU. A copied release list can still include an ASIN that Amazon had already removed.
 - `first_seen_at` (`DATE`, required) — Time DataDoe first stored this ASIN on this revision.
 - `version_source` (`TEXT`, required) — poll when a fetch stored the list. seed when the first list was copied from the current items at release.
 
