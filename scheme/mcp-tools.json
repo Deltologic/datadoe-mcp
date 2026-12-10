@@ -11747,7 +11747,7 @@
     {
       "name": "studio_jobs_cancel",
       "title": "Cancel a Studio job",
-      "description": "Cancels an open Studio job and releases its Solution reservations. Pass the job ID from studio_jobs_get.",
+      "description": "Cancels an open create or update job before Studio commits its changes. Pass the job ID from studio_jobs_get.",
       "inputSchema": {
         "type": "object",
         "properties": {
