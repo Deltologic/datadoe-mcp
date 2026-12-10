@@ -322,7 +322,7 @@ To read personal data, also called personally identifiable information (PII), a 
 
 ## Available MCP tools
 
-The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it.
+The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it. Use `studio_solutions_get` to read a Flow diagram. If a Studio job is waiting for an answer, use `studio_jobs_answer` to continue or `studio_jobs_cancel` to cancel it.
 
 <details>
 <summary><b>Every tool of the hosted server, by area</b> (click to open)</summary>
