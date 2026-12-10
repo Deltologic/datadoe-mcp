@@ -48,6 +48,17 @@ const FACADE_NOTICE = `This is the public DataDoe MCP schema facade. It returns 
 const PUBLIC_HUB_BASE_URL = 'https://www.datadoe.com' as const;
 const ACTION_ACCOUNT_AVAILABILITY = ['SELLERS_AND_VENDORS', 'SELLERS_ONLY', 'VENDORS_ONLY'] as const;
 const SCHEME_DIRECTORY_URL = new URL('../scheme/', import.meta.url);
+const SAT_TABLES: ReadonlySet<string> = new Set([
+    'amazon_sales_and_traffic_with_cogs',
+    'amazon_sat_report'
+]);
+const PROFIT_TABLES: ReadonlySet<string> = new Set([
+    'amazon_profit_by_date',
+    'amazon_profit_by_sku_and_date'
+]);
+const GENERIC_PROFIT_QUERIES: ReadonlySet<string> = new Set(['sales', 'traffic', 'revenue', 'profit', 'units sold', 'page views']);
+const SEARCH_PRIORITY_BONUS = 50;
+const EXACT_SOURCE_SCORE = 100;
 
 export interface DataSchemeColumn {
     readonly name: string;
@@ -297,7 +308,19 @@ interface SourceMatch {
 
 function matchSource(source: DataSchemeSource, query: string): SourceMatch | undefined {
     if ([source.id, toPublicSourceId(source.id), source.tableName].some(id => normalize(id) === query)) {
-        return { source, score: 100, whyMatched: 'Matched the source id or table name.' };
+        return { source, score: EXACT_SOURCE_SCORE, whyMatched: 'Matched the source id or table name.' };
+    }
+    if (SAT_TABLES.has(source.tableName) && normalize(source.name) === query) {
+        return { source, score: EXACT_SOURCE_SCORE, whyMatched: 'Matched the source name.' };
+    }
+    if (source.tableName === 'amazon_sat_report') {
+        const queryWords = ` ${query.replace(/[^a-z0-9]+/g, ' ').trim()} `;
+        const alias = source.searchAliases?.find(candidate =>
+            queryWords.includes(` ${normalize(candidate)} `)
+        );
+        if (alias) {
+            return { source, score: EXACT_SOURCE_SCORE, whyMatched: `Matched the ${alias} alias.` };
+        }
     }
     const checks: readonly (readonly [number, string, boolean])[] = [
         [8, 'name', normalize(source.name).includes(query)],
@@ -310,9 +333,15 @@ function matchSource(source: DataSchemeSource, query: string): SourceMatch | und
     if (matched.length === 0) {
         return undefined;
     }
+    let score = matched.reduce((sum, [weight]) => sum + weight, 0);
+    if (SAT_TABLES.has(source.tableName)) {
+        score -= SEARCH_PRIORITY_BONUS;
+    } else if (PROFIT_TABLES.has(source.tableName) && GENERIC_PROFIT_QUERIES.has(query)) {
+        score += SEARCH_PRIORITY_BONUS;
+    }
     return {
         source,
-        score: matched.reduce((sum, [weight]) => sum + weight, 0),
+        score,
         whyMatched: `Matched ${matched.map(([, label]) => label).join(', ')}.`
     };
 }

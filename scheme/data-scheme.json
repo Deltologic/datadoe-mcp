@@ -2207,13 +2207,13 @@
         {
           "name": "seller_or_vendor_id",
           "type": "TEXT",
-          "nullable": false,
+          "nullable": true,
           "description": "DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead."
         },
         {
           "name": "seller_or_vendor_name",
           "type": "TEXT",
-          "nullable": false,
+          "nullable": true,
           "description": "DataDoe connection context display name for the seller or vendor."
         },
         {
@@ -2581,13 +2581,12 @@
         {
           "type": "RECURRING_DAILY",
           "numberOfDays": 5
-        },
-        {
-          "type": "RECURRING_MONTHLY",
-          "numberOfDays": 30,
-          "shiftDays": 5
         }
       ],
+      "dataAvailability": {
+        "type": "INTRADAY",
+        "description": "DataDoe requests the previous five report days at 10am and retries the previous day at 1pm and 4pm in the marketplace time zone. Every 15 days, DataDoe requests revisions for report dates 6 to 35 days ago. Availability depends on when Amazon publishes the report."
+      },
       "sources": [
         "connections",
         "raw_amazon_cogs",

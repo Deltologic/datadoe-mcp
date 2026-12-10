@@ -20,7 +20,10 @@ Use for reconciliation to Seller Central Business Reports by child ASIN and repo
 
 - `INITIAL` (35 days)
 - `RECURRING_DAILY` (5 days)
-- `RECURRING_MONTHLY` (30 days, shifted by 5 days)
+
+## Data availability
+
+- `INTRADAY` — DataDoe requests the previous five report days at 10am and retries the previous day at 1pm and 4pm in the marketplace time zone. Every 15 days, DataDoe requests revisions for report dates 6 to 35 days ago. Availability depends on when Amazon publishes the report.
 
 ## Search aliases
 
@@ -32,8 +35,8 @@ Use for reconciliation to Seller Central Business Reports by child ASIN and repo
 - `marketplace_id` (`TEXT`, required) — Amazon provided ID that represents a specific country where the Seller or Vendor operates.
 - `marketplace_country_code` (`TEXT`, required) — ISO country code for the Amazon marketplace.
 - `marketplace_country_name` (`TEXT`, required) — Human-readable country name for the marketplace (derived from marketplace_id).
-- `seller_or_vendor_id` (`TEXT`, required) — DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead.
-- `seller_or_vendor_name` (`TEXT`, required) — DataDoe connection context display name for the seller or vendor.
+- `seller_or_vendor_id` (`TEXT`, nullable) — DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead.
+- `seller_or_vendor_name` (`TEXT`, nullable) — DataDoe connection context display name for the seller or vendor.
 - `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
 - `child_asin` (`TEXT`, required)
 - `parent_asin` (`TEXT`, nullable)
