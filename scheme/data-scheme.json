@@ -2137,12 +2137,12 @@
       "defaultDataset": false,
       "enabled": true,
       "rowCountBilling": true,
-      "description": "Deprecated: amazon_sales_and_traffic_with_cogs will be removed on November 22, 2026. Use amazon_profit_by_sku_and_date for SKU and child-ASIN analysis and amazon_profit_by_date for daily account summaries. These tables provide consistent sales and profitability definitions and more current sales data; Amazon traffic reports can still be delayed. SAT contains Sales and Traffic report metrics per child ASIN and date, including ordered sales and units. Read the SAT migration to profit tables guide at https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables or open a support ticket for help. The underlying report data remains available through the Raw BigQuery integration.",
+      "description": "Deprecated. Use Profit by SKU & Date or Profit by Date for daily sales, traffic and profitability. Use Amazon SAT Report to reconcile Seller Central Business Reports by child ASIN and report date. See the migration guide at https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables.",
       "requiresDatePeriod": true,
       "issues": [
         {
-          "title": "Deprecated: removal on November 22, 2026",
-          "description": "The Sales & Traffic by ASIN & Date (SAT) table will be removed on November 22, 2026. Migrate reports, exports, schedules, and integrations to Profit by SKU & Date or Profit by Date before that date. Read the [SAT migration to profit tables guide](https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables) or [open a support ticket](https://forms.clickup.com/9015200219/f/8cnj2ev-38615/AOYF9I35QFOXWJQXIG?type=Form&source=hub-sat-migration-docs) for help. The underlying report data remains available through the Raw BigQuery integration."
+          "title": "Deprecated: migrate your SAT reports",
+          "description": "Update saved reports, exports, schedules and integrations. Use Profit by SKU & Date or Profit by Date for general reporting, or Amazon SAT Report for Seller Central Business Report reconciliation. [Read the SAT migration guide](https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables) or [open a support ticket](https://forms.clickup.com/9015200219/f/8cnj2ev-38615/AOYF9I35QFOXWJQXIG?type=Form&source=hub-sat-migration-docs)."
         }
       ],
       "fetchPeriods": [
@@ -2172,6 +2172,432 @@
         "revenue",
         "page views",
         "conversion"
+      ]
+    },
+    {
+      "id": "b5c98456cd92ae7ef31e8e7b081ccd0dd332319ca9dc99b96b186cbd6fa1b64b",
+      "name": "Amazon SAT Report",
+      "tableName": "amazon_sat_report",
+      "type": "SELLER_CENTRAL",
+      "columns": [
+        {
+          "name": "date",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Amazon report date."
+        },
+        {
+          "name": "marketplace_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Amazon provided ID that represents a specific country where the Seller or Vendor operates."
+        },
+        {
+          "name": "marketplace_country_code",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "ISO country code for the Amazon marketplace."
+        },
+        {
+          "name": "marketplace_country_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable country name for the marketplace (derived from marketplace_id)."
+        },
+        {
+          "name": "seller_or_vendor_id",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead."
+        },
+        {
+          "name": "seller_or_vendor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "DataDoe connection context display name for the seller or vendor."
+        },
+        {
+          "name": "marketplace_seller_id",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID."
+        },
+        {
+          "name": "child_asin",
+          "type": "TEXT",
+          "nullable": false,
+          "description": null
+        },
+        {
+          "name": "parent_asin",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT",
+          "nullable": true,
+          "description": null
+        },
+        {
+          "name": "amazon_sat_report_buybox_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon-reported share of page views with the Featured Offer (Buy Box)."
+        },
+        {
+          "name": "amazon_sat_report_buybox_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business Featured Offer percentage."
+        },
+        {
+          "name": "amazon_sat_report_units_session_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon-reported units ordered as a percentage of sessions. Can exceed 100%."
+        },
+        {
+          "name": "amazon_sat_report_page_views",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Page views."
+        },
+        {
+          "name": "amazon_sat_report_page_views_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business page views."
+        },
+        {
+          "name": "amazon_sat_report_browser_page_views",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Browser page views."
+        },
+        {
+          "name": "amazon_sat_report_mobile_session",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Mobile app sessions."
+        },
+        {
+          "name": "amazon_sat_report_mobile_page_views",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Mobile app page views."
+        },
+        {
+          "name": "amazon_sat_report_session",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Sessions."
+        },
+        {
+          "name": "amazon_sat_report_sessions_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business sessions."
+        },
+        {
+          "name": "amazon_sat_report_browser_session",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Browser sessions."
+        },
+        {
+          "name": "amazon_sat_report_total_sales",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Ordered product sales amount. Includes Amazon Business sales."
+        },
+        {
+          "name": "amazon_sat_report_total_units",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Units ordered. Includes Amazon Business units."
+        },
+        {
+          "name": "amazon_sat_report_total_units_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business units ordered."
+        },
+        {
+          "name": "amazon_sat_report_total_orders",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Order items. Includes Amazon Business order items."
+        },
+        {
+          "name": "amazon_sat_report_shipped_product_sales",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Shipped product sales amount."
+        },
+        {
+          "name": "amazon_sat_report_shipped_product_sales_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business shipped product sales amount."
+        },
+        {
+          "name": "amazon_sat_report_units_shipped",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Units shipped."
+        },
+        {
+          "name": "amazon_sat_report_units_shipped_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business units shipped."
+        },
+        {
+          "name": "amazon_sat_report_orders_shipped",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Orders shipped."
+        },
+        {
+          "name": "amazon_sat_report_orders_shipped_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business orders shipped."
+        },
+        {
+          "name": "amazon_sat_report_units_refunded",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Units refunded, attributed to the report date."
+        },
+        {
+          "name": "amazon_sat_report_units_refunded_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business units refunded, attributed to the report date."
+        },
+        {
+          "name": "amazon_sat_report_refund_rate",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon-reported refund rate for the report date."
+        },
+        {
+          "name": "amazon_sat_report_refund_rate_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon-reported Business refund rate for the report date."
+        },
+        {
+          "name": "amazon_sat_report_total_sales_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business ordered product sales amount."
+        },
+        {
+          "name": "amazon_sat_report_total_orders_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business order items."
+        },
+        {
+          "name": "amazon_sat_report_total_sales_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Currency of ordered product sales."
+        },
+        {
+          "name": "amazon_sat_report_total_sales_b2b_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Currency of Amazon Business ordered product sales."
+        },
+        {
+          "name": "amazon_sat_report_shipped_product_sales_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Currency of shipped product sales."
+        },
+        {
+          "name": "amazon_sat_report_shipped_product_sales_b2b_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Currency of Amazon Business shipped product sales."
+        },
+        {
+          "name": "amazon_sat_report_browser_session_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business browser sessions."
+        },
+        {
+          "name": "amazon_sat_report_mobile_session_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business mobile app sessions."
+        },
+        {
+          "name": "amazon_sat_report_browser_page_views_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business browser page views."
+        },
+        {
+          "name": "amazon_sat_report_mobile_page_views_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business mobile app page views."
+        },
+        {
+          "name": "amazon_sat_report_browser_session_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Browser session percentage."
+        },
+        {
+          "name": "amazon_sat_report_browser_session_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business browser session percentage."
+        },
+        {
+          "name": "amazon_sat_report_mobile_session_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Mobile app session percentage."
+        },
+        {
+          "name": "amazon_sat_report_mobile_session_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business mobile app session percentage."
+        },
+        {
+          "name": "amazon_sat_report_session_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Session percentage."
+        },
+        {
+          "name": "amazon_sat_report_session_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business session percentage."
+        },
+        {
+          "name": "amazon_sat_report_browser_page_views_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Browser page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_browser_page_views_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business browser page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_mobile_page_views_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Mobile app page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_mobile_page_views_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business mobile app page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_page_views_percentage",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_page_views_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon Business page view percentage."
+        },
+        {
+          "name": "amazon_sat_report_units_session_percentage_b2b",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Amazon-reported Business units ordered as a percentage of Business sessions. Can exceed 100%."
+        },
+        {
+          "name": "cogs_item_value",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Unit item cost for the child ASIN on the report date."
+        },
+        {
+          "name": "cogs_shipping_value",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Unit shipping cost for the child ASIN on the report date."
+        },
+        {
+          "name": "cogs_total_value",
+          "type": "NUMBER",
+          "nullable": true,
+          "description": "Unit item cost plus unit shipping cost, multiplied by amazon_sat_report_total_units."
+        },
+        {
+          "name": "cogs_present",
+          "type": "LOGIC",
+          "nullable": false,
+          "description": "True when an uploaded COGS record applies to this row."
+        },
+        {
+          "name": "cogs_currency",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Currency code for COGS."
+        },
+        {
+          "name": "item_supplier_name",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Supplier name for the item COGS, if provided in COGS upload."
+        }
+      ],
+      "userManaged": false,
+      "isPremium": true,
+      "defaultDataset": false,
+      "enabled": true,
+      "rowCountBilling": true,
+      "description": "Use for reconciliation to Seller Central Business Reports by child ASIN and report date. Values follow Amazon’s publication and revisions. Use Profit by SKU & Date or Profit by Date for general sales, traffic and profitability.",
+      "requiresDatePeriod": true,
+      "issues": [],
+      "fetchPeriods": [
+        {
+          "type": "INITIAL",
+          "numberOfDays": 35
+        },
+        {
+          "type": "RECURRING_DAILY",
+          "numberOfDays": 5
+        },
+        {
+          "type": "RECURRING_MONTHLY",
+          "numberOfDays": 30,
+          "shiftDays": 5
+        }
+      ],
+      "sources": [
+        "connections",
+        "raw_amazon_cogs",
+        "raw_sp_api_report_sales_and_traffic",
+        "refined_products_by_child_asin"
+      ],
+      "containsPii": false,
+      "initialLoadProgress": null,
+      "searchAliases": [
+        "seller central business report"
       ]
     },
     {
