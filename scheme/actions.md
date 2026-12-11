@@ -3025,14 +3025,20 @@ Before you use a new audience in a campaign, read it with `exact` and wait until
 - name and description can change for product purchases, product views, product search, and product sims
 - an event audience can change the description
 - send `audienceId` and `description`, and omit `audienceConfiguration`, when you change an event description
-- set `adProduct` to `AMAZON_DSP` when the audience belongs to the verified DSP advertiser
-- leave `adProduct` out when the audience belongs to the Sponsored Ads advertiser
-- DataDoe does not send that request `adProduct` to Amazon
+- set the request `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser
+- leave the request `adProduct` out and DataDoe reads the audience items
+- an item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser
+- any other `adProducts` list on the item uses the Sponsored Ads advertiser
+- an item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration
+- an item with no `adProducts` uses the DSP advertiser when the configuration `adProducts` list is only `AMAZON_DSP`
+- an update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser
+- a request `adProduct` that disagrees with an item is rejected
+- DataDoe does not send the request `adProduct` to Amazon
 - a query or lookalike audience can change the SQL, saved workflow, time window, and parameters
 
 `AMAZON_ADS_AUDIENCES_REMOVE` reads up to 100 audiences first. It reports a missing id and an id Amazon does not allow you to delete. It deletes only an id Amazon marks as deletable. Deletion is permanent. It does not delete the query or the dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible.
 
-Omit `adProduct` on an exact read, an update, or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. DataDoe does not send the update `adProduct` to Amazon.
+Omit `adProduct` on an exact read or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. On an update, leave `adProduct` out and DataDoe reads the audience items. An item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser. Any other `adProducts` list on the item uses the Sponsored Ads advertiser. An item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration, or when that configuration's `adProducts` list is only `AMAZON_DSP`. An update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser. A request `adProduct` that disagrees with an item is rejected. DataDoe does not send the update `adProduct` to Amazon.
 
 A read needs `audiences_view` or `advertiser_campaign_view`. A change needs `audiences_edit` or `advertiser_campaign_edit`. These Actions use the standard Action rates. See [Subscription and pricing](https://www.datadoe.com/hub/docs/basics/subscription-pricing).
 
