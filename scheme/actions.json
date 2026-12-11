@@ -295,7 +295,12 @@
         {
           "id": "create-amc-audiences-for-sponsored-ads",
           "title": "Create AMC audiences for Sponsored Ads",
-          "markdown": "AMC audiences are groups of shoppers that you select with SQL in [Amazon Marketing Cloud](/hub/docs/datadoe-features/amc), for example shoppers who added a product to the cart but did not buy it. You can use them in Sponsored Products and Sponsored Brands to increase bids for these shoppers, and in Sponsored Display to target them. DSP audiences are not supported.\n\nAMC audience Actions run in the AMC instance of the Seller or Vendor, so [enable AMC](/hub/docs/datadoe-features/amc) for it first. Without AMC, the Actions return HTTP 412 with a message that explains what is missing.\n\n- `AMAZON_ADS_AMC_AUDIENCES_ADD` creates a rule-based audience from SQL. The final `SELECT` must return only `user_id`, and the tables must be AMC audience tables, whose names end in `_for_audiences` (for example `conversions_for_audiences` or `sponsored_ads_traffic_for_audiences`). Amazon fails an audience with fewer than 2,000 shoppers, so check the size first with an AMC query on the matching table without `_for_audiences`.\n- `AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD` creates a lookalike audience from a seed query of 500 to 500,000 shoppers. `lookalikeAudienceExpectedReach` sets how broad it is, from `MOST_SIMILAR` (about 0.5 to 1 million shoppers) to `MOST_BROAD` (about 3 to 10 million).\n- `timeWindowStart` and `timeWindowEnd` are UTC date and times ending in `Z`. With `timeWindowRelative: true`, Amazon moves the window forward on each refresh.\n\nAmazon builds an audience in the background, and DataDoe does not attach it to campaigns later on its own. Your AI agent or integration takes these steps:\n\n1. Create the audience. The result includes its `audienceExecutionId`.\n2. Check it with `AMAZON_ADS_AMC_AUDIENCES_FIND` every 15 to 30 minutes until `status` is `SUCCEEDED`. When it is `FAILED`, `statusReason` explains why. Fix the audience with `AMAZON_ADS_AMC_AUDIENCES_UPDATE`.\n3. Amazon lists a `SUCCEEDED` audience in Sponsored Ads after about 24 to 48 hours. Get its Sponsored Ads `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`, using the ad product and the audience name. When the audience is not listed yet, try again later.\n4. Attach the `audienceId`: in Sponsored Products and Sponsored Brands with `audienceBidAdjustments` in `AMAZON_ADS_CAMPAIGNS_UPDATE`, or in Sponsored Display with an `AUDIENCE` target in `AMAZON_ADS_TARGETS_ADD` (`audienceTarget.audienceId.defaultValue`).\n\n`AMAZON_ADS_AMC_AUDIENCES_UPDATE` works only for `FAILED` audiences. It can change the SQL and the time window; the name, description, and lookalike reach stay as they are. `AMAZON_ADS_AMC_AUDIENCES_REMOVE` deletes `FAILED` or `SUCCEEDED` audiences, and Amazon also removes them from Sponsored Ads.\n\nFor example, create an audience of shoppers who added a product to the cart but did not buy it after that (the query from Amazon's AMC instructional queries), through `POST /api/v1/actions`:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_AMC_AUDIENCES_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"audiences\": [\n            {\n                \"audienceName\": \"Cart abandoners 30 days\",\n                \"sql\": \"WITH purchase AS (SELECT user_id, MAX(event_dt_utc) AS purchase_dt_max FROM conversions_for_audiences WHERE event_subtype = 'order' GROUP BY 1), atc AS (SELECT user_id, MAX(event_dt_utc) AS atc_dt_max FROM conversions_for_audiences WHERE event_subtype = 'shoppingCart' GROUP BY 1) SELECT atc.user_id FROM atc LEFT JOIN purchase ON atc.user_id = purchase.user_id WHERE atc_dt_max > purchase_dt_max OR purchase_dt_max IS NULL\",\n                \"timeWindowStart\": \"2026-09-20T00:00:00Z\",\n                \"timeWindowEnd\": \"2026-10-19T00:00:00Z\",\n                \"timeWindowRelative\": true\n            }\n        ]\n    }\n}\n```\n\nWhen the audience is listed in Sponsored Ads, find its `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`:\n\n```json\n{\n    \"adProduct\": \"SPONSORED_PRODUCTS\",\n    \"audienceName\": \"Cart abandoners 30 days\"\n}\n```\n\nThen increase bids for it by 30 percent in a Sponsored Products campaign with `AMAZON_ADS_CAMPAIGNS_UPDATE`:\n\n```json\n{\n    \"campaigns\": [\n        {\n            \"campaignId\": \"123456789012345\",\n            \"adProduct\": \"SPONSORED_PRODUCTS\",\n            \"audienceBidAdjustments\": [{ \"audienceId\": \"your-audience-id\", \"percentage\": 30 }]\n        }\n    ]\n}\n```\n\nOne Action creates, updates, or deletes up to 10 audiences through the API and 5 through MCP. Creating or updating an audience costs 5 AI Tokens per audience (currently promotional 0). Finding and deleting audiences is free. See [Subscription and pricing](/hub/docs/basics/subscription-pricing)."
+          "markdown": "AMC audiences are groups of shoppers that you select with SQL in [Amazon Marketing Cloud](/hub/docs/datadoe-features/amc), for example shoppers who added a product to the cart but did not buy it. You can use them in Sponsored Products and Sponsored Brands to increase bids for these shoppers, and in Sponsored Display to target them. DSP audiences are not supported. An AMC audience uses `audienceExecutionId`. Amazon Ads API v1 audiences use `audienceId`. Those Actions are in [Find and manage Amazon Ads audiences](/hub/actions#find-amazon-ads-audiences).\n\nAMC audience Actions run in the AMC instance of the Seller or Vendor, so [enable AMC](/hub/docs/datadoe-features/amc) for it first. Without AMC, the Actions return HTTP 412 with a message that explains what is missing.\n\n- `AMAZON_ADS_AMC_AUDIENCES_ADD` creates a rule-based audience from SQL. The final `SELECT` must return only `user_id`, and the tables must be AMC audience tables, whose names end in `_for_audiences` (for example `conversions_for_audiences` or `sponsored_ads_traffic_for_audiences`). Amazon fails an audience with fewer than 2,000 shoppers, so check the size first with an AMC query on the matching table without `_for_audiences`.\n- `AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD` creates a lookalike audience from a seed query of 500 to 500,000 shoppers. `lookalikeAudienceExpectedReach` sets how broad it is, from `MOST_SIMILAR` (about 0.5 to 1 million shoppers) to `MOST_BROAD` (about 3 to 10 million).\n- `timeWindowStart` and `timeWindowEnd` are UTC date and times ending in `Z`. With `timeWindowRelative: true`, Amazon moves the window forward on each refresh.\n\nAmazon builds an audience in the background, and DataDoe does not attach it to campaigns later on its own. Your AI agent or integration takes these steps:\n\n1. Create the audience. The result includes its `audienceExecutionId`.\n2. Check it with `AMAZON_ADS_AMC_AUDIENCES_FIND` every 15 to 30 minutes until `status` is `SUCCEEDED`. When it is `FAILED`, `statusReason` explains why. Fix the audience with `AMAZON_ADS_AMC_AUDIENCES_UPDATE`.\n3. Amazon lists a `SUCCEEDED` audience in Sponsored Ads after about 24 to 48 hours. Get its Sponsored Ads `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`, using the ad product and the audience name. When the audience is not listed yet, try again later.\n4. Attach the `audienceId`: in Sponsored Products and Sponsored Brands with `audienceBidAdjustments` in `AMAZON_ADS_CAMPAIGNS_UPDATE`, or in Sponsored Display with an `AUDIENCE` target in `AMAZON_ADS_TARGETS_ADD` (`audienceTarget.audienceId.defaultValue`).\n\n`AMAZON_ADS_AMC_AUDIENCES_UPDATE` works only for `FAILED` audiences. It can change the SQL and the time window; the name, description, and lookalike reach stay as they are. `AMAZON_ADS_AMC_AUDIENCES_REMOVE` deletes `FAILED` or `SUCCEEDED` audiences, and Amazon also removes them from Sponsored Ads.\n\nFor example, create an audience of shoppers who added a product to the cart but did not buy it after that (the query from Amazon's AMC instructional queries), through `POST /api/v1/actions`:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_AMC_AUDIENCES_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"audiences\": [\n            {\n                \"audienceName\": \"Cart abandoners 30 days\",\n                \"sql\": \"WITH purchase AS (SELECT user_id, MAX(event_dt_utc) AS purchase_dt_max FROM conversions_for_audiences WHERE event_subtype = 'order' GROUP BY 1), atc AS (SELECT user_id, MAX(event_dt_utc) AS atc_dt_max FROM conversions_for_audiences WHERE event_subtype = 'shoppingCart' GROUP BY 1) SELECT atc.user_id FROM atc LEFT JOIN purchase ON atc.user_id = purchase.user_id WHERE atc_dt_max > purchase_dt_max OR purchase_dt_max IS NULL\",\n                \"timeWindowStart\": \"2026-09-20T00:00:00Z\",\n                \"timeWindowEnd\": \"2026-10-19T00:00:00Z\",\n                \"timeWindowRelative\": true\n            }\n        ]\n    }\n}\n```\n\nWhen the audience is listed in Sponsored Ads, find its `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`. Set `audienceCategory` to `AMAZON_BUILT` to list audiences built by Amazon. Omit `audienceCategory` to list AMC audiences:\n\n```json\n{\n    \"adProduct\": \"SPONSORED_PRODUCTS\",\n    \"audienceName\": \"Cart abandoners 30 days\"\n}\n```\n\nThen increase bids for it by 30 percent in a Sponsored Products campaign with `AMAZON_ADS_CAMPAIGNS_UPDATE`:\n\n```json\n{\n    \"campaigns\": [\n        {\n            \"campaignId\": \"123456789012345\",\n            \"adProduct\": \"SPONSORED_PRODUCTS\",\n            \"audienceBidAdjustments\": [{ \"audienceId\": \"your-audience-id\", \"percentage\": 30 }]\n        }\n    ]\n}\n```\n\nOne Action creates, updates, or deletes up to 10 audiences through the API and 5 through MCP. Creating or updating an audience costs 5 AI Tokens per audience (currently promotional 0). Finding and deleting audiences is free. See [Subscription and pricing](/hub/docs/basics/subscription-pricing)."
+        },
+        {
+          "id": "find-amazon-ads-audiences",
+          "title": "Find and manage Amazon Ads audiences",
+          "markdown": "Amazon Ads API v1 audiences are in beta. You can use them with Sponsored Ads and Amazon DSP. Each audience has an `audienceId`. An AMC audience uses a different id, `audienceExecutionId`. See [Create AMC audiences for Sponsored Ads](/hub/actions#create-amc-audiences-for-sponsored-ads).\n\nA global advertiser must send one `countryCode` when it browses categories or searches audiences. Send DSP audiences and Sponsored Ads audiences in separate Actions. Each request uses one advertiser.\n\n`AMAZON_ADS_AUDIENCE_CATEGORIES_FIND` lists categories for one ad product:\n\n- omit `categoryPath` to list the root categories\n- send one `categoryPath` to list its direct children\n\nThe result includes the path, the category name, the audience count, and `nextToken`.\n\n`AMAZON_ADS_AUDIENCES_FIND` has two modes:\n\n- `search` lists audiences for one ad product, and you can filter by name, category path, audience ids, status, whether the audience is targetable, and one country\n- `exact` reads 1 to 100 audience ids, and Amazon returns each success and each error at the same index as the request\n\nDataDoe stores a known status as `ACTIVE`, `DEACTIVATED`, `DELETED`, `DEPRECATED`, `FAILED`, `INVALID`, `PENDING`, or `PROCESSING`. Amazon may send `Active`. DataDoe keeps an unknown status as Amazon sent it.\n\nBefore you use a new audience in a campaign, read it with `exact` and wait until `status` is `ACTIVE` and `targetable` is true.\n\n`AMAZON_ADS_AUDIENCES_ADD` creates up to 10 audiences. Each item has one configuration and one country. The result includes the new `audienceId` for each item.\n\n- a query or lookalike audience can be used with Sponsored Ads and DSP\n- a query needs `cleanRoomId`, either `sql` or `workflowId`, and both `timeWindowStart` and `timeWindowEnd`\n- `cleanRoomId` must be the AMC instance connected to this Seller or Vendor\n- set `reachLevel` on `lookalike.query` when you create a lookalike audience\n- a dataset or combined audience needs a description\n- a behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype\n- a dataset, behavioral, combined, or event audience is for DSP only, so set `adProducts` to `AMAZON_DSP`\n\n`AMAZON_ADS_AUDIENCES_UPDATE` updates up to 100 audiences. A field you omit stays as it is. A parameter list you send replaces that list in full. You cannot send an empty list. The country, clean room, and lookalike reach stay as they were when you created the audience. A global advertiser cannot update audiences.\n\n- name and description can change for product purchases, product views, product search, and product sims\n- an event audience can change the description\n- send `audienceId` and `description`, and omit `audienceConfiguration`, when you change an event description\n- set `adProduct` to `AMAZON_DSP` when the audience belongs to the verified DSP advertiser\n- leave `adProduct` out when the audience belongs to the Sponsored Ads advertiser\n- DataDoe does not send that request `adProduct` to Amazon\n- a query or lookalike audience can change the SQL, saved workflow, time window, and parameters\n\n`AMAZON_ADS_AUDIENCES_REMOVE` reads up to 100 audiences first. It reports a missing id and an id Amazon does not allow you to delete. It deletes only an id Amazon marks as deletable. Deletion is permanent. It does not delete the query or the dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible.\n\nOmit `adProduct` on an exact read, an update, or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. DataDoe does not send the update `adProduct` to Amazon.\n\nA read needs `audiences_view` or `advertiser_campaign_view`. A change needs `audiences_edit` or `advertiser_campaign_edit`. These Actions use the standard Action rates. See [Subscription and pricing](/hub/docs/basics/subscription-pricing)."
         },
         {
           "id": "audience-prices",
@@ -14500,7 +14505,7 @@
         "mcp": 5
       },
       "description": "Buy an Amazon Merchant Fulfillment label. Amazon marks the order shipped when the label is bought, so send Transparency codes here, not with Confirm shipment. Send the `shipmentRequest` from Get MFN shipping services unchanged, with the chosen `shippingServiceId` and `shippingServiceOfferId`. `items[].transparencyCodes` is optional. When sent, it needs one distinct code per unit. Pick `labelFormat` from the service `availableLabelFormats`. When the service has `requiresAdditionalSellerInputs` true, set it to true and send the inputs, each with one `valueAs` field that matches its `dataType`. DataDoe checks them against a fresh Amazon schema and does not buy the label if they are missing or do not match. If Amazon says the offer is no longer available, quote again. If Amazon says the items already shipped, a label was already bought. If the purchase times out, do not buy again. If the Action stops during a purchase, DataDoe does not buy that label again. Check the order before you retry it.",
-      "result": "Each purchase returns `shipmentId`, `trackingId`, `status`, carrier, service, rate and a signed `labelDownloadUrl` valid until `expiresAt` (about 5 minutes). Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, for example after those 7 days, `labelDownloadUrl` is null. Reprint the label with Get MFN shipment using the `shipmentId`. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label. A failed purchase returns its own message. Transparency codes are never returned.",
+      "result": "Each purchase returns `shipmentId`, `trackingId`, `status`, carrier, service, rate and a signed `labelDownloadUrl` valid until `expiresAt` (about 5 minutes). Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, for example after those 7 days, `labelDownloadUrl` is null. Reprint the label with Get MFN shipment using the `shipmentId`. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label. A failed purchase returns its own message. `transparencyCodeCounts` has one entry for each item you sent codes for. It gives the number of codes you sent (`sent`), the number Amazon returned on the shipment (`returnedByAmazon`) and whether they are the same codes (`matchesSent`). Amazon does not return a status for accepted codes. The counts show what Amazon saved on the shipment, not whether a unit passed a Transparency check. Transparency codes are never returned.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -32586,7 +32591,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads campaigns",
-      "result": "Created campaign entities.",
+      "result": "Created campaign entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -33211,7 +33216,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 4096,
-                        "description": "Audience to boost bids for. For an AMC audience, use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND."
+                        "description": "Audience to boost bids for. Use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND. Set audienceCategory to AMAZON_BUILT on that find for an audience built by Amazon."
                       },
                       "percentage": {
                         "type": "integer",
@@ -33346,7 +33351,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads campaigns",
-      "result": "Updated campaigns and the rule response from Amazon when the Action writes a ROAS target.",
+      "result": "Updated campaigns and the rule response from Amazon when the Action writes a ROAS target. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -33986,7 +33991,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 4096,
-                        "description": "Audience to boost bids for. For an AMC audience, use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND."
+                        "description": "Audience to boost bids for. Use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND. Set audienceCategory to AMAZON_BUILT on that find for an audience built by Amazon."
                       },
                       "percentage": {
                         "type": "integer",
@@ -34121,7 +34126,7 @@
         "mcp": 25
       },
       "description": "Remove Amazon Ads campaigns",
-      "result": "Empty response.",
+      "result": "Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -34746,7 +34751,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 4096,
-                        "description": "Audience to boost bids for. For an AMC audience, use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND."
+                        "description": "Audience to boost bids for. Use the audienceId from AMAZON_ADS_TARGETABLE_AUDIENCES_FIND. Set audienceCategory to AMAZON_BUILT on that find for an audience built by Amazon."
                       },
                       "percentage": {
                         "type": "integer",
@@ -35080,7 +35085,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads ad groups",
-      "result": "Created ad group entities.",
+      "result": "Created ad group entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -35480,7 +35485,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads ad groups",
-      "result": "Full model of updated ad groups.",
+      "result": "Full model of updated ad groups. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -35880,7 +35885,7 @@
         "mcp": 25
       },
       "description": "Remove Amazon Ads ad groups",
-      "result": "Empty response.",
+      "result": "Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -36457,7 +36462,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads targets",
-      "result": "Created target entities.",
+      "result": "Created target entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -37332,7 +37337,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads targets",
-      "result": "Full model of updated targets.",
+      "result": "Full model of updated targets. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -38207,7 +38212,7 @@
         "mcp": 25
       },
       "description": "Remove Amazon Ads targets",
-      "result": "Empty response.",
+      "result": "Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -39654,7 +39659,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads ads. Sponsored Products feature videos attach to an existing product ad. Use AMAZON_ADS_AD_EXTENSIONS_ADD.",
-      "result": "Created ad entities.",
+      "result": "Created ad entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -39821,7 +39826,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads ads",
-      "result": "Full model of updated ads.",
+      "result": "Full model of updated ads. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -39988,7 +39993,7 @@
         "mcp": 25
       },
       "description": "Remove Amazon Ads ads",
-      "result": "Empty response.",
+      "result": "Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -40351,7 +40356,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads ad associations",
-      "result": "Created ad association entities.",
+      "result": "Created ad association entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -40427,7 +40432,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads ad associations",
-      "result": "Full model of updated ad associations.",
+      "result": "Full model of updated ad associations. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -40503,7 +40508,7 @@
         "mcp": 25
       },
       "description": "Remove Amazon Ads ad associations",
-      "result": "Empty response.",
+      "result": "Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -40676,7 +40681,7 @@
         "mcp": 25
       },
       "description": "Amazon does not support creating Sponsored Products VIDEO ad extensions through the Ads API, so DataDoe rejects this Action when you validate it and charges no AI Tokens. Attach the video in the Amazon Ads console.",
-      "result": "Created ad extension IDs and any item errors.",
+      "result": "Created ad extension IDs and any item errors. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -40848,7 +40853,7 @@
         "mcp": 25
       },
       "description": "Enable or pause an existing ad extension by adExtensionId. This does not change the video, title, or description, and it does not create a replacement.",
-      "result": "Updated ad extension IDs and any item errors.",
+      "result": "Updated ad extension IDs and any item errors. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -41124,7 +41129,7 @@
         "mcp": 25
       },
       "description": "Add Amazon Ads portfolios",
-      "result": "Created portfolio entities.",
+      "result": "Created portfolio entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -41270,7 +41275,7 @@
         "mcp": 25
       },
       "description": "Update Amazon Ads portfolios",
-      "result": "Full model of updated portfolios.",
+      "result": "Full model of updated portfolios. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -45094,8 +45099,16 @@
             ],
             "description": "Ad product that will use the audience."
           },
+          "audienceCategory": {
+            "description": "Audiences to list. AMC lists custom AMC audiences. AMAZON_BUILT lists audiences built by Amazon, such as High interest based on shopping history. Omit it to list AMC audiences.",
+            "type": "string",
+            "enum": [
+              "AMC",
+              "AMAZON_BUILT"
+            ]
+          },
           "audienceName": {
-            "description": "Searches AMC audiences by name. Omit it to list all AMC audiences.",
+            "description": "Searches audiences by name. Omit it to list every audience in the category.",
             "type": "string",
             "minLength": 1,
             "maxLength": 128
@@ -45115,7 +45128,1509 @@
           "adProduct"
         ],
         "additionalProperties": false,
-        "description": "Finds the Sponsored Ads audienceId of AMC audiences (Audience Category > Custom-built > AMC). Amazon lists an AMC audience here about 24-48 hours after it SUCCEEDED in AMAZON_ADS_AMC_AUDIENCES_FIND; until then it is missing, so try again later. Attach the audienceId with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments (Sponsored Products and Sponsored Brands bid boost) or AMAZON_ADS_TARGETS_ADD with targetType AUDIENCE (Sponsored Display)."
+        "description": "Finds Sponsored Ads audience IDs. audienceCategory AMC lists custom AMC audiences. audienceCategory AMAZON_BUILT lists audiences built by Amazon. Amazon lists an AMC audience here about 24-48 hours after it SUCCEEDED in AMAZON_ADS_AMC_AUDIENCES_FIND; until then it is missing, so try again later. Use the audienceId with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments for a Sponsored Products or Sponsored Brands bid boost, or with AMAZON_ADS_TARGETS_ADD targetType AUDIENCE for Sponsored Display."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
+      "label": "Find Ads audience categories",
+      "group": "ads-audiences",
+      "entity": "Audience categories",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Find root audience categories, or the direct children of one category path, for one ad product",
+      "result": "Category path, name, audience count, and a pagination token.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY",
+              "SPONSORED_TELEVISION",
+              "AMAZON_DSP"
+            ]
+          },
+          "categoryPath": {
+            "type": "string",
+            "minLength": 1
+          },
+          "countryCode": {
+            "type": "string",
+            "enum": [
+              "AE",
+              "AU",
+              "BE",
+              "BR",
+              "CA",
+              "CL",
+              "CO",
+              "DE",
+              "EG",
+              "ES",
+              "FR",
+              "GB",
+              "IE",
+              "IN",
+              "IT",
+              "JP",
+              "MX",
+              "NG",
+              "NL",
+              "PL",
+              "SA",
+              "SE",
+              "SG",
+              "TR",
+              "US",
+              "ZA"
+            ]
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 250
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "adProduct"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Lists categories for one ad product. Omit categoryPath for the roots. Send one categoryPath for its direct children. A global advertiser must send one countryCode."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AUDIENCES_FIND",
+      "label": "Find Ads audiences",
+      "group": "ads-audiences",
+      "entity": "Ads audiences",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 100,
+        "mcp": 100
+      },
+      "description": "Search audiences for one ad product, or read up to 100 audiences by id, including a new audience",
+      "result": "Audience metadata, status, targetability, and indexed errors for exact reads.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "search"
+              },
+              "adProduct": {
+                "type": "string",
+                "enum": [
+                  "SPONSORED_PRODUCTS",
+                  "SPONSORED_BRANDS",
+                  "SPONSORED_DISPLAY",
+                  "SPONSORED_TELEVISION",
+                  "AMAZON_DSP"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "categoryPath": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audienceIds": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "status": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "DEACTIVATED",
+                    "DELETED",
+                    "DEPRECATED",
+                    "FAILED",
+                    "INVALID",
+                    "PENDING",
+                    "PROCESSING"
+                  ]
+                }
+              },
+              "targetable": {
+                "type": "boolean"
+              },
+              "countryCode": {
+                "type": "string",
+                "enum": [
+                  "AE",
+                  "AU",
+                  "BE",
+                  "BR",
+                  "CA",
+                  "CL",
+                  "CO",
+                  "DE",
+                  "EG",
+                  "ES",
+                  "FR",
+                  "GB",
+                  "IE",
+                  "IN",
+                  "IT",
+                  "JP",
+                  "MX",
+                  "NG",
+                  "NL",
+                  "PL",
+                  "SA",
+                  "SE",
+                  "SG",
+                  "TR",
+                  "US",
+                  "ZA"
+                ]
+              },
+              "maxResults": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 250
+              },
+              "nextToken": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "mode",
+              "adProduct"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "exact"
+              },
+              "audienceIds": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "adProduct": {
+                "type": "string",
+                "enum": [
+                  "SPONSORED_PRODUCTS",
+                  "SPONSORED_BRANDS",
+                  "SPONSORED_DISPLAY",
+                  "SPONSORED_TELEVISION",
+                  "AMAZON_DSP"
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "audienceIds"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. search lists audiences for one ad product. exact reads 1 to 100 audience ids and keeps each input index. Confirm ACTIVE and targetable with exact before you use a new audience in a campaign. A global advertiser must send one countryCode on search."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AUDIENCES_ADD",
+      "label": "Create Ads audiences",
+      "group": "ads-audiences",
+      "entity": "Ads audiences",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Create query, lookalike, dataset, behavioral, combined, or event audiences. Confirm ACTIVE and targetable before campaign use",
+      "result": "New audienceId for each item, plus indexed errors.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "audiences": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "countryCode": {
+                  "type": "string",
+                  "enum": [
+                    "AE",
+                    "AU",
+                    "BE",
+                    "BR",
+                    "CA",
+                    "CL",
+                    "CO",
+                    "DE",
+                    "EG",
+                    "ES",
+                    "FR",
+                    "GB",
+                    "IE",
+                    "IN",
+                    "IT",
+                    "JP",
+                    "MX",
+                    "NG",
+                    "NL",
+                    "PL",
+                    "SA",
+                    "SE",
+                    "SG",
+                    "TR",
+                    "US",
+                    "ZA"
+                  ]
+                },
+                "adProducts": {
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "SPONSORED_PRODUCTS",
+                      "SPONSORED_BRANDS",
+                      "SPONSORED_DISPLAY",
+                      "SPONSORED_TELEVISION",
+                      "AMAZON_DSP"
+                    ]
+                  }
+                },
+                "audienceConfiguration": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "cleanRoomId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "sql": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "workflowId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "inputParameters": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "columnType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "DIMENSION",
+                                      "METRIC"
+                                    ]
+                                  },
+                                  "dataType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "STRING",
+                                      "INTEGER",
+                                      "LONG",
+                                      "DOUBLE",
+                                      "BOOLEAN",
+                                      "TIMESTAMP",
+                                      "DATE",
+                                      "BINARY",
+                                      "BYTE",
+                                      "SHORT",
+                                      "FLOAT",
+                                      "DECIMAL",
+                                      "CALENDAR_INTERVAL"
+                                    ]
+                                  },
+                                  "defaultValue": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "displayName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "parameterValues": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "audienceQueryParameterSingleValue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "audienceQueryParameterSingleValue"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "audienceQueryParameterMultipleValues": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "values"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "audienceQueryParameterMultipleValues"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "timeWindowStart": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "timeWindowEnd": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "timeWindowRelative": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "cleanRoomId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "lookalike": {
+                          "type": "object",
+                          "properties": {
+                            "query": {
+                              "type": "object",
+                              "properties": {
+                                "cleanRoomId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "reachLevel": {
+                                  "type": "string",
+                                  "enum": [
+                                    "MOST_SIMILAR",
+                                    "SIMILAR",
+                                    "BALANCED",
+                                    "BROAD",
+                                    "MOST_BROAD"
+                                  ]
+                                },
+                                "sql": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "workflowId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "inputParameters": {
+                                  "minItems": 1,
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "columnType": {
+                                        "type": "string",
+                                        "enum": [
+                                          "DIMENSION",
+                                          "METRIC"
+                                        ]
+                                      },
+                                      "dataType": {
+                                        "type": "string",
+                                        "enum": [
+                                          "STRING",
+                                          "INTEGER",
+                                          "LONG",
+                                          "DOUBLE",
+                                          "BOOLEAN",
+                                          "TIMESTAMP",
+                                          "DATE",
+                                          "BINARY",
+                                          "BYTE",
+                                          "SHORT",
+                                          "FLOAT",
+                                          "DECIMAL",
+                                          "CALENDAR_INTERVAL"
+                                        ]
+                                      },
+                                      "defaultValue": {
+                                        "type": "string"
+                                      },
+                                      "description": {
+                                        "type": "string"
+                                      },
+                                      "displayName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "parameterValues": {
+                                  "minItems": 1,
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "audienceQueryParameterSingleValue": {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "audienceQueryParameterSingleValue"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "audienceQueryParameterMultipleValues": {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "values": {
+                                                "minItems": 1,
+                                                "maxItems": 100,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "values"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "audienceQueryParameterMultipleValues"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "timeWindowStart": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "timeWindowEnd": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "timeWindowRelative": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "cleanRoomId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "query"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "lookalike"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "combined": {
+                          "type": "object",
+                          "properties": {
+                            "audienceExpression": {
+                              "minItems": 1,
+                              "maxItems": 11,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "audienceIds": {
+                                    "minItems": 1,
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "groupId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "inclusionType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "INCLUDE",
+                                      "EXCLUDE"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "audienceIds",
+                                  "groupId",
+                                  "inclusionType"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "audienceExpression"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "combined"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "behavioral": {
+                          "type": "object",
+                          "properties": {
+                            "behavioralSubType": {
+                              "type": "string",
+                              "enum": [
+                                "PRODUCT_PURCHASES",
+                                "PRODUCT_VIEWS",
+                                "PRODUCT_SEARCH",
+                                "PRODUCT_SIMS",
+                                "ADD_TO_CART",
+                                "SUBSCRIBE_AND_SAVE",
+                                "WHOLE_FOODS_MARKET_PURCHASES"
+                              ]
+                            },
+                            "lookbackDays": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "rules": {
+                              "maxItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "attributeType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ASIN"
+                                    ]
+                                  },
+                                  "attributeValues": {
+                                    "minItems": 1,
+                                    "maxItems": 1000,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "attributeType",
+                                  "attributeValues"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "behavioralSubType"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "behavioral"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "dataset": {
+                          "type": "object",
+                          "properties": {
+                            "dataSetId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "dataSetId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "dataset"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": {
+                          "type": "object",
+                          "properties": {
+                            "adTagId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "eventType": {
+                              "type": "string",
+                              "enum": [
+                                "AD_TAG",
+                                "CONVERSION_DEFINITION"
+                              ]
+                            },
+                            "rules": {
+                              "minItems": 1,
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "clause": {
+                                    "type": "string",
+                                    "enum": [
+                                      "INCLUDE",
+                                      "EXCLUDE"
+                                    ]
+                                  },
+                                  "constraints": {
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "eventAttribute": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "operator": {
+                                          "type": "string",
+                                          "enum": [
+                                            "EQUALS",
+                                            "NOT_EQUALS",
+                                            "GREATER_THAN",
+                                            "LESS_THAN"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "eventAttribute",
+                                        "operator",
+                                        "value"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "eventIdentifier": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "adTagEventName": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "adTagEventName"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "conversionDefinitionId": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "conversionDefinitionId"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "lookbackDays": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 365
+                                  }
+                                },
+                                "required": [
+                                  "clause",
+                                  "eventIdentifier",
+                                  "lookbackDays"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "eventType",
+                            "rules"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "countryCode",
+                "audienceConfiguration"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "audiences"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Creates up to 10 audiences. Each item has one configuration and one country. Query and lookalike can be used with Sponsored Ads and DSP. Dataset, behavioral, combined, and event are DSP only. A query needs cleanRoomId, either sql or workflowId, and both timeWindowStart and timeWindowEnd. Set reachLevel on lookalike.query when you create a lookalike audience. A dataset or combined audience needs a description. A behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype. Read the new audienceId with exact find until status is ACTIVE and targetable is true before you target it."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AUDIENCES_UPDATE",
+      "label": "Update Ads audiences",
+      "group": "ads-audiences",
+      "entity": "Ads audiences",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 100,
+        "mcp": 100
+      },
+      "description": "Update a name, description, query, time window, or parameter list where Amazon allows it. Omitted fields stay as they are",
+      "result": "Outcome for each audience id.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY",
+              "SPONSORED_TELEVISION",
+              "AMAZON_DSP"
+            ]
+          },
+          "audiences": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audienceId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "adProducts": {
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "SPONSORED_PRODUCTS",
+                      "SPONSORED_BRANDS",
+                      "SPONSORED_DISPLAY",
+                      "SPONSORED_TELEVISION",
+                      "AMAZON_DSP"
+                    ]
+                  }
+                },
+                "audienceConfiguration": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "object",
+                          "properties": {
+                            "sql": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "workflowId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "inputParameters": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "columnType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "DIMENSION",
+                                      "METRIC"
+                                    ]
+                                  },
+                                  "dataType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "STRING",
+                                      "INTEGER",
+                                      "LONG",
+                                      "DOUBLE",
+                                      "BOOLEAN",
+                                      "TIMESTAMP",
+                                      "DATE",
+                                      "BINARY",
+                                      "BYTE",
+                                      "SHORT",
+                                      "FLOAT",
+                                      "DECIMAL",
+                                      "CALENDAR_INTERVAL"
+                                    ]
+                                  },
+                                  "defaultValue": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "displayName": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "parameterValues": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "audienceQueryParameterSingleValue": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "audienceQueryParameterSingleValue"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "audienceQueryParameterMultipleValues": {
+                                        "type": "object",
+                                        "properties": {
+                                          "name": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 100,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "name",
+                                          "values"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "audienceQueryParameterMultipleValues"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "timeWindowStart": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "timeWindowEnd": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "timeWindowRelative": {
+                              "type": "boolean"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "lookalike": {
+                          "type": "object",
+                          "properties": {
+                            "query": {
+                              "type": "object",
+                              "properties": {
+                                "sql": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "workflowId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "inputParameters": {
+                                  "minItems": 1,
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "columnType": {
+                                        "type": "string",
+                                        "enum": [
+                                          "DIMENSION",
+                                          "METRIC"
+                                        ]
+                                      },
+                                      "dataType": {
+                                        "type": "string",
+                                        "enum": [
+                                          "STRING",
+                                          "INTEGER",
+                                          "LONG",
+                                          "DOUBLE",
+                                          "BOOLEAN",
+                                          "TIMESTAMP",
+                                          "DATE",
+                                          "BINARY",
+                                          "BYTE",
+                                          "SHORT",
+                                          "FLOAT",
+                                          "DECIMAL",
+                                          "CALENDAR_INTERVAL"
+                                        ]
+                                      },
+                                      "defaultValue": {
+                                        "type": "string"
+                                      },
+                                      "description": {
+                                        "type": "string"
+                                      },
+                                      "displayName": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "parameterValues": {
+                                  "minItems": 1,
+                                  "maxItems": 100,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "audienceQueryParameterSingleValue": {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "value": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "value"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "audienceQueryParameterSingleValue"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "audienceQueryParameterMultipleValues": {
+                                            "type": "object",
+                                            "properties": {
+                                              "name": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "values": {
+                                                "minItems": 1,
+                                                "maxItems": 100,
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "name",
+                                              "values"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "required": [
+                                          "audienceQueryParameterMultipleValues"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "timeWindowStart": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "timeWindowEnd": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                "timeWindowRelative": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "query"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "lookalike"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "combined": {
+                          "type": "object",
+                          "properties": {
+                            "audienceExpression": {
+                              "minItems": 1,
+                              "maxItems": 11,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "audienceIds": {
+                                    "minItems": 1,
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "groupId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "inclusionType": {
+                                    "type": "string",
+                                    "enum": [
+                                      "INCLUDE",
+                                      "EXCLUDE"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "audienceIds",
+                                  "groupId",
+                                  "inclusionType"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "combined"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "behavioral": {
+                          "type": "object",
+                          "properties": {
+                            "behavioralSubType": {
+                              "type": "string",
+                              "enum": [
+                                "PRODUCT_PURCHASES",
+                                "PRODUCT_VIEWS",
+                                "PRODUCT_SEARCH",
+                                "PRODUCT_SIMS",
+                                "ADD_TO_CART",
+                                "SUBSCRIBE_AND_SAVE",
+                                "WHOLE_FOODS_MARKET_PURCHASES"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "behavioral"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "dataset": {
+                          "type": "object",
+                          "properties": {
+                            "dataSetId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "dataset"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "event": {
+                          "type": "object",
+                          "properties": {
+                            "eventType": {
+                              "type": "string",
+                              "enum": [
+                                "AD_TAG",
+                                "CONVERSION_DEFINITION"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "event"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "audienceId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "audiences"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Updates up to 100 audiences. Omitted fields stay as they are. A parameter list you send replaces that list in full, and an empty list is rejected. Country, clean room, and lookalike reach stay as they were at creation. Name and description can change for product purchases, product views, product search, and product sims. An event audience can change the description. Send audienceId with the description, and omit audienceConfiguration, when you do not already know the audience type. Query and lookalike can change the SQL, saved workflow, time window, and parameters. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. Leave adProduct out to use the Sponsored Ads advertiser. DataDoe does not send adProduct to Amazon."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AUDIENCES_REMOVE",
+      "label": "Delete Ads audiences",
+      "group": "ads-audiences",
+      "entity": "Ads audiences",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 100,
+        "mcp": 100
+      },
+      "description": "Read audiences, report missing and non-deletable ids, and delete only the deletable ids. A dry run reads audiences and does not delete them",
+      "result": "Eligible, missing, and non-deletable ids. Live deletion is permanent.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "audienceIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY",
+              "SPONSORED_TELEVISION",
+              "AMAZON_DSP"
+            ]
+          }
+        },
+        "required": [
+          "audienceIds"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Deletes up to 100 audiences after reading them. Missing and non-deletable ids are reported and are not deleted. Deletion is permanent and does not delete the query or dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser on this Seller or Vendor."
       }
     },
     {
@@ -45711,7 +47226,7 @@
         "mcp": 5
       },
       "description": "Add account support contacts to the Amazon Ads account (Amazon open beta)",
-      "result": "Created or already existing contacts.",
+      "result": "Created or already existing contacts. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -45932,7 +47447,7 @@
         "mcp": 2
       },
       "description": "Update Amazon Ads communication preferences (Amazon open beta)",
-      "result": "Updated and previous preference for each item.",
+      "result": "Updated and previous preference for each item. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
