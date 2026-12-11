@@ -396,10 +396,14 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_solutions_update` | Studio | Asks DataDoe Studio to change an active solution and returns a job. |
 | `studio_solutions_delete` | Studio | Deletes a Studio solution and returns a job. |
 | `studio_jobs_get` | Studio | Returns the status and result of a Studio job. |
+| `studio_jobs_answer` | Studio | Answers a pending build question and lets the same job continue. |
+| `studio_jobs_cancel` | Studio | Cancels an open create or update job before Studio commits its changes. |
 | `studio_solutions_execute` | Studio | Runs an active Flow that has its MCP trigger turned on. Agents cannot be run yet. |
 | `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
+| `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
+| `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
 | `datadoe_support_ticket_check` | Support | Reads a support request and its reply. |
 | `datadoe_support_ticket_update` | Support | Adds information to a support request. |
