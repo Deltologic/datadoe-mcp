@@ -31,7 +31,9 @@ test('should find Amazon SAT Report by identity or an explicit reconciliation re
         'Amazon SAT Report',
         satReport,
         'Seller Central Business Report',
-        'Reconcile my Seller Central Business Report by child ASIN'
+        'Reconcile my Seller Central Business Report by child ASIN',
+        'Seller Central Business Reports',
+        'Reconcile Seller Central Business Reports by child ASIN'
     ];
 
     // when / then

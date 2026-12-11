@@ -28,6 +28,7 @@ Use for reconciliation to Seller Central Business Reports by child ASIN and repo
 ## Search aliases
 
 - seller central business report
+- seller central business reports
 
 ## Columns (64)
 
