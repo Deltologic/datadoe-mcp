@@ -2581,6 +2581,11 @@
         {
           "type": "RECURRING_DAILY",
           "numberOfDays": 5
+        },
+        {
+          "type": "RECURRING_MONTHLY",
+          "numberOfDays": 30,
+          "shiftDays": 5
         }
       ],
       "dataAvailability": {

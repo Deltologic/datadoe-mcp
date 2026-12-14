@@ -20,6 +20,7 @@ Use for reconciliation to Seller Central Business Reports by child ASIN and repo
 
 - `INITIAL` (35 days)
 - `RECURRING_DAILY` (5 days)
+- `RECURRING_MONTHLY` (30 days, shifted by 5 days)
 
 ## Data availability
 
