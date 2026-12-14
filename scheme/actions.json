@@ -364,7 +364,7 @@
         {
           "id": "edit-brand-store-pages",
           "title": "Edit brand store pages",
-          "markdown": "Brand store Actions use the marketplace of the selected Ads connection.\n\nPage editing and submission are separate:\n\n1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.\n2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.\n3. Read the version page list in the result before you submit.\n4. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` when you want Amazon to review the draft.\n\nAn update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.\n\n`dryRun` previews a write and does not call Amazon, including asset uploads and ad creation. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.\n\nSend one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.\n\nASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.\n\nLive page lists from Brand Home contain id, URL, name and status. Use the publish version to list pages in a draft."
+          "markdown": "Brand store Actions use the marketplace of the selected Ads connection.\n\nPage editing and submission are separate:\n\n1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.\n2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.\n3. Read the version page list in the result before you submit.\n4. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` when you want Amazon to review the draft.\n\nAn update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.\n\n`dryRun` for a page update reads the selected draft and returns each placement before and after the edit. A submission dry run reads the selected publish version and returns its page list. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.\n\nSend one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.\n\nASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.\n\nLive page lists from Brand Home contain id, URL, name and status. Use the publish version to list pages in a draft."
         },
         {
           "id": "read-brand-store-insights",
@@ -48174,7 +48174,7 @@
         "api": 10,
         "mcp": 10
       },
-      "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run previews the change and does not call Amazon.",
+      "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit. It does not save the draft.",
       "result": "The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -48328,7 +48328,7 @@
         "api": 10,
         "mcp": 10
       },
-      "description": "Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run does not submit.",
+      "description": "Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run reads that version and returns its page list. It does not submit.",
       "result": "The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -48728,7 +48728,7 @@
         "api": 6,
         "mcp": 6
       },
-      "description": "Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. Store dwell is also available.",
+      "description": "Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. DWELL_TIME is the store total. Omit the dimension on Stores Analytics. On the beta source, set the dimension to STORE.",
       "result": "Rows joined by dimension, plus the status of each quality metric.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -48835,7 +48835,7 @@
         "api": 8,
         "mcp": 8
       },
-      "description": "Read ASIN engagement for a store, including store totals. The beta source can filter by a lifecycle cohort.",
+      "description": "Read ASIN engagement for a store. TOTAL_CLICKS and TOTAL_VIEWS are Stores Analytics store totals and do not send an ASIN dimension. The beta source rejects those two metrics. It can filter the other metrics by a lifecycle cohort.",
       "result": "ASIN rows and the status of each metric.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -48973,7 +48973,7 @@
       "accountAvailability": "SELLERS_AND_VENDORS",
       "marketplaceNote": null,
       "maxItems": null,
-      "description": "Read Sponsored Brands store-library assets. The public contract returns brand logos. Use these ids for store widgets. Creative Asset Library ids are not confirmed for store widgets.",
+      "description": "Read Sponsored Brands store-library assets. This list is brandLogo media. Use a returned id for a brand-logo widget. A hero widget also needs an image URL. DataDoe has not confirmed other widget and Creative Asset Library combinations.",
       "result": "Asset id, name, media type and URL.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",

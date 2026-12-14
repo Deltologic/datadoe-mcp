@@ -3384,7 +3384,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
-- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run previews the change and does not call Amazon.
+- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit. It does not save the draft.
 - Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
@@ -3393,7 +3393,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
-- Description: Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run does not submit.
+- Description: Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run reads that version and returns its page list. It does not submit.
 - Result: The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND`: Find brand store page ASINs
@@ -3438,7 +3438,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 6 (API) / 6 (MCP)
-- Description: Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. Store dwell is also available.
+- Description: Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. DWELL_TIME is the store total. Omit the dimension on Stores Analytics. On the beta source, set the dimension to STORE.
 - Result: Rows joined by dimension, plus the status of each quality metric.
 
 #### `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`: Find brand store ASIN engagement
@@ -3447,7 +3447,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 8 (API) / 8 (MCP)
-- Description: Read ASIN engagement for a store, including store totals. The beta source can filter by a lifecycle cohort.
+- Description: Read ASIN engagement for a store. TOTAL_CLICKS and TOTAL_VIEWS are Stores Analytics store totals and do not send an ASIN dimension. The beta source rejects those two metrics. It can filter the other metrics by a lifecycle cohort.
 - Result: ASIN rows and the status of each metric.
 
 #### `AMAZON_ADS_PRODUCT_METADATA_FIND`: Find Ads product metadata
@@ -3465,7 +3465,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: not limited, every call counts as 1 item
-- Description: Read Sponsored Brands store-library assets. The public contract returns brand logos. Use these ids for store widgets. Creative Asset Library ids are not confirmed for store widgets.
+- Description: Read Sponsored Brands store-library assets. This list is brandLogo media. Use a returned id for a brand-logo widget. A hero widget also needs an image URL. DataDoe has not confirmed other widget and Creative Asset Library combinations.
 - Result: Asset id, name, media type and URL.
 
 #### `AMAZON_ADS_BRAND_STORE_ASSETS_ADD`: Add brand store assets
@@ -3499,7 +3499,7 @@ Page editing and submission are separate:
 
 An update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.
 
-`dryRun` previews a write and does not call Amazon, including asset uploads and ad creation. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
+`dryRun` for a page update reads the selected draft and returns each placement before and after the edit. A submission dry run reads the selected publish version and returns its page list. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
 
 Send one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
 
