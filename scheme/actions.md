@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 246 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 251 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -640,7 +640,7 @@ Each list query returns one page. Pass `paginationToken` with the same other fie
 - Requires PII access: no
 - Max items: 10 (API) / 5 (MCP)
 - Description: Buy an Amazon Merchant Fulfillment label. Amazon marks the order shipped when the label is bought, so send Transparency codes here, not with Confirm shipment. Send the `shipmentRequest` from Get MFN shipping services unchanged, with the chosen `shippingServiceId` and `shippingServiceOfferId`. `items[].transparencyCodes` is optional. When sent, it needs one distinct code per unit. Pick `labelFormat` from the service `availableLabelFormats`. When the service has `requiresAdditionalSellerInputs` true, set it to true and send the inputs, each with one `valueAs` field that matches its `dataType`. DataDoe checks them against a fresh Amazon schema and does not buy the label if they are missing or do not match. If Amazon says the offer is no longer available, quote again. If Amazon says the items already shipped, a label was already bought. If the purchase times out, do not buy again. If the Action stops during a purchase, DataDoe does not buy that label again. Check the order before you retry it.
-- Result: Each purchase returns `shipmentId`, `trackingId`, `status`, carrier, service, rate and a signed `labelDownloadUrl` valid until `expiresAt` (about 5 minutes). Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, for example after those 7 days, `labelDownloadUrl` is null. Reprint the label with Get MFN shipment using the `shipmentId`. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label. A failed purchase returns its own message. Transparency codes are never returned.
+- Result: Each purchase returns `shipmentId`, `trackingId`, `status`, carrier, service, rate and a signed `labelDownloadUrl` valid until `expiresAt` (about 5 minutes). Each status or history read returns a new link while DataDoe keeps the label file (7 days). When no label file is available, for example after those 7 days, `labelDownloadUrl` is null. Reprint the label with Get MFN shipment using the `shipmentId`. `labelDownloadMessage` is optional. It is present only when DataDoe could not read the label file or create the link, and it says how to get the label. A failed purchase returns its own message. `transparencyCodeCounts` has one entry for each item you sent codes for. It gives the number of codes you sent (`sent`), the number Amazon returned on the shipment (`returnedByAmazon`) and whether they are the same codes (`matchesSent`). Amazon does not return a status for accepted codes. The counts show what Amazon saved on the shipment, not whether a unit passed a Transparency check. Transparency codes are never returned.
 
 #### `AMAZON_ORDERS_MFN_GET_SHIPMENT`: Get MFN shipment
 
@@ -1778,7 +1778,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads campaigns
-- Result: Created campaign entities.
+- Result: Created campaign entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_CAMPAIGNS_UPDATE`: Update campaign
 
@@ -1787,7 +1787,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads campaigns
-- Result: Updated campaigns and the rule response from Amazon when the Action writes a ROAS target.
+- Result: Updated campaigns and the rule response from Amazon when the Action writes a ROAS target. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_CAMPAIGNS_REMOVE`: Remove campaign
 
@@ -1796,7 +1796,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Remove Amazon Ads campaigns
-- Result: Empty response.
+- Result: Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_CAMPAIGNS_FIND`: Find campaigns
 
@@ -1814,7 +1814,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads ad groups
-- Result: Created ad group entities.
+- Result: Created ad group entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_GROUPS_UPDATE`: Update ad group
 
@@ -1823,7 +1823,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads ad groups
-- Result: Full model of updated ad groups.
+- Result: Full model of updated ad groups. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_GROUPS_REMOVE`: Remove ad group
 
@@ -1832,7 +1832,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Remove Amazon Ads ad groups
-- Result: Empty response.
+- Result: Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_GROUPS_FIND`: Find ad groups
 
@@ -1850,7 +1850,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads targets
-- Result: Created target entities.
+- Result: Created target entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_TARGETS_UPDATE`: Update target
 
@@ -1859,7 +1859,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads targets
-- Result: Full model of updated targets.
+- Result: Full model of updated targets. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_TARGETS_REMOVE`: Remove target
 
@@ -1868,7 +1868,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Remove Amazon Ads targets
-- Result: Empty response.
+- Result: Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_TARGETS_FIND`: Find targets
 
@@ -1886,7 +1886,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads ads. Sponsored Products feature videos attach to an existing product ad. Use AMAZON_ADS_AD_EXTENSIONS_ADD.
-- Result: Created ad entities.
+- Result: Created ad entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_ADS_UPDATE`: Update ad
 
@@ -1895,7 +1895,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads ads
-- Result: Full model of updated ads.
+- Result: Full model of updated ads. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_ADS_REMOVE`: Remove ad
 
@@ -1904,7 +1904,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Remove Amazon Ads ads
-- Result: Empty response.
+- Result: Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_ADS_FIND`: Find ads
 
@@ -1922,7 +1922,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads ad associations
-- Result: Created ad association entities.
+- Result: Created ad association entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_ASSOCIATIONS_UPDATE`: Update ad association
 
@@ -1931,7 +1931,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads ad associations
-- Result: Full model of updated ad associations.
+- Result: Full model of updated ad associations. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_ASSOCIATIONS_REMOVE`: Remove ad association
 
@@ -1940,7 +1940,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Remove Amazon Ads ad associations
-- Result: Empty response.
+- Result: Empty response. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_ASSOCIATIONS_FIND`: Find ad associations
 
@@ -1958,7 +1958,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 50 (API) / 25 (MCP)
 - Description: Amazon does not support creating Sponsored Products VIDEO ad extensions through the Ads API, so DataDoe rejects this Action when you validate it and charges no AI Tokens. Attach the video in the Amazon Ads console.
-- Result: Created ad extension IDs and any item errors.
+- Result: Created ad extension IDs and any item errors. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_EXTENSIONS_UPDATE`: Update ad extension
 
@@ -1967,7 +1967,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 50 (API) / 25 (MCP)
 - Description: Enable or pause an existing ad extension by adExtensionId. This does not change the video, title, or description, and it does not create a replacement.
-- Result: Updated ad extension IDs and any item errors.
+- Result: Updated ad extension IDs and any item errors. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_AD_EXTENSIONS_FIND`: Find ad extensions
 
@@ -1985,7 +1985,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Add Amazon Ads portfolios
-- Result: Created portfolio entities.
+- Result: Created portfolio entities. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_PORTFOLIOS_UPDATE`: Update portfolio
 
@@ -1994,7 +1994,7 @@ Amazon Ads Action models and flows follow the structure shown in the [Amazon Ads
 - Requires PII access: no
 - Max items: 250 (API) / 25 (MCP)
 - Description: Update Amazon Ads portfolios
-- Result: Full model of updated portfolios.
+- Result: Full model of updated portfolios. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_PORTFOLIOS_FIND`: Find portfolios
 
@@ -2878,9 +2878,54 @@ Currency units are not the same on every response. On keyword recommendation ver
 - Description: Find the Sponsored Ads audience ID of AMC audiences
 - Result: Audience IDs, names, and a pagination token.
 
+#### `AMAZON_ADS_AUDIENCE_CATEGORIES_FIND`: Find Ads audience categories
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find root audience categories, or the direct children of one category path, for one ad product
+- Result: Category path, name, audience count, and a pagination token.
+
+#### `AMAZON_ADS_AUDIENCES_FIND`: Find Ads audiences
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 100 (API) / 100 (MCP)
+- Description: Search audiences for one ad product, or read up to 100 audiences by id, including a new audience
+- Result: Audience metadata, status, targetability, and indexed errors for exact reads.
+
+#### `AMAZON_ADS_AUDIENCES_ADD`: Create Ads audiences
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Create query, lookalike, dataset, behavioral, combined, or event audiences. Confirm ACTIVE and targetable before campaign use
+- Result: New audienceId for each item, plus indexed errors.
+
+#### `AMAZON_ADS_AUDIENCES_UPDATE`: Update Ads audiences
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 100 (API) / 100 (MCP)
+- Description: Update a name, description, query, time window, or parameter list where Amazon allows it. Omitted fields stay as they are
+- Result: Outcome for each audience id.
+
+#### `AMAZON_ADS_AUDIENCES_REMOVE`: Delete Ads audiences
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 100 (API) / 100 (MCP)
+- Description: Read audiences, report missing and non-deletable ids, and delete only the deletable ids. A dry run reads audiences and does not delete them
+- Result: Eligible, missing, and non-deletable ids. Live deletion is permanent.
+
 #### Guide: Create AMC audiences for Sponsored Ads
 
-AMC audiences are groups of shoppers that you select with SQL in [Amazon Marketing Cloud](https://www.datadoe.com/hub/docs/datadoe-features/amc), for example shoppers who added a product to the cart but did not buy it. You can use them in Sponsored Products and Sponsored Brands to increase bids for these shoppers, and in Sponsored Display to target them. DSP audiences are not supported.
+AMC audiences are groups of shoppers that you select with SQL in [Amazon Marketing Cloud](https://www.datadoe.com/hub/docs/datadoe-features/amc), for example shoppers who added a product to the cart but did not buy it. You can use them in Sponsored Products and Sponsored Brands to increase bids for these shoppers, and in Sponsored Display to target them. DSP audiences are not supported. An AMC audience uses `audienceExecutionId`. Amazon Ads API v1 audiences use `audienceId`. Those Actions are in [Find and manage Amazon Ads audiences](https://www.datadoe.com/hub/actions#find-amazon-ads-audiences).
 
 AMC audience Actions run in the AMC instance of the Seller or Vendor, so [enable AMC](https://www.datadoe.com/hub/docs/datadoe-features/amc) for it first. Without AMC, the Actions return HTTP 412 with a message that explains what is missing.
 
@@ -2918,7 +2963,7 @@ For example, create an audience of shoppers who added a product to the cart but 
 }
 ```
 
-When the audience is listed in Sponsored Ads, find its `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`:
+When the audience is listed in Sponsored Ads, find its `audienceId` with `AMAZON_ADS_TARGETABLE_AUDIENCES_FIND`. Set `audienceCategory` to `AMAZON_BUILT` to list audiences built by Amazon. Omit `audienceCategory` to list AMC audiences:
 
 ```json
 {
@@ -2942,6 +2987,60 @@ Then increase bids for it by 30 percent in a Sponsored Products campaign with `A
 ```
 
 One Action creates, updates, or deletes up to 10 audiences through the API and 5 through MCP. Creating or updating an audience costs 5 AI Tokens per audience (currently promotional 0). Finding and deleting audiences is free. See [Subscription and pricing](https://www.datadoe.com/hub/docs/basics/subscription-pricing).
+
+#### Guide: Find and manage Amazon Ads audiences
+
+Amazon Ads API v1 audiences are in beta. You can use them with Sponsored Ads and Amazon DSP. Each audience has an `audienceId`. An AMC audience uses a different id, `audienceExecutionId`. See [Create AMC audiences for Sponsored Ads](https://www.datadoe.com/hub/actions#create-amc-audiences-for-sponsored-ads).
+
+A global advertiser must send one `countryCode` when it browses categories or searches audiences. Send DSP audiences and Sponsored Ads audiences in separate Actions. Each request uses one advertiser.
+
+`AMAZON_ADS_AUDIENCE_CATEGORIES_FIND` lists categories for one ad product:
+
+- omit `categoryPath` to list the root categories
+- send one `categoryPath` to list its direct children
+
+The result includes the path, the category name, the audience count, and `nextToken`.
+
+`AMAZON_ADS_AUDIENCES_FIND` has two modes:
+
+- `search` lists audiences for one ad product, and you can filter by name, category path, audience ids, status, whether the audience is targetable, and one country
+- `exact` reads 1 to 100 audience ids, and Amazon returns each success and each error at the same index as the request
+
+DataDoe stores a known status as `ACTIVE`, `DEACTIVATED`, `DELETED`, `DEPRECATED`, `FAILED`, `INVALID`, `PENDING`, or `PROCESSING`. Amazon may send `Active`. DataDoe keeps an unknown status as Amazon sent it.
+
+Before you use a new audience in a campaign, read it with `exact` and wait until `status` is `ACTIVE` and `targetable` is true.
+
+`AMAZON_ADS_AUDIENCES_ADD` creates up to 10 audiences. Each item has one configuration and one country. The result includes the new `audienceId` for each item.
+
+- a query or lookalike audience can be used with Sponsored Ads and DSP
+- a query needs `cleanRoomId`, either `sql` or `workflowId`, and both `timeWindowStart` and `timeWindowEnd`
+- `cleanRoomId` must be the AMC instance connected to this Seller or Vendor
+- set `reachLevel` on `lookalike.query` when you create a lookalike audience
+- a dataset or combined audience needs a description
+- a behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype
+- a dataset, behavioral, combined, or event audience is for DSP only, so set `adProducts` to `AMAZON_DSP`
+
+`AMAZON_ADS_AUDIENCES_UPDATE` updates up to 100 audiences. A field you omit stays as it is. A parameter list you send replaces that list in full. You cannot send an empty list. The country, clean room, and lookalike reach stay as they were when you created the audience. A global advertiser cannot update audiences.
+
+- name and description can change for product purchases, product views, product search, and product sims
+- an event audience can change the description
+- send `audienceId` and `description`, and omit `audienceConfiguration`, when you change an event description
+- set the request `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser
+- leave the request `adProduct` out and DataDoe reads the audience items
+- an item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser
+- any other `adProducts` list on the item uses the Sponsored Ads advertiser
+- an item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration
+- an item with no `adProducts` uses the DSP advertiser when the configuration `adProducts` list is only `AMAZON_DSP`
+- an update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser
+- a request `adProduct` that disagrees with an item is rejected
+- DataDoe does not send the request `adProduct` to Amazon
+- a query or lookalike audience can change the SQL, saved workflow, time window, and parameters
+
+`AMAZON_ADS_AUDIENCES_REMOVE` reads up to 100 audiences first. It reports a missing id and an id Amazon does not allow you to delete. It deletes only an id Amazon marks as deletable. Deletion is permanent. It does not delete the query or the dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible.
+
+Omit `adProduct` on an exact read or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. On an update, leave `adProduct` out and DataDoe reads the audience items. An item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser. Any other `adProducts` list on the item uses the Sponsored Ads advertiser. An item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration, or when that configuration's `adProducts` list is only `AMAZON_DSP`. An update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser. A request `adProduct` that disagrees with an item is rejected. DataDoe does not send the update `adProduct` to Amazon.
+
+A read needs `audiences_view` or `advertiser_campaign_view`. A change needs `audiences_edit` or `advertiser_campaign_edit`. These Actions use the standard Action rates. See [Subscription and pricing](https://www.datadoe.com/hub/docs/basics/subscription-pricing).
 
 #### Guide: Audience prices
 
@@ -3070,7 +3169,7 @@ DSP creative-asset upload is not available until DSP actions ship. Do not send `
 - Requires PII access: no
 - Max items: 5 (API) / 5 (MCP)
 - Description: Add account support contacts to the Amazon Ads account (Amazon open beta)
-- Result: Created or already existing contacts.
+- Result: Created or already existing contacts. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_COMMUNICATION_CONTACTS_FIND`: Find ads communication contacts
 
@@ -3097,7 +3196,7 @@ DSP creative-asset upload is not available until DSP actions ship. Do not send `
 - Requires PII access: no
 - Max items: 2 (API) / 2 (MCP)
 - Description: Update Amazon Ads communication preferences (Amazon open beta)
-- Result: Updated and previous preference for each item.
+- Result: Updated and previous preference for each item. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### Guide: Manage communication contacts and preferences (Amazon open beta)
 

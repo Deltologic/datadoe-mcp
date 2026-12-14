@@ -53,7 +53,7 @@ test('should return a null item limit when every call counts as one item', () =>
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 12);
+    assert.equal(studioTools.length, 14);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
     }
