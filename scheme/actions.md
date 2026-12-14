@@ -3384,7 +3384,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
-- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit. It does not save the draft.
+- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.
 - Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
@@ -3393,7 +3393,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
-- Description: Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run reads that version and returns its page list. It does not submit.
+- Description: Submit a publish version for Amazon review. Send the store id, edition id and publish id. Read the store pages again to check whether they are live. A dry run reads that version. When Amazon omits the page list, the result says the list is unavailable. An empty list means the version has no pages. It does not submit.
 - Result: The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND`: Find brand store page ASINs
@@ -3430,16 +3430,16 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Requires PII access: no
 - Max items: 8 (API) / 8 (MCP)
 - Description: Read one metric at a time for a date, page, source, tag or store. Failed, empty and zero values stay distinct. Filter source or tag, not both.
-- Result: Rows joined by dimension, plus the status of each metric.
+- Result: Rows joined by dimension, plus the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.
 
 #### `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`: Find brand store quality
 
 - Access: Read
 - Accounts: Sellers and Vendors
 - Requires PII access: no
-- Max items: 6 (API) / 6 (MCP)
+- Max items: 7 (API) / 7 (MCP)
 - Description: Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. DWELL_TIME is the store total. Omit the dimension on Stores Analytics. On the beta source, set the dimension to STORE.
-- Result: Rows joined by dimension, plus the status of each quality metric.
+- Result: Rows joined by dimension, plus the status of each quality metric. When more rows remain, narrow the date range or filters and request that metric again.
 
 #### `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`: Find brand store ASIN engagement
 
@@ -3448,7 +3448,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Requires PII access: no
 - Max items: 8 (API) / 8 (MCP)
 - Description: Read ASIN engagement for a store. TOTAL_CLICKS and TOTAL_VIEWS are Stores Analytics store totals and do not send an ASIN dimension. The beta source rejects those two metrics. It can filter the other metrics by a lifecycle cohort.
-- Result: ASIN rows and the status of each metric.
+- Result: ASIN rows and the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.
 
 #### `AMAZON_ADS_PRODUCT_METADATA_FIND`: Find Ads product metadata
 
@@ -3465,7 +3465,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: not limited, every call counts as 1 item
-- Description: Read Sponsored Brands store-library assets. This list is brandLogo media. Use a returned id for a brand-logo widget. A hero widget also needs an image URL. DataDoe has not confirmed other widget and Creative Asset Library combinations.
+- Description: Read Sponsored Brands store-library assets. This list is brandLogo media. A hero widget needs an image URL. DataDoe has not confirmed which returned ids other widgets accept or which Creative Asset Library files a widget can use.
 - Result: Asset id, name, media type and URL.
 
 #### `AMAZON_ADS_BRAND_STORE_ASSETS_ADD`: Add brand store assets
@@ -3474,7 +3474,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 5 (API) / 5 (MCP)
-- Description: Upload a PNG or JPEG brand logo under 1 MB and at least 400 by 400 pixels. Check the returned id against the widget before you replace an image. A dry run does not upload.
+- Description: Upload a PNG or JPEG brand logo under 1 MB and at least 400 by 400 pixels. A dry run checks the file and does not upload it. DataDoe has not confirmed which widgets accept the returned id.
 - Result: The store-library asset id Amazon returned for each file. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_ADS_FIND`: Find brand store ads
@@ -3483,7 +3483,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: not limited, every call counts as 1 item
-- Description: Read Sponsored Brands ads or the creative versions of one ad. Use this to find Store Spotlight and store landing pages. This read leaves the storefront unchanged.
+- Description: Read Sponsored Brands ads or the creative versions of one ad. Filter by store id or page id to find Store Spotlight and store landing pages. This read leaves the storefront unchanged.
 - Result: Ads or creative versions, plus a next token when Amazon returns one.
 
 #### Guide: Edit brand store pages
@@ -3494,12 +3494,11 @@ Page editing and submission are separate:
 
 1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.
 2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.
-3. Read the version page list in the result before you submit.
-4. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` when you want Amazon to review the draft.
+3. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` with the store id, edition id and publish id when you want Amazon to review the draft.
 
 An update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.
 
-`dryRun` for a page update reads the selected draft and returns each placement before and after the edit. A submission dry run reads the selected publish version and returns its page list. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
+`dryRun` for a page update reads the selected draft and returns each placement before and after the edit, plus each content change. A submission dry run reads the selected publish version and reports the manifest status. When Amazon omits the page list, the status is unavailable. An empty list means the version has no pages and the status is ready. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
 
 Send one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
 
@@ -3519,3 +3518,5 @@ Keep these limits in mind:
 - ASIN engagement uses `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`
 
 The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
+
+When more rows remain, narrow the date range or filters and request that metric again.
