@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 251 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 270 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -1389,9 +1389,9 @@ After an asynchronous write, keep the returned operation ID and wait for complet
 
 Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.
 
-### External Fulfillment shipping
+### External Fulfillment
 
-Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. Read Seller Flex returns through External Fulfillment Returns v2024-09-11. The Returns (FBA and FBM) table is a separate export. Return reads do not require PII access. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_FIND`: Find External Fulfillment shipments
 
@@ -1399,7 +1399,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET`: Get External Fulfillment shipment
@@ -1408,7 +1408,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_CONFIRM`: Confirm External Fulfillment shipment
@@ -1417,7 +1417,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_REJECT`: Reject External Fulfillment shipment
@@ -1426,7 +1426,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_PACKAGES_ADD`: Add External Fulfillment packages
@@ -1435,7 +1435,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_PACKAGES_UPDATE`: Update External Fulfillment package
@@ -1444,7 +1444,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_PACKAGES_STATUS_UPDATE`: Update External Fulfillment package status
@@ -1453,7 +1453,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_OPTIONS_FIND`: Find External Fulfillment shipping options
@@ -1462,7 +1462,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GENERATE`: Generate External Fulfillment invoice
@@ -1471,7 +1471,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GET`: Get External Fulfillment invoice
@@ -1480,7 +1480,7 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
 
 #### `AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE`: Generate External Fulfillment shipping labels
@@ -1489,14 +1489,34 @@ Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillmen
 - Accounts: Sellers only
 - Requires PII access: yes
 - Max items: 1 (API) / 1 (MCP)
-- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment shipping](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Description: Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
 - Result: Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.
+
+#### `AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND`: Find External Fulfillment returns
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Lists returns from External Fulfillment Returns API version 2024-09-11. The Returns (FBA and FBM) table is a separate export. Optional filters are return location, RMA ID, status, reverse tracking ID, created range, page size and next token. A last-updated range also requires a return location and a status. Repeat the same filters when a page is empty but a next token is present. The return has no buyer name or address. DataDoe removes the one-time delivery password before it stores the result. Amazon operation listReturns. Next, read one return. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Result: Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.
+
+#### `AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET`: Get External Fulfillment return
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Reads one return from External Fulfillment Returns API version 2024-09-11. The result includes the return ID, merchant SKU, channel SKU, units, reason, type, status, marketplace order ID, fulfillment order ID, carrier and forward and reverse tracking IDs. A one-time delivery password is removed before the result is stored. Amazon operation getReturn. See [External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment).
+- Result: Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.
 
 #### Guide: Confirm, pack, invoice and label
 
 Follow [Actions: External Fulfillment](https://www.datadoe.com/hub/docs/datadoe-actions/external-fulfillment) for Seller Flex, Easy Ship, Self Delivery and an Easy Ship cross-border example.
 
 Each Action submits one Amazon operation. List operations return one page. Repeat the original filters with the returned token. An empty page can still include a next token.
+
+Return reads use listReturns and getReturn. A last-updated range needs a return location and a status. DataDoe stores the return without the one-time delivery password.
 
 GENERATE retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success. Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.
 
@@ -2054,12 +2074,14 @@ Do not set `smartDefault` on `AMAZON_ADS_CAMPAIGNS_UPDATE`. Campaigns that alrea
 
 #### Guide: Sponsored Brands ads
 
-`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: "COMPONENT"`) supports two formats: product collection (`creative.componentCreative.productCollectionSettings`) and video (`creative.componentCreative.productVideoSettings`). Other Sponsored Brands formats are not supported. Every ad needs `adGroupId`, `name`, and `state`.
+`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: "COMPONENT"`) supports three formats: product collection (`creative.componentCreative.productCollectionSettings`), video (`creative.componentCreative.productVideoSettings`), and Store Spotlight (`creative.componentCreative.storeSpotlightSettings`). Every ad needs `adGroupId`, `name`, and `state`.
 
 - Product collection: created as an Amazon Manual Collection ad. `brand` (at most 30 characters), at most one `brandLogos` entry, at most one headline of at most 32 characters (sent as the ad title; Amazon generates one when omitted), and 3–10 product ASINs. `landingPage` can be `STORE` (with a Store `landingPageUrl`) or `ASIN_LIST` (a Store URL is used as the Store page; otherwise the page lists the product ASINs, and `landingPageAsins`, if sent, must match them). `customImages`, `CUSTOM_URL` landing pages, and `creativePropertiesToOptimize` are not supported.
 - Video: exactly one `videos` entry and one product ASIN. The ad lands on the product detail page.
 
-`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes only `name` and `state`; creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad.
+- Store Spotlight: `landingPage`, optional `headline`, `brandName`, `brandLogoAssetID`, and `subpages` with `pageTitle`, `asin`, and `url`. This creates an ad. It does not change the storefront. Use `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` to edit the store.
+
+`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes `name` and `state`. A Store Spotlight creative version uses `creative.storeSpotlight` only (`brandName`, `headline`, `brandLogoAssetId`, and `subpages`). Other creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad.
 
 #### Guide: Sponsored Display ad groups
 
@@ -3104,6 +3126,8 @@ Create the file with `POST /files` in group `AD_ASSETS` (`PNG`, `JPG`, `MP4`, or
 
 DSP creative-asset upload is not available until DSP actions ship. Do not send `adProduct: AMAZON_DSP`.
 
+Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_ASSETS_ADD` until a widget's accepted asset id is confirmed. A Creative Asset Library id is not confirmed for store widgets.
+
 ### Attribution
 
 #### `AMAZON_ADS_ATTRIBUTION_PUBLISHERS_FIND`: Find Attribution publishers
@@ -3304,3 +3328,194 @@ These are Amazon recommendations. Find, apply, and status Actions use a Partner 
 - `AMAZON_ADS_PARTNER_RECOMMENDATION_STATUS_FIND` reads status for 1 to 500 IDs and does not apply them again
 
 See [Amazon Ads Partner Opportunities](https://www.datadoe.com/hub/docs/datadoe-data/amazon-ads-partner-opportunities) for setup, the nine families, and why a table can be empty.
+
+### Brand stores
+
+Read and edit Amazon Brand Store pages, submit a draft, and read store insights. Page edits and submission are separate Actions.
+
+#### `AMAZON_ADS_BRAND_STORES_FIND`: Find brand stores
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Brand Home stores for this Ads profile. A store name also reads the Ads store record, including page titles and tags.
+- Result: Store id, name, status, brand entity id, and any Ads store pages returned for the name.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_FIND`: Find brand store pages
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read live Brand Home pages for a store. The result has the page id, URL, name and status. Use the edition publish version to list pages in a draft.
+- Result: Live page id, URL, name, status and a next token.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITIONS_FIND`: Find brand store editions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the editions of one brand store.
+- Result: Edition id, name, store id and a next token.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND`: Find brand store publish versions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read publish versions for one edition. Status is draft or review in progress. The version lists every page in that draft, including pages that are not live.
+- Result: Publish id, status, state and the page list for the version.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND`: Find brand store page content
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read one page in an edition. An optional publish id selects that version. The content hash is the value a later page update must send.
+- Result: Template, title, description, widgets and the content hash.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE`: Update brand store pages
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run previews the change and does not call Amazon.
+- Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Submit a publish version for Amazon review. Read the store pages again to check whether they are live. A dry run does not submit.
+- Result: The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND`: Find brand store page ASINs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 30 (API) / 25 (MCP)
+- Description: Read product placements on the selected pages, including nested tiles. Pinned and excluded lists are marked separately from explicit placements. Dynamic selections are marked separately from explicit ASINs.
+- Result: Each placement path, ASIN, occurrence and kind.
+
+#### `AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE`: Compare brand store versions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Compare one page with another readable version or a snapshot you kept. Compare only versions you can read.
+- Result: Leaf differences, including widget and ASIN changes.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE`: Check brand store page content
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.
+- Result: Amazon pre-moderation findings for the components you sent.
+
+#### `AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND`: Find brand store insights
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 8 (API) / 8 (MCP)
+- Description: Read one metric at a time for a date, page, source, tag or store. Failed, empty and zero values stay distinct. Filter source or tag, not both.
+- Result: Rows joined by dimension, plus the status of each metric.
+
+#### `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`: Find brand store quality
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 6 (API) / 6 (MCP)
+- Description: Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. Store dwell is also available.
+- Result: Rows joined by dimension, plus the status of each quality metric.
+
+#### `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`: Find brand store ASIN engagement
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 8 (API) / 8 (MCP)
+- Description: Read ASIN engagement for a store, including store totals. The beta source can filter by a lifecycle cohort.
+- Result: ASIN rows and the status of each metric.
+
+#### `AMAZON_ADS_PRODUCT_METADATA_FIND`: Find Ads product metadata
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Ads product metadata beside listing details. Ads eligibility does not show whether a product can be placed on a store page.
+- Result: Product metadata for the requested page of ASINs.
+
+#### `AMAZON_ADS_BRAND_STORE_ASSETS_FIND`: Find brand store assets
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Sponsored Brands store-library assets. The public contract returns brand logos. Use these ids for store widgets. Creative Asset Library ids are not confirmed for store widgets.
+- Result: Asset id, name, media type and URL.
+
+#### `AMAZON_ADS_BRAND_STORE_ASSETS_ADD`: Add brand store assets
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 5 (API) / 5 (MCP)
+- Description: Upload a PNG or JPEG brand logo under 1 MB and at least 400 by 400 pixels. Check the returned id against the widget before you replace an image. A dry run does not upload.
+- Result: The store-library asset id Amazon returned for each file. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+
+#### `AMAZON_ADS_BRAND_STORE_ADS_FIND`: Find brand store ads
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Sponsored Brands ads or the creative versions of one ad. Use this to find Store Spotlight and store landing pages. This read leaves the storefront unchanged.
+- Result: Ads or creative versions, plus a next token when Amazon returns one.
+
+#### Guide: Edit brand store pages
+
+Brand store Actions use the marketplace of the selected Ads connection.
+
+Page editing and submission are separate:
+
+1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.
+2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.
+3. Read the version page list in the result before you submit.
+4. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` when you want Amazon to review the draft.
+
+An update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.
+
+`dryRun` previews a write and does not call Amazon, including asset uploads and ad creation. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
+
+Send one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
+
+ASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.
+
+Live page lists from Brand Home contain id, URL, name and status. Use the publish version to list pages in a draft.
+
+#### Guide: Read brand store insights
+
+`AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND` requests one metric at a time, then joins rows by dimension and date. A failed metric, an empty metric and a zero value stay distinct.
+
+Keep these limits in mind:
+
+- `VISITORS` is available for `DATE` only
+- filter `sourceFilter` or `tagFilter`, not both
+- quality metrics use `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`
+- ASIN engagement uses `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`
+
+The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.

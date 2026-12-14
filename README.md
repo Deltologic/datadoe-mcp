@@ -151,7 +151,7 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 - manage Fulfillment by Amazon (FBA), Multi-Channel Fulfillment, FBA inbound and External Fulfillment shipments
 - acknowledge Vendor Central purchase orders, submit shipments, and get labels and packing slips
 - find, create, update and remove Amazon Ads campaigns, ad groups, targets and ads
-- manage Amazon Ads budget and bid rules, audiences, attribution and recommendations
+- manage Amazon Ads budget and bid rules, audiences, Brand Store pages, attribution and recommendations
 - check balances and payouts, and work with Amazon action items
 
 <div align="center">
