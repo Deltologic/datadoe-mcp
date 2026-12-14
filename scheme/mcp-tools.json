@@ -371,7 +371,7 @@
             "maxLength": 36
           },
           "name": {
-            "description": "Label for the invitation, for example the partner name. Required for a new seller or vendor. A reconnect defaults to \"Reconnect\" and the seller or vendor name.",
+            "description": "Name for a new seller or vendor. DataDoe keeps this name and adds the Amazon account name in parentheses. Required for a new seller or vendor. A reconnect name only labels the invitation and does not rename the account. It defaults to \"Reconnect\" and the seller or vendor name.",
             "type": "string",
             "minLength": 1,
             "maxLength": 255
@@ -2286,7 +2286,12 @@
               "WALMART_WFS_CARRIER_PICKUP_UPDATE",
               "WALMART_WFS_ITEMS_CREATE",
               "WALMART_ITEMS_BUNDLES_CREATE",
-              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
+              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT",
+              "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
+              "AMAZON_ADS_AUDIENCES_FIND",
+              "AMAZON_ADS_AUDIENCES_ADD",
+              "AMAZON_ADS_AUDIENCES_UPDATE",
+              "AMAZON_ADS_AUDIENCES_REMOVE"
             ]
           }
         },
@@ -2470,7 +2475,7 @@
     {
       "name": "actions_start",
       "title": "Start an Action",
-      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND also requires PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. A request with dryRun set to true still validates a disabled Action type. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Details, flows, and best practices for Actions are available in the Actions documentation.",
+      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND also requires PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. A request with dryRun set to true still validates a disabled Action type. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Set audienceCategory to AMAZON_BUILT on AMAZON_ADS_TARGETABLE_AUDIENCES_FIND to list audiences built by Amazon. Omit audienceCategory to list AMC audiences. Details, flows, and best practices for Actions are available in the Actions documentation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2774,7 +2779,12 @@
               "WALMART_WFS_CARRIER_PICKUP_UPDATE",
               "WALMART_WFS_ITEMS_CREATE",
               "WALMART_ITEMS_BUNDLES_CREATE",
-              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
+              "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT",
+              "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
+              "AMAZON_ADS_AUDIENCES_FIND",
+              "AMAZON_ADS_AUDIENCES_ADD",
+              "AMAZON_ADS_AUDIENCES_UPDATE",
+              "AMAZON_ADS_AUDIENCES_REMOVE"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3290,7 +3300,12 @@
                 "WALMART_WFS_CARRIER_PICKUP_UPDATE",
                 "WALMART_WFS_ITEMS_CREATE",
                 "WALMART_ITEMS_BUNDLES_CREATE",
-                "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT"
+                "WALMART_ITEMS_DUPLICATE_DISPUTES_SUBMIT",
+                "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
+                "AMAZON_ADS_AUDIENCES_FIND",
+                "AMAZON_ADS_AUDIENCES_ADD",
+                "AMAZON_ADS_AUDIENCES_UPDATE",
+                "AMAZON_ADS_AUDIENCES_REMOVE"
               ]
             }
           },
@@ -8348,6 +8363,7 @@
                     "type": "string",
                     "enum": [
                       "PENDING",
+                      "WAITING_FOR_ANSWER",
                       "RUNNING",
                       "SUCCEEDED",
                       "FAILED",
@@ -8529,6 +8545,97 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "error": {
                     "anyOf": [
@@ -8947,7 +9054,7 @@
     {
       "name": "studio_solutions_get",
       "title": "Get Studio solution",
-      "description": "Gets one DataDoe Studio solution by solutionId: name, type, status, enabled triggers, input and output JSON Schema, execution endpoint and service account.",
+      "description": "Gets one DataDoe Studio solution by solutionId: name, type, status, enabled triggers, input and output JSON Schema, execution endpoint and service account. For a Flow, flowDiagram contains Mermaid with step and connection notes for currentVersionId.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9299,6 +9406,13 @@
                       {
                         "type": "null"
                       }
+                    ]
+                  },
+                  "flowDiagram": {
+                    "description": "Raw Mermaid for the active Flow version, including step and connection notes.",
+                    "type": [
+                      "string",
+                      "null"
                     ]
                   }
                 },
@@ -9773,6 +9887,13 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "flowDiagram": {
+                    "description": "Raw Mermaid for the active Flow version, including step and connection notes.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -9848,6 +9969,31 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
+          "diagramTarget": {
+            "description": "Flow version and step or connection IDs to change.",
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "ids": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Z][0-9]{2}|E[0-9]{3})$"
+                }
+              }
+            },
+            "required": [
+              "versionId",
+              "ids"
+            ],
+            "additionalProperties": false
+          },
           "requestId": {
             "type": "string",
             "format": "uuid",
@@ -9899,6 +10045,7 @@
                     "type": "string",
                     "enum": [
                       "PENDING",
+                      "WAITING_FOR_ANSWER",
                       "RUNNING",
                       "SUCCEEDED",
                       "FAILED",
@@ -10080,6 +10227,97 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "error": {
                     "anyOf": [
@@ -10245,6 +10483,7 @@
                     "type": "string",
                     "enum": [
                       "PENDING",
+                      "WAITING_FOR_ANSWER",
                       "RUNNING",
                       "SUCCEEDED",
                       "FAILED",
@@ -10426,6 +10665,97 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "error": {
                     "anyOf": [
@@ -10532,7 +10862,7 @@
     {
       "name": "studio_jobs_get",
       "title": "Get Studio job",
-      "description": "Gets a DataDoe Studio job by jobId: its status, phase, result and error. Jobs build, change and remove solutions in the background. When a build succeeds, result.solution includes its ID and schemas or its App URL. result.changes lists the solutions that changed. While the status is PENDING or RUNNING, check again in 15 seconds.",
+      "description": "Gets a DataDoe Studio job by jobId: its status, phase, result and error. Jobs build, change and remove solutions in the background. When a build succeeds, result.solution includes its ID and schemas or its App URL. result.changes lists the solutions that changed. When status is WAITING_FOR_ANSWER, read questions and answer with the pending question ID through the write-enabled MCP endpoint. While the status is PENDING or RUNNING, check again in 15 seconds.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10585,6 +10915,7 @@
                     "type": "string",
                     "enum": [
                       "PENDING",
+                      "WAITING_FOR_ANSWER",
                       "RUNNING",
                       "SUCCEEDED",
                       "FAILED",
@@ -10767,6 +11098,97 @@
                       }
                     ]
                   },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "error": {
                     "anyOf": [
                       {
@@ -10862,6 +11284,906 @@
         "title": "Get Studio job",
         "readOnlyHint": true,
         "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_jobs_answer",
+      "title": "Answer a Studio job question",
+      "description": "Answers a pending build question and lets the same job continue. Provide jobId and questionId. If the question asks you to correct a diagram target, provide the active Flow version and step or connection IDs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "questionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "diagramTarget": {
+            "type": "object",
+            "properties": {
+              "versionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "ids": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Z][0-9]{2}|E[0-9]{3})$"
+                }
+              }
+            },
+            "required": [
+              "versionId",
+              "ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "jobId",
+          "questionId",
+          "answer"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "WORKSPACE_SETUP",
+                      "SOLUTION_CREATE",
+                      "SOLUTION_UPDATE",
+                      "SOLUTION_DELETE",
+                      "WORKSPACE_DELETE"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "WAITING_FOR_ANSWER",
+                      "RUNNING",
+                      "SUCCEEDED",
+                      "FAILED",
+                      "CANCELED"
+                    ]
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "QUEUED",
+                      "SEEDING",
+                      "BUILDING",
+                      "VALIDATING",
+                      "TESTING",
+                      "PUBLISH",
+                      "COMMIT",
+                      "SNAPSHOT",
+                      "ACTIVATE",
+                      "DRAINING",
+                      "REMOVING",
+                      "DONE"
+                    ]
+                  },
+                  "resourceId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "result": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "solution": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FLOW",
+                                      "AGENT",
+                                      "APP"
+                                    ]
+                                  },
+                                  "inputSchema": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {}
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "outputSchema": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {}
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "type",
+                                  "inputSchema",
+                                  "outputSchema"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "changes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "FLOW",
+                                    "AGENT",
+                                    "APP"
+                                  ]
+                                },
+                                "action": {
+                                  "type": "string",
+                                  "enum": [
+                                    "CREATE",
+                                    "UPDATE"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "type",
+                                "action"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "ownFlows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "slug"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "solution"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "CONTRACT_UNSUPPORTED",
+                              "HEAD_DRIFT",
+                              "CAPACITY",
+                              "OUTCOME_UNKNOWN",
+                              "SERVICE_ACCOUNT_UNAVAILABLE",
+                              "DEADLINE_EXCEEDED",
+                              "SUBMISSION_INVALID",
+                              "CI_FAILED",
+                              "BUILD_FAILED",
+                              "APP_UPDATE_REQUIRED",
+                              "TOKEN_LIMIT_REACHED",
+                              "MICROVM_LOST",
+                              "INVALID_INPUT",
+                              "INVALID_OUTPUT",
+                              "OUTPUT_TOO_LARGE",
+                              "DATADOE_API_ERROR",
+                              "SOLUTION_FAILED",
+                              "AGENT_EXECUTION_UNAVAILABLE",
+                              "BUNDLE_INTEGRITY_FAILED",
+                              "BUNDLE_LOAD_FAILED",
+                              "MCP_HANDSHAKE_FAILED",
+                              "SOLUTION_DELETED",
+                              "INTERNAL_ERROR"
+                            ]
+                          },
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "retryable": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message",
+                          "retryable"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "type",
+                  "status",
+                  "phase",
+                  "resourceId",
+                  "result",
+                  "error",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Answer a Studio job question",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_jobs_cancel",
+      "title": "Cancel a Studio job",
+      "description": "Cancels an open create or update job before Studio commits its changes. Pass the job ID from studio_jobs_get.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "WORKSPACE_SETUP",
+                      "SOLUTION_CREATE",
+                      "SOLUTION_UPDATE",
+                      "SOLUTION_DELETE",
+                      "WORKSPACE_DELETE"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "WAITING_FOR_ANSWER",
+                      "RUNNING",
+                      "SUCCEEDED",
+                      "FAILED",
+                      "CANCELED"
+                    ]
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "QUEUED",
+                      "SEEDING",
+                      "BUILDING",
+                      "VALIDATING",
+                      "TESTING",
+                      "PUBLISH",
+                      "COMMIT",
+                      "SNAPSHOT",
+                      "ACTIVATE",
+                      "DRAINING",
+                      "REMOVING",
+                      "DONE"
+                    ]
+                  },
+                  "resourceId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "result": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "solution": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "FLOW",
+                                      "AGENT",
+                                      "APP"
+                                    ]
+                                  },
+                                  "inputSchema": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {}
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "outputSchema": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {}
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "type",
+                                  "inputSchema",
+                                  "outputSchema"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "changes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "FLOW",
+                                    "AGENT",
+                                    "APP"
+                                  ]
+                                },
+                                "action": {
+                                  "type": "string",
+                                  "enum": [
+                                    "CREATE",
+                                    "UPDATE"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "type",
+                                "action"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "ownFlows": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "slug"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "solution"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "questions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "deadlineAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "diagramVersionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diagramIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "needsDiagramTarget": {
+                          "type": "boolean"
+                        },
+                        "answer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "principalKind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "USER",
+                                    "SERVICE_ACCOUNT"
+                                  ]
+                                },
+                                "principalId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "answeredAt",
+                                "principalKind",
+                                "principalId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "text",
+                        "deadlineAt",
+                        "diagramVersionId",
+                        "diagramIds",
+                        "needsDiagramTarget",
+                        "answer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "CONTRACT_UNSUPPORTED",
+                              "HEAD_DRIFT",
+                              "CAPACITY",
+                              "OUTCOME_UNKNOWN",
+                              "SERVICE_ACCOUNT_UNAVAILABLE",
+                              "DEADLINE_EXCEEDED",
+                              "SUBMISSION_INVALID",
+                              "CI_FAILED",
+                              "BUILD_FAILED",
+                              "APP_UPDATE_REQUIRED",
+                              "TOKEN_LIMIT_REACHED",
+                              "MICROVM_LOST",
+                              "INVALID_INPUT",
+                              "INVALID_OUTPUT",
+                              "OUTPUT_TOO_LARGE",
+                              "DATADOE_API_ERROR",
+                              "SOLUTION_FAILED",
+                              "AGENT_EXECUTION_UNAVAILABLE",
+                              "BUNDLE_INTEGRITY_FAILED",
+                              "BUNDLE_LOAD_FAILED",
+                              "MCP_HANDSHAKE_FAILED",
+                              "SOLUTION_DELETED",
+                              "INTERNAL_ERROR"
+                            ]
+                          },
+                          "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "retryable": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message",
+                          "retryable"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "type",
+                  "status",
+                  "phase",
+                  "resourceId",
+                  "result",
+                  "error",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Cancel a Studio job",
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
@@ -11752,6 +13074,442 @@
       },
       "annotations": {
         "title": "Get Studio execution logs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "work_start",
+      "title": "Send a message to DataDoe Work",
+      "description": "Sends a message to DataDoe Work, an AI agent that answers with your DataDoe data and tools. It can export data, run Actions that change your Amazon accounts, and search the web. It returns conversationId and responseId straight away and works in the background for up to 15 minutes. Call work_get with conversationId in 10 seconds, and again until the latest status is completed, incomplete, failed or cancelled. To continue a conversation, send its conversationId. You can send a message when the previous one has finished. The prompt can have up to 8192 characters. Conversations are kept for 7 days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "Your message to DataDoe Work, up to 8192 characters."
+          },
+          "conversationId": {
+            "description": "Conversation to continue, from an earlier work_start. Leave it out to start a new conversation.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "DATADOE_WORK_SMART",
+              "DATADOE_WORK_MAX",
+              "CLAUDE_HAIKU_5_5_LOW",
+              "CLAUDE_HAIKU_5_5_MEDIUM",
+              "CLAUDE_HAIKU_5_5_HIGH",
+              "CLAUDE_HAIKU_5_5_XHIGH",
+              "CLAUDE_HAIKU_5_5_MAX",
+              "CLAUDE_SONNET_5_5_LOW",
+              "CLAUDE_SONNET_5_5_MEDIUM",
+              "CLAUDE_SONNET_5_5_HIGH",
+              "CLAUDE_SONNET_5_5_XHIGH",
+              "CLAUDE_SONNET_5_5_MAX",
+              "CLAUDE_OPUS_5_5_LOW",
+              "CLAUDE_OPUS_5_5_MEDIUM",
+              "CLAUDE_OPUS_5_5_HIGH",
+              "CLAUDE_OPUS_5_5_XHIGH",
+              "CLAUDE_OPUS_5_5_MAX",
+              "CLAUDE_FABLE_5_2_LOW",
+              "CLAUDE_FABLE_5_2_MEDIUM",
+              "CLAUDE_FABLE_5_2_HIGH",
+              "CLAUDE_FABLE_5_2_XHIGH",
+              "CLAUDE_FABLE_5_2_MAX",
+              "MISTRAL_LARGE_4_LOW",
+              "MISTRAL_LARGE_4_MEDIUM",
+              "MISTRAL_LARGE_4_HIGH",
+              "MISTRAL_SMALL_4_LOW",
+              "MISTRAL_SMALL_4_HIGH",
+              "GLM_5_4",
+              "DEEPSEEK_V4_1_FLASH"
+            ],
+            "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "conversationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "responseId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "in_progress",
+                      "completed",
+                      "incomplete",
+                      "failed",
+                      "cancelled"
+                    ],
+                    "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "DATADOE_WORK_SMART",
+                          "DATADOE_WORK_MAX",
+                          "CLAUDE_HAIKU_5_5_LOW",
+                          "CLAUDE_HAIKU_5_5_MEDIUM",
+                          "CLAUDE_HAIKU_5_5_HIGH",
+                          "CLAUDE_HAIKU_5_5_XHIGH",
+                          "CLAUDE_HAIKU_5_5_MAX",
+                          "CLAUDE_SONNET_5_5_LOW",
+                          "CLAUDE_SONNET_5_5_MEDIUM",
+                          "CLAUDE_SONNET_5_5_HIGH",
+                          "CLAUDE_SONNET_5_5_XHIGH",
+                          "CLAUDE_SONNET_5_5_MAX",
+                          "CLAUDE_OPUS_5_5_LOW",
+                          "CLAUDE_OPUS_5_5_MEDIUM",
+                          "CLAUDE_OPUS_5_5_HIGH",
+                          "CLAUDE_OPUS_5_5_XHIGH",
+                          "CLAUDE_OPUS_5_5_MAX",
+                          "CLAUDE_FABLE_5_2_LOW",
+                          "CLAUDE_FABLE_5_2_MEDIUM",
+                          "CLAUDE_FABLE_5_2_HIGH",
+                          "CLAUDE_FABLE_5_2_XHIGH",
+                          "CLAUDE_FABLE_5_2_MAX",
+                          "MISTRAL_LARGE_4_LOW",
+                          "MISTRAL_LARGE_4_MEDIUM",
+                          "MISTRAL_LARGE_4_HIGH",
+                          "MISTRAL_SMALL_4_LOW",
+                          "MISTRAL_SMALL_4_HIGH",
+                          "GLM_5_4",
+                          "DEEPSEEK_V4_1_FLASH"
+                        ],
+                        "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "conversationId",
+                  "responseId",
+                  "status",
+                  "model"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Send a message to DataDoe Work",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "work_get",
+      "title": "Get a DataDoe Work conversation",
+      "description": "Gets a DataDoe Work conversation by conversationId: its status and responses, newest first, 5 per page. Each response has your prompt, the reply text in output, and its status. queued and in_progress mean DataDoe Work is still working; check again in 10 seconds. incomplete means it stopped at a limit; send a new message to continue. Use page for older responses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Conversation ID from work_start."
+          },
+          "page": {
+            "default": 1,
+            "description": "Page of responses, newest first. Page 1 has the latest 5 responses.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "conversationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "in_progress",
+                          "completed",
+                          "incomplete",
+                          "failed",
+                          "cancelled"
+                        ],
+                        "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Status of the latest response."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "totalPages": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "totalResponses": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "responses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "responseId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "DATADOE_WORK_SMART",
+                                "DATADOE_WORK_MAX",
+                                "CLAUDE_HAIKU_5_5_LOW",
+                                "CLAUDE_HAIKU_5_5_MEDIUM",
+                                "CLAUDE_HAIKU_5_5_HIGH",
+                                "CLAUDE_HAIKU_5_5_XHIGH",
+                                "CLAUDE_HAIKU_5_5_MAX",
+                                "CLAUDE_SONNET_5_5_LOW",
+                                "CLAUDE_SONNET_5_5_MEDIUM",
+                                "CLAUDE_SONNET_5_5_HIGH",
+                                "CLAUDE_SONNET_5_5_XHIGH",
+                                "CLAUDE_SONNET_5_5_MAX",
+                                "CLAUDE_OPUS_5_5_LOW",
+                                "CLAUDE_OPUS_5_5_MEDIUM",
+                                "CLAUDE_OPUS_5_5_HIGH",
+                                "CLAUDE_OPUS_5_5_XHIGH",
+                                "CLAUDE_OPUS_5_5_MAX",
+                                "CLAUDE_FABLE_5_2_LOW",
+                                "CLAUDE_FABLE_5_2_MEDIUM",
+                                "CLAUDE_FABLE_5_2_HIGH",
+                                "CLAUDE_FABLE_5_2_XHIGH",
+                                "CLAUDE_FABLE_5_2_MAX",
+                                "MISTRAL_LARGE_4_LOW",
+                                "MISTRAL_LARGE_4_MEDIUM",
+                                "MISTRAL_LARGE_4_HIGH",
+                                "MISTRAL_SMALL_4_LOW",
+                                "MISTRAL_SMALL_4_HIGH",
+                                "GLM_5_4",
+                                "DEEPSEEK_V4_1_FLASH"
+                              ],
+                              "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "in_progress",
+                            "completed",
+                            "incomplete",
+                            "failed",
+                            "cancelled"
+                          ],
+                          "description": "queued and in_progress: still working. completed: finished. incomplete: stopped at a limit; see incompleteReason. failed or cancelled: ended without finishing."
+                        },
+                        "output": {
+                          "type": "string",
+                          "description": "The reply text. While DataDoe Work is still working, it has the reply so far."
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "incompleteReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "max_steps",
+                                "max_time",
+                                "max_output_tokens",
+                                "content_filter",
+                                "awaiting_approval"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "completedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "responseId",
+                        "prompt",
+                        "model",
+                        "status",
+                        "output",
+                        "error",
+                        "incompleteReason",
+                        "createdAt",
+                        "completedAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Newest first."
+                  }
+                },
+                "required": [
+                  "conversationId",
+                  "title",
+                  "status",
+                  "page",
+                  "pageSize",
+                  "totalPages",
+                  "totalResponses",
+                  "responses"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a DataDoe Work conversation",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
