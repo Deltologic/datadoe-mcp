@@ -9,7 +9,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 
 ## Test before you run
 
-- Every Action type supports a dry run. Send the start request with `"dryRun": true`. DataDoe checks the `details` schema, item limit, permissions, Seller or Vendor, and PII access. A dry run does not send the Action to Amazon, create an Action, or spend AI Tokens, and it works while the Action type is disabled.
+- Every Action type supports a dry run. Send the start request with `"dryRun": true`. DataDoe checks the `details` schema, item limit, permissions, Seller or Vendor, and PII access. A dry run does not submit the Action to Amazon, create an Action, or spend AI Tokens, and it works while the Action type is disabled. A Create listing dry run that rejects existing SKUs also looks those SKUs up and does not submit a feed.
 - `dryRun` is optional and defaults to `false`, so existing integrations keep working. Run a dry run before every live write.
 - Listing, A+ Content, and Multi-Channel Fulfillment changes also have preview Actions that Amazon validates without applying the change: the `AMAZON_LISTINGS_*_VERIFY` Actions (Amazon `VALIDATION_PREVIEW`), `AMAZON_APLUS_CONTENT_VALIDATE`, `AMAZON_MCF_ORDERS_PREVIEW`, and `AMAZON_MCF_DELIVERY_OFFERS_PREVIEW`.
 - Add an optional `idempotencyKey` to a live Action. Sending the same request again with the same key returns the original Action instead of running or charging again. A different request with the same key returns HTTP 409.
@@ -25,7 +25,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 5000 (API) / 20 (MCP)
-- Description: Create Amazon listings or offers on existing ASINs, including [images](https://www.datadoe.com/hub/docs/datadoe-actions/listing-images).
+- Description: Create Amazon listings or offers on existing ASINs, including [images](https://www.datadoe.com/hub/docs/datadoe-actions/listing-images). On Seller Central, an Organization can reject SKUs Amazon already has before submission. Turning that option on does not turn Create listing on. Amazon processes the feed later, so this cannot promise that an existing listing or a live price will never change.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_LISTINGS_DELETE`: Delete listing
@@ -80,7 +80,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 5 (API) / 5 (MCP)
-- Description: Preview `AMAZON_LISTINGS_CREATE` with Amazon `VALIDATION_PREVIEW`. Does not create the listing. Returns Amazon status, submission ID, and issues.
+- Description: Preview `AMAZON_LISTINGS_CREATE` with Amazon `VALIDATION_PREVIEW`. Does not create the listing. When Create listing rejects existing SKUs, this preview looks up those SKUs first and does not call Amazon validation preview if one already exists or the lookup cannot be confirmed. Returns Amazon status, submission ID, and issues when the preview runs. A successful preview does not replace the check on the later Create listing.
 - Result: Amazon status, submission ID, and issues.
 
 #### `AMAZON_LISTINGS_UPDATE_VERIFY`: Preview listing update
@@ -205,9 +205,9 @@ One Action sends one feed. The API accepts 5,000 changes. MCP accepts 20. Amazon
 
 `AMAZON_LISTINGS_CREATE_VERIFY`, `AMAZON_LISTINGS_UPDATE_VERIFY`, `AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY`, and `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY` call Amazon Listings Items with `mode=VALIDATION_PREVIEW`. Each call checks one SKU and returns Amazon status, submission ID, and issues. The preview does not create or change the listing. Amazon validation preview does not accept a merge. DataDoe previews a merge with replace and the same values. The write still sends merge.
 
-VERIFY Actions accept up to five distinct SKUs through the API or MCP. All changes for each SKU are sent together in one Amazon request. Update previews also keep the matching write Action’s total change limit: 5,000 through the API or 50 through MCP.
+VERIFY Actions accept up to five distinct SKUs through the API or MCP. All changes for each SKU are sent together in one Amazon request. Update previews also keep the matching write Action’s total change limit: 5,000 through the API or 50 through MCP. When Create listing rejects existing SKUs, `AMAZON_LISTINGS_CREATE_VERIFY` looks up those SKUs first. If Amazon already has a SKU, or DataDoe cannot confirm a SKU, the preview stops and does not call Amazon validation preview.
 
-`dryRun` is a different check. It validates the DataDoe request and does not submit the change. For create and details updates, `dryRun` also checks the product-type schema. A pricing dry run checks that schema when the change includes `productType`. A basic listing update dry run does not fetch it. A delete dry run checks the SKU list and does not call Amazon.
+`dryRun` is a different check. It validates the DataDoe request and does not submit the change. For create and details updates, `dryRun` also checks the product-type schema. A pricing dry run checks that schema when the change includes `productType`. A basic listing update dry run does not fetch it. A delete dry run checks the SKU list and does not call Amazon. A Create listing dry run that rejects existing SKUs also looks up those SKUs. It still does not submit a feed.
 
 To check a listing before a write, run `dryRun`, then the matching VERIFY Action, then the write Action. Pricing preview is Seller Central only, matching `AMAZON_LISTINGS_PRICING_UPDATE`.
 
@@ -234,6 +234,22 @@ Choose one value:
 A dry run checks attributes against the product type schema for that value. Load the same value with `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND` and `productTypeRequirementsSet`.
 
 For `LISTING_OFFER_ONLY`, send the SKU, condition, price, and fulfillment attributes required by that schema.
+
+#### Guide: Reject existing SKUs
+
+`rejectExistingSkus` on `AMAZON_LISTINGS_CREATE` and `AMAZON_LISTINGS_CREATE_VERIFY` rejects SKUs Amazon finds before submission. The check is Seller Central only. Vendor Central rejects an explicit true value. Omit the field, or send false, to keep the current Vendor Central flow.
+
+The check runs when the request sets `rejectExistingSkus` to true or the Organization setting is on. Under Settings, Actions, Create listing, that setting is stored separately from the Action on or off switch. Turning the option on does not turn Create listing on. A request cannot turn the Organization setting off by omitting the field or sending false.
+
+DataDoe stores whether the check was required when it accepts the Action. At execution, the check runs when that saved requirement is on or the Organization setting is on now. A queued Action cannot skip a check that was required when it was accepted.
+
+The check calls getListingsItem for each distinct SKU, using the seller id and the marketplace of the feed. A listing for the same ASIN under a different SKU is allowed. A SKU Amazon returns is a conflict, including an inactive listing, a suppressed listing, or a listing with no offer. The same rule applies to `LISTING`, `LISTING_PRODUCT_ONLY`, and `LISTING_OFFER_ONLY`. Only an HTTP 404 whose JSON body lists `NOT_FOUND` for that SKU lets it proceed. A bodyless 404, an HTML 404, an empty response, or a response for a different SKU fails the check. An authorization error, an ambiguous response, a timeout, or retries that run out fail the check. DataDoe reserves one getListingsItem call for that seller and region immediately before each request to Amazon, including a retry. Reservations are one every 200 milliseconds and are shared by every runtime. Amazon's published default for getListingsItem is 5 requests per second and a burst of 10.
+
+If any SKU exists, DataDoe rejects the whole Action and names those SKUs. The result code is `LISTINGS_CREATE_EXISTING_SKU`. If a lookup fails, the result code is `LISTINGS_CREATE_SKU_LOOKUP_FAILED`. A batch that both finds a SKU and fails another lookup stays blocked, returns the lookup failure, and still lists the SKUs Amazon already has in `existingSkus`. Neither result submits a feed.
+
+The feed worker waits for the previous createFeed, then reads the Organization setting once for that attempt. That read sets the limit of 1,000 changes and whether DataDoe looks up the SKUs. A Seller Central Create listing createFeed does not retry inside the request. A throttle returns to the worker, which reads the setting again before the next attempt, even when the previous attempt was not guarded. The next attempt looks the SKUs up only when that read requires the check. Other feed types keep retries inside the request. The wait until the next feed starts when createFeed finishes, so a long lookup does not let the next feed submit early. Polling after a feed id is stored does not repeat the lookup. A dry run and Preview listing create run the same lookup when the safeguard is on. They do not submit a feed. A guarded preview looks up each SKU first. If Amazon already has a SKU, or DataDoe cannot confirm a SKU, the preview stops and does not call Amazon validation preview. A successful dry run or preview does not replace the worker check. Demo mode does not call Amazon.
+
+Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. It keeps time to return the failure. When less time remains, it returns `LISTINGS_CREATE_SKU_LOOKUP_FAILED` and does not look the SKUs up. Preview listing create allows 5 distinct SKUs and does not use the Create listing limits. Only an Organization admin can change the setting. Amazon processes the feed asynchronously. Someone else can create a SKU after the lookup and before Amazon applies the update. This cannot promise that an existing listing or a live price will never change.
 
 #### Guide: FBA eligibility and listing restrictions
 

@@ -51,6 +51,32 @@ test('should return a null item limit when every call counts as one item', () =>
     assert.equal(data.docsPageName, 'Action types: Amazon Ads Campaign management');
 });
 
+test('should return schemas for both advertised External Fulfillment return Actions', () => {
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
+    for (const type of [
+        'AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND',
+        'AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET'
+    ]) {
+        assert.ok(advertised.includes(type), type);
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.equal(typeof data.description, 'string');
+        assert.equal(typeof data.jsonSchema, 'object');
+        assert.ok(data.jsonSchema);
+    }
+    const shipment = dataOf('AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
+    assert.equal(shipment.type, 'AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
+});
+
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
     assert.equal(studioTools.length, 14);
