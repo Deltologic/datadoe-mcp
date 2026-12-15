@@ -48174,8 +48174,8 @@
         "api": 10,
         "mcp": 10
       },
-      "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.",
-      "result": "The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
+      "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.",
+      "result": "The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon does not confirm a page, the result lists that page under indeterminate and includes the page read after the write. DataDoe does not count that page as saved. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -48185,127 +48185,172 @@
             "maxItems": 10,
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "pageId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "editionId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "storeId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "storeEditionPublishId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "mode": {
-                  "type": "string",
-                  "enum": [
-                    "replaceContent",
-                    "replaceAsins"
-                  ]
-                },
-                "expectedContentHash": {
-                  "type": "string",
-                  "pattern": "^[a-f0-9]{64}$"
-                },
-                "content": {
+              "oneOf": [
+                {
                   "type": "object",
                   "properties": {
-                    "template": {
+                    "pageId": {
                       "type": "string",
-                      "enum": [
-                        "PRODUCT_GRID",
-                        "HIGHLIGHT",
-                        "MARQUEE",
-                        "BLANK",
-                        "PRODUCT_COLLECTION"
-                      ]
+                      "minLength": 1,
+                      "maxLength": 200
                     },
-                    "title": {
+                    "editionId": {
                       "type": "string",
-                      "maxLength": 500
+                      "minLength": 1,
+                      "maxLength": 200
                     },
-                    "description": {
+                    "storeId": {
                       "type": "string",
-                      "maxLength": 5000
+                      "minLength": 1,
+                      "maxLength": 200
                     },
-                    "widgets": {
-                      "maxItems": 100,
-                      "type": "array",
-                      "items": {}
+                    "storeEditionPublishId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expectedContentHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "const": "replaceContent"
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "enum": [
+                            "PRODUCT_GRID",
+                            "HIGHLIGHT",
+                            "MARQUEE",
+                            "BLANK",
+                            "PRODUCT_COLLECTION"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 5000
+                        },
+                        "widgets": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {}
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
+                  "required": [
+                    "pageId",
+                    "editionId",
+                    "storeId",
+                    "expectedContentHash",
+                    "mode",
+                    "content"
+                  ],
                   "additionalProperties": false
                 },
-                "widgetPath": {
-                  "minItems": 1,
-                  "maxItems": 20,
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      },
-                      {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      }
-                    ]
-                  }
-                },
-                "replacements": {
-                  "minItems": 1,
-                  "maxItems": 50,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "asin": {
-                        "type": "string",
-                        "pattern": "^[A-Za-z0-9]{10}$"
-                      },
-                      "replacementAsin": {
-                        "type": "string",
-                        "pattern": "^[A-Za-z0-9]{10}$"
-                      },
-                      "occurrence": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
+                {
+                  "type": "object",
+                  "properties": {
+                    "pageId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "editionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeEditionPublishId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expectedContentHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "const": "replaceAsins"
+                    },
+                    "widgetPath": {
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        ]
                       }
                     },
-                    "required": [
-                      "asin",
-                      "replacementAsin"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "includeDynamic": {
-                  "type": "boolean"
+                    "replacements": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "asin": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{10}$"
+                          },
+                          "replacementAsin": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{10}$"
+                          },
+                          "occurrence": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "asin",
+                          "replacementAsin"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "includeDynamic": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "pageId",
+                    "editionId",
+                    "storeId",
+                    "expectedContentHash",
+                    "mode",
+                    "widgetPath",
+                    "replacements"
+                  ],
+                  "additionalProperties": false
                 }
-              },
-              "required": [
-                "pageId",
-                "editionId",
-                "storeId",
-                "mode",
-                "expectedContentHash"
-              ],
-              "additionalProperties": false
+              ]
             }
           }
         },

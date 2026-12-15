@@ -3384,8 +3384,8 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
-- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.
-- Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.
+- Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon does not confirm a page, the result lists that page under indeterminate and includes the page read after the write. DataDoe does not count that page as saved. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
 
 #### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
 
