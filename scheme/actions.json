@@ -138,14 +138,14 @@
     },
     {
       "id": "external-fulfillment",
-      "label": "External Fulfillment shipping",
+      "label": "External Fulfillment",
       "platform": "SELLING_PARTNER",
-      "description": "Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. Read Seller Flex returns through External Fulfillment Returns v2024-09-11. The Returns (FBA and FBM) table is a separate export. Return reads do not require PII access. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "guides": [
         {
           "id": "external-fulfillment-workflow",
           "title": "Confirm, pack, invoice and label",
-          "markdown": "Follow [Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment) for Seller Flex, Easy Ship, Self Delivery and an Easy Ship cross-border example.\n\nEach Action submits one Amazon operation. List operations return one page. Repeat the original filters with the returned token. An empty page can still include a next token.\n\nGENERATE retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success. Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.\n\nIf a write times out or Amazon returns a server error, read the shipment before sending that write again."
+          "markdown": "Follow [Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment) for Seller Flex, Easy Ship, Self Delivery and an Easy Ship cross-border example.\n\nEach Action submits one Amazon operation. List operations return one page. Repeat the original filters with the returned token. An empty page can still include a next token.\n\nReturn reads use listReturns and getReturn. A last-updated range needs a return location and a status. DataDoe stores the return without the one-time delivery password.\n\nGENERATE retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success. Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.\n\nIf a write times out or Amazon returns a server error, read the shipment before sending that write again."
         }
       ]
     },
@@ -21164,7 +21164,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21241,7 +21241,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21273,7 +21273,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21358,7 +21358,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21443,7 +21443,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21689,7 +21689,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21936,7 +21936,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22032,7 +22032,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22070,7 +22070,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22118,7 +22118,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22166,7 +22166,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22227,6 +22227,126 @@
         ],
         "additionalProperties": false,
         "description": "Generate or regenerate shipping labels. GENERATE also retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success."
+      }
+    },
+    {
+      "type": "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
+      "label": "Find External Fulfillment returns",
+      "group": "external-fulfillment",
+      "entity": "External Fulfillment returns",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Lists returns from External Fulfillment Returns API version 2024-09-11. The Returns (FBA and FBM) table is a separate export. Optional filters are return location, RMA ID, status, reverse tracking ID, created range, page size and next token. A last-updated range also requires a return location and a status. Repeat the same filters when a page is empty but a next token is present. The return has no buyer name or address. DataDoe removes the one-time delivery password before it stores the result. Amazon operation listReturns. Next, read one return. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "result": "Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "returnLocationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "rmaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "CARRIER_NOTIFIED_TO_PICK_UP_FROM_CUSTOMER",
+              "CARRIER_OUT_FOR_PICK_UP_FROM_CUSTOMER",
+              "CUSTOMER_CANCELLED_PICK_UP",
+              "CUSTOMER_RESCHEDULED_PICK_UP",
+              "PICKED_FROM_CUSTOMER",
+              "IN_TRANSIT",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "REPLANNED",
+              "CUSTOMER_DROPPED_OFF",
+              "PARTIALLY_PROCESSED",
+              "PROCESSED",
+              "REJECTED",
+              "CANCELLED"
+            ]
+          },
+          "reverseTrackingId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "createdSince": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "createdUntil": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "lastUpdatedSince": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "lastUpdatedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "List External Fulfillment returns. Repeat the same filters with nextToken. An empty page can still include a next token. A last-updated range requires returnLocationId and status. Do not send the deprecated lastUpdatedAfter or lastUpdatedBefore filters."
+      }
+    },
+    {
+      "type": "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+      "label": "Get External Fulfillment return",
+      "group": "external-fulfillment",
+      "entity": "External Fulfillment returns",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Reads one return from External Fulfillment Returns API version 2024-09-11. The result includes the return ID, merchant SKU, channel SKU, units, reason, type, status, marketplace order ID, fulfillment order ID, carrier and forward and reverse tracking IDs. A one-time delivery password is removed before the result is stored. Amazon operation getReturn. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "result": "Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "returnId"
+        ],
+        "additionalProperties": false,
+        "description": "Read one External Fulfillment return, including merchant SKU, units, reason, type, status, marketplace order ID and tracking. The stored result omits the one-time delivery password."
       }
     },
     {
