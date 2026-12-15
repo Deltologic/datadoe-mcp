@@ -3385,7 +3385,7 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Requires PII access: no
 - Max items: 10 (API) / 10 (MCP)
 - Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.
-- Result: The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon does not confirm a page, the result lists that page under indeterminate and includes the page read after the write. DataDoe does not count that page as saved. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+- Result: A confirmed page is in `success`, with the content hash and the pages in the draft version. A confirmed ASIN swap lists the placements that changed under `appliedChanges`. An unconfirmed page is in `indeterminate`, with the page read after the write and the requested placements under `proposedChanges`. DataDoe does not count an unconfirmed page as saved and does not write it again. A rejected page is in `error`. Each item uses the same index as the request.
 
 #### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
 
@@ -3500,7 +3500,7 @@ An update saves the draft and leaves the edition unsubmitted. A successful submi
 
 `dryRun` for a page update reads the selected draft and returns each placement before and after the edit, plus each content change. A submission dry run reads the selected publish version and reports the manifest status. When Amazon omits the page list, the status is unavailable. An empty list means the version has no pages and the status is ready. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
 
-Send one page per update item. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
+Send one page per update item. A confirmed page is in `success`. An unconfirmed page is in `indeterminate`, and DataDoe does not write that page again. A rejected page is in `error`. `proposedChanges` lists the placements from the request. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
 
 ASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.
 

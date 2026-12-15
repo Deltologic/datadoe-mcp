@@ -48175,7 +48175,7 @@
         "mcp": 10
       },
       "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.",
-      "result": "The edited page, the content hash, and the pages in the draft version. An ASIN swap also lists each placement that changed. When Amazon does not confirm a page, the result lists that page under indeterminate and includes the page read after the write. DataDoe does not count that page as saved. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
+      "result": "A confirmed page is in `success`, with the content hash and the pages in the draft version. A confirmed ASIN swap lists the placements that changed under `appliedChanges`. An unconfirmed page is in `indeterminate`, with the page read after the write and the requested placements under `proposedChanges`. DataDoe does not count an unconfirmed page as saved and does not write it again. A rejected page is in `error`. Each item uses the same index as the request.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
