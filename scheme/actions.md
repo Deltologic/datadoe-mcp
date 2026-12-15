@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 270 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 284 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -1404,6 +1404,172 @@ Each Action submits one Amazon operation. Native arrays stay in that request and
 After an asynchronous write, keep the returned operation ID and wait for completion before continuing. DataDoe observes the same operation without submitting it again. If the outcome is unknown, reconcile live state before another write. The guide explains recovery with an operation ID and acknowledgment when no ID was saved.
 
 Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.
+
+### Amazon AWD
+
+Send inventory to Amazon Warehousing and Distribution, track inbound shipments, replenish FBA from AWD and read live AWD inventory through Amazon Warehousing and Distribution API v2024-05-09. US Seller Central only. The AWD tables in DataDoe stay the source for reporting. Each Action runs one live Amazon operation; writes add short supporting reads. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Validate with `dryRun` before execution. [Read Actions: Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+
+#### `AMAZON_AWD_INBOUND_ELIGIBILITY_FIND`: Check AWD inbound eligibility
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Send the packages only. Returns overall and per-package eligibility, reasons and the preview time. Amazon returns INELIGIBLE with reasons on HTTP 200, so read the status. This does not check the origin, route or carrier. Amazon operation checkInboundEligibility. Next, create an inbound order. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_ORDERS_ADD`: Create AWD inbound order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Creates a DRAFT order from the origin address, packages, optional reference ID and preferred region. The origin can be outside the US, such as a supplier in China; Amazon decides whether to accept the order. At most 150 unique SKUs and one expiration date per SKU. Returns the new order ID. Confirm within 90 days. Amazon operation createInbound. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. Next, read the order. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_ORDERS_GET`: Get AWD inbound order
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Returns status, packages, origin and the assigned destination. The shipment ID appears in destinationDetails once Amazon confirms the order. Amazon operation getInbound. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_ORDERS_UPDATE`: Update AWD inbound order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Reads the current DRAFT order and replaces only the packages, origin or preferences you send. A non-DRAFT order is rejected before Amazon is called. After the update, DataDoe reads the order until validation ends, for a short time, and returns the latest destination. Amazon can change the destination, so review it before confirming. Amazon operation updateInbound. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_ORDERS_CONFIRM`: Confirm AWD inbound order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Confirms a DRAFT order. DataDoe reads the order first and does not confirm another status. After Amazon accepts, DataDoe reads the order for the shipment ID. If the ID is still pending, the result has the order ID and the next read. Do not confirm again to get the shipment ID. Amazon operation confirmInbound. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. Next, get labels and send tracking. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_ORDERS_CANCEL`: Cancel AWD inbound order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Cancels the order and its shipment. Amazon returns an error when the order can no longer be cancelled. Amazon operation cancelInbound. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_SHIPMENTS_FIND`: Find AWD inbound shipments
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Lists shipment summaries. Optional filters are shipment status and an updated range. Sort by update or creation time. Page size is 1 to 200. Repeat the same filters with the next token; a page can be empty and still have one. Use Get AWD inbound order for a known order ID. Amazon operation listInboundShipments. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_SHIPMENTS_GET`: Get AWD inbound shipment
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Returns the order ID, shipment status, addresses, tracking and ship-by date. skuQuantities SHOW adds expected and received quantities. Amazon operation getInboundShipment. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET`: Get AWD shipment labels
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Requests plain-paper PDF labels. While Amazon reports NOT_READY or GENERATING, DataDoe checks again for a short time. When the labels are GENERATED, DataDoe downloads them and stores each PDF as a DataDoe File with an authenticated, expiring download. GENERATION_FAILED is an error. If the labels are still being generated, run the Action again later. The caller needs the Files permission. Amazon operation getInboundShipmentLabels. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the label status and stored File IDs with authenticated download links. The Amazon download URL is removed. Includes observation time, warnings and Amazon error details.
+
+#### `AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE`: Update AWD shipment tracking
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Sends booking IDs and optional SCAC carrier codes. Send one entry per case for a small-parcel shipment, or one entry for a pallet shipment. DataDoe reads the shipment first and rejects more entries than cases. This does not book freight. Amazon Global Logistics needs a separate booking, and Partner Carrier Program shipments start in Seller Central. Amazon operation updateInboundShipmentTransportDetails. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_REPLENISHMENT_ORDERS_ADD`: Create AWD replenishment order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Requests AWD to FBA replenishment by SKU and unit quantity. Confirmation is MANUAL unless you send AUTO, so you can review eligible quantities first. Returns the order ID and a short status check. Amazon validates the order asynchronously. Amazon operation createReplenishmentOrder. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. Next, read the order and confirm it when it is ELIGIBLE. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_REPLENISHMENT_ORDERS_GET`: Get AWD replenishment order
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Returns status, requested and eligible products, rejection reasons, shipped quantities and outbound shipments. replenishmentEligibility compares requested and eligible units per SKU and marks a partially eligible order. Amazon operation getReplenishmentOrder. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM`: Confirm AWD replenishment order
+
+- Access: Write
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Confirms an order in ELIGIBLE status. DataDoe reads the order first and does not confirm another status. A partially eligible order ships only the eligible units. Read the order afterwards to track execution. Amazon operation confirmReplenishmentOrder. A timeout or server error is ambiguous: read the order before sending the same write again. DataDoe does not resend it. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### `AMAZON_AWD_INVENTORY_FIND`: Find AWD inventory
+
+- Access: Read
+- Accounts: Sellers only
+- Marketplaces: United States only.
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Returns on-hand and inbound totals per SKU. details SHOW adds the inventory breakdown and expiration details where Amazon has them. Optional SKU filter, sort order and page size 1 to 200. Repeat the same filters with the next token; a page can be empty and still have one. Amazon operation listInventory. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the Amazon response with observation time, request ID, warnings and Amazon error details. An HTTP 204 response has no body. Writes add the supporting reads DataDoe made, the order or shipment ID and the next step.
+
+#### Guide: Send inventory to AWD
+
+Follow [Actions: Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+
+1. `AMAZON_AWD_INBOUND_ELIGIBILITY_FIND` checks the packages. Read `status` and the reasons. Amazon returns INELIGIBLE on HTTP 200.
+2. `AMAZON_AWD_INBOUND_ORDERS_ADD` creates a DRAFT order from the origin address and packages. The origin can be outside the US.
+3. `AMAZON_AWD_INBOUND_ORDERS_UPDATE` changes a DRAFT order. Review the destination in the result.
+4. `AMAZON_AWD_INBOUND_ORDERS_CONFIRM` confirms the DRAFT once. Confirm within 90 days. If the shipment ID is pending, read the order with `AMAZON_AWD_INBOUND_ORDERS_GET`. Do not confirm again.
+5. `AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET` stores the box labels as DataDoe Files.
+6. `AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE` sends tracking for seller-managed transport. Amazon Global Logistics needs a separate booking. Partner Carrier Program shipments start in Seller Central.
+
+Each order allows at most 150 unique SKUs and one expiration date per SKU. If a write times out, read the order before sending the write again.
+
+#### Guide: Replenish FBA from AWD
+
+Replenishment is separate from the inbound flow.
+
+1. `AMAZON_AWD_INVENTORY_FIND` reads live AWD stock by SKU.
+2. `AMAZON_AWD_REPLENISHMENT_ORDERS_ADD` requests units by SKU. Confirmation is MANUAL unless you send AUTO.
+3. `AMAZON_AWD_REPLENISHMENT_ORDERS_GET` shows the status and `replenishmentEligibility`, including partial eligibility.
+4. `AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM` confirms an ELIGIBLE order. Only eligible units ship.
 
 ### External Fulfillment
 
