@@ -26,7 +26,7 @@
         {
           "id": "listing-validation-preview",
           "title": "Listing validation preview",
-          "markdown": "`AMAZON_LISTINGS_CREATE_VERIFY`, `AMAZON_LISTINGS_UPDATE_VERIFY`, `AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY`, and `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY` call Amazon Listings Items with `mode=VALIDATION_PREVIEW`. Each call checks one SKU and returns Amazon status, submission ID, and issues. The preview does not create or change the listing. Amazon validation preview does not accept a merge. DataDoe previews a merge with replace and the same values. The write still sends merge.\n\nVERIFY Actions accept up to five distinct SKUs through the API or MCP. All changes for each SKU are sent together in one Amazon request. Update previews also keep the matching write Action’s total change limit: 5,000 through the API or 50 through MCP.\n\n`dryRun` is a different check. It validates the DataDoe request and does not submit the change. For create and details updates, `dryRun` also checks the product-type schema. A pricing dry run checks that schema when the change includes `productType`. A basic listing update dry run does not fetch it. A delete dry run checks the SKU list and does not call Amazon.\n\nTo check a listing before a write, run `dryRun`, then the matching VERIFY Action, then the write Action. Pricing preview is Seller Central only, matching `AMAZON_LISTINGS_PRICING_UPDATE`."
+          "markdown": "`AMAZON_LISTINGS_CREATE_VERIFY`, `AMAZON_LISTINGS_UPDATE_VERIFY`, `AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY`, and `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY` call Amazon Listings Items with `mode=VALIDATION_PREVIEW`. Each call checks one SKU and returns Amazon status, submission ID, and issues. The preview does not create or change the listing. Amazon validation preview does not accept a merge. DataDoe previews a merge with replace and the same values. The write still sends merge.\n\nVERIFY Actions accept up to five distinct SKUs through the API or MCP. All changes for each SKU are sent together in one Amazon request. Update previews also keep the matching write Action’s total change limit: 5,000 through the API or 50 through MCP. When Create listing rejects existing SKUs, `AMAZON_LISTINGS_CREATE_VERIFY` looks up those SKUs first. If Amazon already has a SKU, or DataDoe cannot confirm a SKU, the preview stops and does not call Amazon validation preview.\n\n`dryRun` is a different check. It validates the DataDoe request and does not submit the change. For create and details updates, `dryRun` also checks the product-type schema. A pricing dry run checks that schema when the change includes `productType`. A basic listing update dry run does not fetch it. A delete dry run checks the SKU list and does not call Amazon. A Create listing dry run that rejects existing SKUs also looks up those SKUs. It still does not submit a feed.\n\nTo check a listing before a write, run `dryRun`, then the matching VERIFY Action, then the write Action. Pricing preview is Seller Central only, matching `AMAZON_LISTINGS_PRICING_UPDATE`."
         },
         {
           "id": "delete-a-listing",
@@ -37,6 +37,11 @@
           "id": "listing-requirements",
           "title": "Listing requirements",
           "markdown": "Each change in `AMAZON_LISTINGS_CREATE` can include `requirements`. When you omit it, DataDoe uses `LISTING`.\n\nChoose one value:\n\n- `LISTING` creates a full listing, with product data and your offer\n- `LISTING_OFFER_ONLY` adds your offer on an ASIN that already exists in the Amazon catalog\n- `LISTING_PRODUCT_ONLY` sends product data without an offer\n\nA dry run checks attributes against the product type schema for that value. Load the same value with `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND` and `productTypeRequirementsSet`.\n\nFor `LISTING_OFFER_ONLY`, send the SKU, condition, price, and fulfillment attributes required by that schema."
+        },
+        {
+          "id": "reject-existing-skus",
+          "title": "Reject existing SKUs",
+          "markdown": "`rejectExistingSkus` on `AMAZON_LISTINGS_CREATE` and `AMAZON_LISTINGS_CREATE_VERIFY` rejects SKUs Amazon finds before submission. The check is Seller Central only. Vendor Central rejects an explicit true value. Omit the field, or send false, to keep the current Vendor Central flow.\n\nThe check runs when the request sets `rejectExistingSkus` to true or the Organization setting is on. Under Settings, Actions, Create listing, that setting is stored separately from the Action on or off switch. Turning the option on does not turn Create listing on. A request cannot turn the Organization setting off by omitting the field or sending false.\n\nDataDoe stores whether the check was required when it accepts the Action. At execution, the check runs when that saved requirement is on or the Organization setting is on now. A queued Action cannot skip a check that was required when it was accepted.\n\nThe check calls getListingsItem for each distinct SKU, using the seller id and the marketplace of the feed. A listing for the same ASIN under a different SKU is allowed. A SKU Amazon returns is a conflict, including an inactive listing, a suppressed listing, or a listing with no offer. The same rule applies to `LISTING`, `LISTING_PRODUCT_ONLY`, and `LISTING_OFFER_ONLY`. Only an HTTP 404 whose JSON body lists `NOT_FOUND` for that SKU lets it proceed. A bodyless 404, an HTML 404, an empty response, or a response for a different SKU fails the check. An authorization error, an ambiguous response, a timeout, or retries that run out fail the check. DataDoe reserves one getListingsItem call for that seller and region immediately before each request to Amazon, including a retry. Reservations are one every 200 milliseconds and are shared by every runtime. Amazon's published default for getListingsItem is 5 requests per second and a burst of 10.\n\nIf any SKU exists, DataDoe rejects the whole Action and names those SKUs. The result code is `LISTINGS_CREATE_EXISTING_SKU`. If a lookup fails, the result code is `LISTINGS_CREATE_SKU_LOOKUP_FAILED`. A batch that both finds a SKU and fails another lookup stays blocked, returns the lookup failure, and still lists the SKUs Amazon already has in `existingSkus`. Neither result submits a feed.\n\nThe feed worker waits for the previous createFeed, then reads the Organization setting once for that attempt. That read sets the limit of 1,000 changes and whether DataDoe looks up the SKUs. A Seller Central Create listing createFeed does not retry inside the request. A throttle returns to the worker, which reads the setting again before the next attempt, even when the previous attempt was not guarded. The next attempt looks the SKUs up only when that read requires the check. Other feed types keep retries inside the request. The wait until the next feed starts when createFeed finishes, so a long lookup does not let the next feed submit early. Polling after a feed id is stored does not repeat the lookup. A dry run and Preview listing create run the same lookup when the safeguard is on. They do not submit a feed. A guarded preview looks up each SKU first. If Amazon already has a SKU, or DataDoe cannot confirm a SKU, the preview stops and does not call Amazon validation preview. A successful dry run or preview does not replace the worker check. Demo mode does not call Amazon.\n\nCreate listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. It keeps time to return the failure. When less time remains, it returns `LISTINGS_CREATE_SKU_LOOKUP_FAILED` and does not look the SKUs up. Preview listing create allows 5 distinct SKUs and does not use the Create listing limits. Only an Organization admin can change the setting. Amazon processes the feed asynchronously. Someone else can create a SKU after the lookup and before Amazon applies the update. This cannot promise that an existing listing or a live price will never change."
         },
         {
           "id": "fba-eligibility-and-listing-restrictions",
@@ -133,14 +138,14 @@
     },
     {
       "id": "external-fulfillment",
-      "label": "External Fulfillment shipping",
+      "label": "External Fulfillment",
       "platform": "SELLING_PARTNER",
-      "description": "Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Ship Seller Flex, Easy Ship and Self Delivery orders through External Fulfillment Shipping v2024-09-11. Read Seller Flex returns through External Fulfillment Returns v2024-09-11. The Returns (FBA and FBM) table is a separate export. Return reads do not require PII access. This is not Buy Shipping, FBA inbound, MCF or Vendor Direct Fulfillment. Each Action runs one live Amazon operation. Enable the required types in Settings > Actions. WRITE Actions require Read and write account access. Actions marked PII also require PII permission. Validate with `dryRun` before execution. [Read Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "guides": [
         {
           "id": "external-fulfillment-workflow",
           "title": "Confirm, pack, invoice and label",
-          "markdown": "Follow [Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment) for Seller Flex, Easy Ship, Self Delivery and an Easy Ship cross-border example.\n\nEach Action submits one Amazon operation. List operations return one page. Repeat the original filters with the returned token. An empty page can still include a next token.\n\nGENERATE retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success. Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.\n\nIf a write times out or Amazon returns a server error, read the shipment before sending that write again."
+          "markdown": "Follow [Actions: External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment) for Seller Flex, Easy Ship, Self Delivery and an Easy Ship cross-border example.\n\nEach Action submits one Amazon operation. List operations return one page. Repeat the original filters with the returned token. An empty page can still include a next token.\n\nReturn reads use listReturns and getReturn. A last-updated range needs a return location and a status. DataDoe stores the return without the one-time delivery password.\n\nGENERATE retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success. Generated documents are retained for one week. Download links last at most 5 minutes. Read the original Action again to renew an accessible retained document's link without another Amazon request or Action charge.\n\nIf a write times out or Amazon returns a server error, read the shipment before sending that write again."
         }
       ]
     },
@@ -370,7 +375,7 @@
         "api": 5000,
         "mcp": 20
       },
-      "description": "Create Amazon listings or offers on existing ASINs, including [images](/hub/docs/datadoe-actions/listing-images).",
+      "description": "Create Amazon listings or offers on existing ASINs, including [images](/hub/docs/datadoe-actions/listing-images). On Seller Central, an Organization can reject SKUs Amazon already has before submission. Turning that option on does not turn Create listing on. Amazon processes the feed later, so this cannot promise that an existing listing or a live price will never change.",
       "result": "Confirmation that Amazon accepted the Action.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -381,6 +386,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 32
+          },
+          "rejectExistingSkus": {
+            "default": false,
+            "description": "Seller Central only. Set true to reject the request when Amazon already has any submitted SKU. Omitted and false submit without this check when the Organization setting is off. False or omitted does not turn that Organization setting off. The check rejects SKUs Amazon finds before submission. A blocked request returns LISTINGS_CREATE_EXISTING_SKU or LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not submit a feed. Amazon processes the feed asynchronously, so someone else can create a SKU after the check and before Amazon applies the update. This check cannot promise that an existing listing or a live price will never change. Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. When less time remains, it returns LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not look the SKUs up. Preview listing create allows 5 distinct SKUs and does not use the Create listing limits.",
+            "type": "boolean"
+          },
+          "rejectExistingSkusRequired": {
+            "default": false,
+            "description": "Set by DataDoe when it accepts the request. True when a Seller Central request must reject existing SKUs because the request flag is true or the Organization setting is on. Omit this field. DataDoe overwrites it.",
+            "type": "boolean"
           },
           "changes": {
             "minItems": 1,
@@ -1529,7 +1544,7 @@
         "api": 5,
         "mcp": 5
       },
-      "description": "Preview `AMAZON_LISTINGS_CREATE` with Amazon `VALIDATION_PREVIEW`. Does not create the listing. Returns Amazon status, submission ID, and issues.",
+      "description": "Preview `AMAZON_LISTINGS_CREATE` with Amazon `VALIDATION_PREVIEW`. Does not create the listing. When Create listing rejects existing SKUs, this preview looks up those SKUs first and does not call Amazon validation preview if one already exists or the lookup cannot be confirmed. Returns Amazon status, submission ID, and issues when the preview runs. A successful preview does not replace the check on the later Create listing.",
       "result": "Amazon status, submission ID, and issues.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1540,6 +1555,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 32
+          },
+          "rejectExistingSkus": {
+            "default": false,
+            "description": "Seller Central only. Set true to reject the request when Amazon already has any submitted SKU. Omitted and false submit without this check when the Organization setting is off. False or omitted does not turn that Organization setting off. The check rejects SKUs Amazon finds before submission. A blocked request returns LISTINGS_CREATE_EXISTING_SKU or LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not submit a feed. Amazon processes the feed asynchronously, so someone else can create a SKU after the check and before Amazon applies the update. This check cannot promise that an existing listing or a live price will never change. Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. When less time remains, it returns LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not look the SKUs up. Preview listing create allows 5 distinct SKUs and does not use the Create listing limits.",
+            "type": "boolean"
+          },
+          "rejectExistingSkusRequired": {
+            "default": false,
+            "description": "Set by DataDoe when it accepts the request. True when a Seller Central request must reject existing SKUs because the request flag is true or the Organization setting is on. Omit this field. DataDoe overwrites it.",
+            "type": "boolean"
           },
           "changes": {
             "minItems": 1,
@@ -1554,7 +1579,7 @@
           "changes"
         ],
         "additionalProperties": false,
-        "description": "Previews AMAZON_LISTINGS_CREATE. Calls Amazon putListingsItem (Listings Items v2021-08-01) with mode=VALIDATION_PREVIEW and the same productType, requirements, and attributes the create Action would submit, including LISTING, LISTING_PRODUCT_ONLY, and LISTING_OFFER_ONLY. Does not create or replace the listing. Returns Amazon status, submissionId, and issues. dryRun checks the DataDoe request and the product-type schema and does not call Amazon. To check before a write, run dryRun, then this Action, then AMAZON_LISTINGS_CREATE. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. Not a bulk workflow.",
+        "description": "Previews AMAZON_LISTINGS_CREATE. Calls Amazon putListingsItem (Listings Items v2021-08-01) with mode=VALIDATION_PREVIEW and the same productType, requirements, and attributes the create Action would submit, including LISTING, LISTING_PRODUCT_ONLY, and LISTING_OFFER_ONLY. Does not create or replace the listing. Returns Amazon status, submissionId, and issues. When the request or the Organization setting rejects existing SKUs, this preview looks up those SKUs on Seller Central before validation preview. A SKU Amazon already has, or a lookup DataDoe cannot confirm, stops the preview and does not call validation preview. The result codes are LISTINGS_CREATE_EXISTING_SKU and LISTINGS_CREATE_SKU_LOOKUP_FAILED. A caller cannot turn the Organization setting off. The safeguard is Seller Central only. This preview allows 5 distinct SKUs on API and MCP. Create listing, the feed Action, allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. dryRun checks the DataDoe request and the product-type schema. When the safeguard is on, dryRun also looks up those SKUs and does not call validation preview. A successful dry run or preview does not replace the check Create listing runs again before it submits a feed. Amazon processes that feed asynchronously, so this cannot promise that an existing listing or a live price will never change. To check before a write, run dryRun, then this Action, then AMAZON_LISTINGS_CREATE. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. Not a bulk workflow.",
         "$defs": {
           "ActionRequestListingsCreateChange": {
             "type": "object",
@@ -21139,7 +21164,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a shipment can include a recipient. Use status ACCEPTED for new merchant-fulfilled shipments. Amazon has deprecated CREATED; do not use it to find new shipments. Optional filters are location, marketplace, channel name, last-updated range, page size and pagination token. Repeat the same filters when a page is empty but a next token is present. Amazon operation getShipments. Next, read one shipment. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21216,7 +21241,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Returns line items, package IDs, shipment status, substatus and reason, channel and shipping type, and optional package tracking. Missing tracking is valid. Tracking details are returned by Amazon and cannot be sent on a write. Amazon operation getShipment. Next, confirm or reject the shipment. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21248,7 +21273,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. An optional acknowledgement can name the accepted line items. This does not buy a shipping label. Amazon operation processShipment with operation CONFIRM. A timeout or server error is ambiguous: read the shipment before confirming again. Next, create packages. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21333,7 +21358,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. This rejects the fulfillment shipment. It does not cancel an order and it does not cancel a Buy Shipping label. Amazon operation processShipment with operation REJECT. A timeout or server error is ambiguous: read the shipment before rejecting again. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21418,7 +21443,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send at least one full package, including dimensions, weight and line-item quantities. Add serial numbers, hazmat labels, country of origin and item value when the program requires them. Easy Ship cross-border packages need country of origin and item value. Do not send tracking details. Amazon operation createPackages. Next, read shipping options or replace a package. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21664,7 +21689,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Send the full package. This is not a partial update. Do not send tracking details. Amazon operation updatePackage. Next, read shipping options. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21911,7 +21936,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Seller Flex uses status SHIPPED and is required only in the UK, Spain, France, Germany and Italy. Self Delivery and MFN Self Delivery require one allowed status, substatus and reason. Mark out for delivery and delivered on the same calendar day. If the attempt is on another day, send out for delivery again. Send updates only between 6 AM and 11:59 PM local time. Easy Ship updates status automatically, so this Action rejects Easy Ship. Amazon operation updatePackageStatus. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22007,7 +22032,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because an option can include a handover address. An empty or null option list is valid when Amazon has no option yet. Amazon operation retrieveShippingOptions. Next, generate an invoice when the program requires one, or generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22045,7 +22070,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because the invoice can contain a recipient. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation generateInvoice. Next, retrieve the invoice or generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22093,7 +22118,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access. Easy Ship invoices are supported only for the India store. The invoice file is stored as a DataDoe File with an authenticated, expiring download. Amazon operation retrieveInvoice. Next, generate labels. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22141,7 +22166,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment shipping](/hub/docs/datadoe-actions/external-fulfillment).",
+      "description": "Seller Central only. One Action handles one shipment operation. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Requires PII access because a label can contain an address. operation GENERATE also retrieves labels that already exist. operation REGENERATE replaces them. Send at most 50 package IDs. Send the shipping option ID when Amazon requires one, and courier tracking only for a supported self-delivery label. A failure for one package is a partial result, not a full success. Label files are stored as DataDoe Files. Amazon operation generateShipLabels. Next, update package status only when the program requires it. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
       "result": "Returns the Amazon response with document content and temporary download URLs removed, plus stored File IDs and authenticated download links. Includes observation time, warnings and Amazon error details. An HTTP 204 response has no body. Label results include each package status. A mixed label result is partial, not a full success.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -22202,6 +22227,126 @@
         ],
         "additionalProperties": false,
         "description": "Generate or regenerate shipping labels. GENERATE also retrieves labels that already exist. REGENERATE replaces them. A failure for one package is not a full success."
+      }
+    },
+    {
+      "type": "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
+      "label": "Find External Fulfillment returns",
+      "group": "external-fulfillment",
+      "entity": "External Fulfillment returns",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Lists returns from External Fulfillment Returns API version 2024-09-11. The Returns (FBA and FBM) table is a separate export. Optional filters are return location, RMA ID, status, reverse tracking ID, created range, page size and next token. A last-updated range also requires a return location and a status. Repeat the same filters when a page is empty but a next token is present. The return has no buyer name or address. DataDoe removes the one-time delivery password before it stores the result. Amazon operation listReturns. Next, read one return. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "result": "Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "returnLocationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "rmaId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "CARRIER_NOTIFIED_TO_PICK_UP_FROM_CUSTOMER",
+              "CARRIER_OUT_FOR_PICK_UP_FROM_CUSTOMER",
+              "CUSTOMER_CANCELLED_PICK_UP",
+              "CUSTOMER_RESCHEDULED_PICK_UP",
+              "PICKED_FROM_CUSTOMER",
+              "IN_TRANSIT",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+              "REPLANNED",
+              "CUSTOMER_DROPPED_OFF",
+              "PARTIALLY_PROCESSED",
+              "PROCESSED",
+              "REJECTED",
+              "CANCELLED"
+            ]
+          },
+          "reverseTrackingId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "createdSince": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "createdUntil": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "lastUpdatedSince": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "lastUpdatedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "List External Fulfillment returns. Repeat the same filters with nextToken. An empty page can still include a next token. A last-updated range requires returnLocationId and status. Do not send the deprecated lastUpdatedAfter or lastUpdatedBefore filters."
+      }
+    },
+    {
+      "type": "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+      "label": "Get External Fulfillment return",
+      "group": "external-fulfillment",
+      "entity": "External Fulfillment returns",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Seller Central only. One Action handles one return read. Requires the Amazon role Direct-to-Consumer Shipping (Restricted) on a Seller Central account. Reads one return from External Fulfillment Returns API version 2024-09-11. The result includes the return ID, merchant SKU, channel SKU, units, reason, type, status, marketplace order ID, fulfillment order ID, carrier and forward and reverse tracking IDs. A one-time delivery password is removed before the result is stored. Amazon operation getReturn. See [External Fulfillment](/hub/docs/datadoe-actions/external-fulfillment).",
+      "result": "Returns the Amazon response with one-time delivery passwords removed. Includes observation time, warnings and Amazon error details.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "returnId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "returnId"
+        ],
+        "additionalProperties": false,
+        "description": "Read one External Fulfillment return, including merchant SKU, units, reason, type, status, marketplace order ID and tracking. The stored result omits the one-time delivery password."
       }
     },
     {
