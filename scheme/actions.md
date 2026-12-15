@@ -1496,8 +1496,8 @@ Send inventory to Amazon Warehousing and Distribution, track inbound shipments, 
 - Marketplaces: United States only.
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Requests plain-paper PDF labels. While Amazon reports NOT_READY or GENERATING, DataDoe checks again for a short time. When the labels are GENERATED, DataDoe downloads them and stores each PDF as a DataDoe File with an authenticated, expiring download. GENERATION_FAILED is an error. If the labels are still being generated, run the Action again later. The caller needs the Files permission. Amazon operation getInboundShipmentLabels. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
-- Result: Returns the label status and stored File IDs with authenticated download links. The Amazon download URL is removed. Includes observation time, warnings and Amazon error details.
+- Description: US Seller Central only. Requires the Amazon role Amazon Warehousing and Distribution on a US Seller Central account. Uses Amazon Warehousing and Distribution API v2024-05-09. Requests plain-paper PDF labels. While Amazon reports NOT_READY or GENERATING, DataDoe checks again for a short time. When the labels are GENERATED, DataDoe downloads them and stores each PDF as a DataDoe File. Read the Action with actions_get or GET /api/v1/actions/{actionId} for a new link; anyone holding the link can download the File until it expires, so keep it private. GENERATION_FAILED is an error. If the labels are still being generated, run the Action again later. The caller needs the Files permission. Amazon operation getInboundShipmentLabels. See [Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/amazon-awd).
+- Result: Returns the label status and the stored label Files. A status read adds a 5-minute downloadUrl to each File only for a reader with the Files permission; otherwise it adds the DOCUMENT_FILES_PERMISSION_REQUIRED warning. Action history has no links. The Amazon download URL is removed. Includes observation time, warnings and Amazon error details.
 
 #### `AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE`: Update AWD shipment tracking
 
@@ -1557,10 +1557,10 @@ Follow [Actions: Amazon AWD](https://www.datadoe.com/hub/docs/datadoe-actions/am
 2. `AMAZON_AWD_INBOUND_ORDERS_ADD` creates a DRAFT order from the origin address and packages. The origin can be outside the US.
 3. `AMAZON_AWD_INBOUND_ORDERS_UPDATE` changes a DRAFT order. Review the destination in the result.
 4. `AMAZON_AWD_INBOUND_ORDERS_CONFIRM` confirms the DRAFT once. Confirm within 90 days. If the shipment ID is pending, read the order with `AMAZON_AWD_INBOUND_ORDERS_GET`. Do not confirm again.
-5. `AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET` stores the box labels as DataDoe Files.
+5. `AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET` stores the box labels as DataDoe Files. Read the Action with `actions_get` for a download link. The link needs the Files permission.
 6. `AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE` sends tracking for seller-managed transport. Amazon Global Logistics needs a separate booking. Partner Carrier Program shipments start in Seller Central.
 
-Each order allows at most 150 unique SKUs and one expiration date per SKU. If a write times out, read the order before sending the write again.
+Each order allows at most 150 unique SKUs and one expiration date per SKU. If a write times out, read the order before sending the write again. If a create times out, look for the draft in Seller Central, by `externalReferenceId` if you sent one. The shipment list cannot show a draft, so do not create the order again until you have checked.
 
 #### Guide: Replenish FBA from AWD
 
@@ -1569,7 +1569,7 @@ Replenishment is separate from the inbound flow.
 1. `AMAZON_AWD_INVENTORY_FIND` reads live AWD stock by SKU.
 2. `AMAZON_AWD_REPLENISHMENT_ORDERS_ADD` requests units by SKU. Confirmation is MANUAL unless you send AUTO.
 3. `AMAZON_AWD_REPLENISHMENT_ORDERS_GET` shows the status and `replenishmentEligibility`, including partial eligibility.
-4. `AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM` confirms an ELIGIBLE order. Only eligible units ship.
+4. `AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM` confirms an ELIGIBLE MANUAL order after you review it. Only eligible units ship. Read a CREATED or VALIDATING order again later. An INELIGIBLE order has nothing to confirm. Amazon confirms an AUTO order itself.
 
 ### External Fulfillment
 
