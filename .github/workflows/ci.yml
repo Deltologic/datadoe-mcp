@@ -25,3 +25,6 @@ jobs:
 
       - name: Build the server
         run: yarn build
+
+      - name: Run facade tests
+        run: node --test test/*.test.ts

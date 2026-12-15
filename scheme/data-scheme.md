@@ -6,7 +6,7 @@ DataDoe syncs Amazon Seller Central, Vendor Central and Amazon Ads data into rea
 - Have a DataDoe account? Connect the DataDoe MCP and use `exports_sources_get` / `exports_source_get` — they return the tables available for your connected accounts.
 - Interactive explorer: https://www.datadoe.com/hub/data-scheme
 
-## Seller Central (107 tables)
+## Seller Central (108 tables)
 
 ### Profit by SKU & Date
 
@@ -30,7 +30,15 @@ Daily profit and cost breakdown from shipped Amazon marketplace orders, settleme
 - Columns: 41
 - Markdown: data-scheme/amazon_sales_and_traffic_with_cogs.md
 
-Deprecated: amazon_sales_and_traffic_with_cogs will be removed on November 22, 2026. Use amazon_profit_by_sku_and_date for SKU and child-ASIN analysis and amazon_profit_by_date for daily account summaries. These tables provide consistent sales and profitability definitions and more current sales data; Amazon traffic reports can still be delayed. SAT contains Sales and Traffic report metrics per child ASIN and date, including ordered sales and units. Read the SAT migration to profit tables guide at https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables or open a support ticket for help. The underlying report data remains available through the Raw BigQuery integration.
+Deprecated. Use Profit by SKU & Date or Profit by Date for daily sales, traffic and profitability. Use Amazon SAT Report to reconcile Seller Central Business Reports by child ASIN and report date. See the migration guide at https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables.
+
+### Amazon SAT Report
+
+- Table name: `amazon_sat_report`
+- Columns: 64
+- Markdown: data-scheme/amazon_sat_report.md
+
+Use for reconciliation to Seller Central Business Reports by child ASIN and report date. Values follow Amazon’s publication and revisions. Use Profit by SKU & Date or Profit by Date for general sales, traffic and profitability.
 
 ### Conversion by ASIN & Date
 
