@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 253 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 270 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -2090,12 +2090,14 @@ Do not set `smartDefault` on `AMAZON_ADS_CAMPAIGNS_UPDATE`. Campaigns that alrea
 
 #### Guide: Sponsored Brands ads
 
-`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: "COMPONENT"`) supports two formats: product collection (`creative.componentCreative.productCollectionSettings`) and video (`creative.componentCreative.productVideoSettings`). Other Sponsored Brands formats are not supported. Every ad needs `adGroupId`, `name`, and `state`.
+`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: "COMPONENT"`) supports three formats: product collection (`creative.componentCreative.productCollectionSettings`), video (`creative.componentCreative.productVideoSettings`), and Store Spotlight (`creative.componentCreative.storeSpotlightSettings`). Every ad needs `adGroupId`, `name`, and `state`.
 
 - Product collection: created as an Amazon Manual Collection ad. `brand` (at most 30 characters), at most one `brandLogos` entry, at most one headline of at most 32 characters (sent as the ad title; Amazon generates one when omitted), and 3–10 product ASINs. `landingPage` can be `STORE` (with a Store `landingPageUrl`) or `ASIN_LIST` (a Store URL is used as the Store page; otherwise the page lists the product ASINs, and `landingPageAsins`, if sent, must match them). `customImages`, `CUSTOM_URL` landing pages, and `creativePropertiesToOptimize` are not supported.
 - Video: exactly one `videos` entry and one product ASIN. The ad lands on the product detail page.
 
-`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes only `name` and `state`; creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad.
+- Store Spotlight: `landingPage`, optional `headline`, `brandName`, `brandLogoAssetID`, and `subpages` with `pageTitle`, `asin`, and `url`. This creates an ad. It does not change the storefront. Use `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` to edit the store.
+
+`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes `name` and `state`. A Store Spotlight creative version uses `creative.storeSpotlight` only (`brandName`, `headline`, `brandLogoAssetId`, and `subpages`). Other creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad.
 
 #### Guide: Sponsored Display ad groups
 
@@ -3140,6 +3142,8 @@ Create the file with `POST /files` in group `AD_ASSETS` (`PNG`, `JPG`, `MP4`, or
 
 DSP creative-asset upload is not available until DSP actions ship. Do not send `adProduct: AMAZON_DSP`.
 
+Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_ASSETS_ADD` until a widget's accepted asset id is confirmed. A Creative Asset Library id is not confirmed for store widgets.
+
 ### Attribution
 
 #### `AMAZON_ADS_ATTRIBUTION_PUBLISHERS_FIND`: Find Attribution publishers
@@ -3340,3 +3344,195 @@ These are Amazon recommendations. Find, apply, and status Actions use a Partner 
 - `AMAZON_ADS_PARTNER_RECOMMENDATION_STATUS_FIND` reads status for 1 to 500 IDs and does not apply them again
 
 See [Amazon Ads Partner Opportunities](https://www.datadoe.com/hub/docs/datadoe-data/amazon-ads-partner-opportunities) for setup, the nine families, and why a table can be empty.
+
+### Brand stores
+
+Read and edit Amazon Brand Store pages, submit a draft, and read store insights. Page edits and submission are separate Actions.
+
+#### `AMAZON_ADS_BRAND_STORES_FIND`: Find brand stores
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Brand Home stores for this Ads profile. A store name also reads the Ads store record, including page titles and tags.
+- Result: Store id, name, status, brand entity id, and any Ads store pages returned for the name.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_FIND`: Find brand store pages
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read live Brand Home pages for a store. The result has the page id, URL, name and status. Use the edition publish version to list pages in a draft.
+- Result: Live page id, URL, name, status and a next token.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITIONS_FIND`: Find brand store editions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the editions of one brand store.
+- Result: Edition id, name, store id and a next token.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND`: Find brand store publish versions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read publish versions for one edition. Status is draft or review in progress. The version lists every page in that draft, including pages that are not live.
+- Result: Publish id, status, state and the page list for the version.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND`: Find brand store page content
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read one page in an edition. An optional publish id selects that version. The content hash is the value a later page update must send.
+- Result: Template, title, description, widgets and the content hash.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE`: Update brand store pages
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.
+- Result: A confirmed page is in `success`, with the content hash and the pages in the draft version. A confirmed ASIN swap lists the placements that changed under `appliedChanges`. An unconfirmed page is in `indeterminate`, with the page read after the write and the requested placements under `proposedChanges`. DataDoe does not count an unconfirmed page as saved and does not write it again. A rejected page is in `error`. Each item uses the same index as the request.
+
+#### `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT`: Submit brand store edition
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Submit a publish version for Amazon review. Send the store id, edition id and publish id. Read the store pages again to check whether they are live. A dry run reads that version. When Amazon omits the page list, the result says the list is unavailable. An empty list means the version has no pages. It does not submit.
+- Result: The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND`: Find brand store page ASINs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 30 (API) / 25 (MCP)
+- Description: Read product placements on the selected pages, including nested tiles. Pinned and excluded lists are marked separately from explicit placements. Dynamic selections are marked separately from explicit ASINs.
+- Result: Each placement path, ASIN, occurrence and kind.
+
+#### `AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE`: Compare brand store versions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Compare one page with another readable version or a snapshot you kept. Compare only versions you can read.
+- Result: Leaf differences, including widget and ASIN changes.
+
+#### `AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE`: Check brand store page content
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.
+- Result: Amazon pre-moderation findings for the components you sent.
+
+#### `AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND`: Find brand store insights
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 8 (API) / 8 (MCP)
+- Description: Read one metric at a time for a date, page, source, tag or store. Failed, empty and zero values stay distinct. Filter source or tag, not both.
+- Result: Rows joined by dimension, plus the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.
+
+#### `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`: Find brand store quality
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 7 (API) / 7 (MCP)
+- Description: Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. DWELL_TIME is the store total. Omit the dimension on Stores Analytics. On the beta source, set the dimension to STORE.
+- Result: Rows joined by dimension, plus the status of each quality metric. When more rows remain, narrow the date range or filters and request that metric again.
+
+#### `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`: Find brand store ASIN engagement
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 8 (API) / 8 (MCP)
+- Description: Read ASIN engagement for a store. TOTAL_CLICKS and TOTAL_VIEWS are Stores Analytics store totals and do not send an ASIN dimension. The beta source rejects those two metrics. It can filter the other metrics by a lifecycle cohort.
+- Result: ASIN rows and the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.
+
+#### `AMAZON_ADS_PRODUCT_METADATA_FIND`: Find Ads product metadata
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Ads product metadata beside listing details. Ads eligibility does not show whether a product can be placed on a store page.
+- Result: Product metadata for the requested page of ASINs.
+
+#### `AMAZON_ADS_BRAND_STORE_ASSETS_FIND`: Find brand store assets
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Sponsored Brands store-library assets. This list is brandLogo media. A hero widget needs an image URL. DataDoe has not confirmed which returned ids other widgets accept or which Creative Asset Library files a widget can use.
+- Result: Asset id, name, media type and URL.
+
+#### `AMAZON_ADS_BRAND_STORE_ASSETS_ADD`: Add brand store assets
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 5 (API) / 5 (MCP)
+- Description: Upload a PNG or JPEG brand logo under 1 MB and at least 400 by 400 pixels. A dry run checks the file and does not upload it. DataDoe has not confirmed which widgets accept the returned id.
+- Result: The store-library asset id Amazon returned for each file. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.
+
+#### `AMAZON_ADS_BRAND_STORE_ADS_FIND`: Find brand store ads
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Sponsored Brands ads or the creative versions of one ad. Filter by store id or page id to find Store Spotlight and store landing pages. This read leaves the storefront unchanged.
+- Result: Ads or creative versions, plus a next token when Amazon returns one.
+
+#### Guide: Edit brand store pages
+
+Brand store Actions use the marketplace of the selected Ads connection.
+
+Page editing and submission are separate:
+
+1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.
+2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.
+3. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` with the store id, edition id and publish id when you want Amazon to review the draft.
+
+An update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.
+
+`dryRun` for a page update reads the selected draft and returns each placement before and after the edit, plus each content change. A submission dry run reads the selected publish version and reports the manifest status. When Amazon omits the page list, the status is unavailable. An empty list means the version has no pages and the status is ready. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.
+
+Send one page per update item. A confirmed page is in `success`. An unconfirmed page is in `indeterminate`, and DataDoe does not write that page again. A failure before Amazon receives the edit is an error, not an unconfirmed write. A rejected page is in `error`. `proposedChanges` lists the placements from the request. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.
+
+ASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.
+
+Live page lists from Brand Home contain id, URL, name and status. Use the publish version to list pages in a draft.
+
+#### Guide: Read brand store insights
+
+`AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND` requests one metric at a time, then joins rows by dimension and date. A failed metric, an empty metric and a zero value stay distinct.
+
+Keep these limits in mind:
+
+- `VISITORS` is available for `DATE` only
+- filter `sourceFilter` or `tagFilter`, not both
+- quality metrics use `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`
+- ASIN engagement uses `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`
+
+The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
+
+When more rows remain, narrow the date range or filters and request that metric again.

@@ -201,7 +201,7 @@
         {
           "id": "sponsored-brands-ads",
           "title": "Sponsored Brands ads",
-          "markdown": "`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: \"COMPONENT\"`) supports two formats: product collection (`creative.componentCreative.productCollectionSettings`) and video (`creative.componentCreative.productVideoSettings`). Other Sponsored Brands formats are not supported. Every ad needs `adGroupId`, `name`, and `state`.\n\n- Product collection: created as an Amazon Manual Collection ad. `brand` (at most 30 characters), at most one `brandLogos` entry, at most one headline of at most 32 characters (sent as the ad title; Amazon generates one when omitted), and 3–10 product ASINs. `landingPage` can be `STORE` (with a Store `landingPageUrl`) or `ASIN_LIST` (a Store URL is used as the Store page; otherwise the page lists the product ASINs, and `landingPageAsins`, if sent, must match them). `customImages`, `CUSTOM_URL` landing pages, and `creativePropertiesToOptimize` are not supported.\n- Video: exactly one `videos` entry and one product ASIN. The ad lands on the product detail page.\n\n`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes only `name` and `state`; creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad."
+          "markdown": "`AMAZON_ADS_ADS_ADD` for `SPONSORED_BRANDS` (`adType: \"COMPONENT\"`) supports three formats: product collection (`creative.componentCreative.productCollectionSettings`), video (`creative.componentCreative.productVideoSettings`), and Store Spotlight (`creative.componentCreative.storeSpotlightSettings`). Every ad needs `adGroupId`, `name`, and `state`.\n\n- Product collection: created as an Amazon Manual Collection ad. `brand` (at most 30 characters), at most one `brandLogos` entry, at most one headline of at most 32 characters (sent as the ad title; Amazon generates one when omitted), and 3–10 product ASINs. `landingPage` can be `STORE` (with a Store `landingPageUrl`) or `ASIN_LIST` (a Store URL is used as the Store page; otherwise the page lists the product ASINs, and `landingPageAsins`, if sent, must match them). `customImages`, `CUSTOM_URL` landing pages, and `creativePropertiesToOptimize` are not supported.\n- Video: exactly one `videos` entry and one product ASIN. The ad lands on the product detail page.\n\n- Store Spotlight: `landingPage`, optional `headline`, `brandName`, `brandLogoAssetID`, and `subpages` with `pageTitle`, `asin`, and `url`. This creates an ad. It does not change the storefront. Use `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` to edit the store.\n\n`AMAZON_ADS_ADS_UPDATE` for Sponsored Brands ads changes `name` and `state`. A Store Spotlight creative version uses `creative.storeSpotlight` only (`brandName`, `headline`, `brandLogoAssetId`, and `subpages`). Other creative changes are not supported. Targets can be added to a Sponsored Brands ad group only after it has at least one ad."
         },
         {
           "id": "sponsored-display-ad-groups",
@@ -323,7 +323,7 @@
         {
           "id": "upload-and-find-creative-assets",
           "title": "Upload and find creative assets",
-          "markdown": "Creative assets are images and videos in Amazon's Creative Asset Library. Upload a file first, then start `AMAZON_ADS_ASSETS_ADD`. The action stays in processing until Amazon finishes spec checks.\n\nEligibility follows Amazon's published coverage:\n\n- Console launch on 2021-07-15: vendors, sellers, and KDP authors in the US, CA, and MX. [Creative assets](https://advertising.amazon.com/resources/whats-new/creative-assets)\n- Sponsored Display and Ads API expansion on 2022-04-19: vendors and registered sellers in the US, CA, MX, BR, DE, ES, FR, IT, NL, UK, AE, AU, IN, and JP. [Sponsored Display creative assets](https://advertising.amazon.com/resources/whats-new/sponsored-display-creative-assets)\n\nCreate the file with `POST /files` in group `AD_ASSETS` (`PNG`, `JPG`, `MP4`, or `MOV`, up to 500MB), then `PUT` the bytes to the returned `uploadUrl` within 30 minutes. DataDoe then handles Amazon's own upload URL, which expires after 15 minutes, while the action runs. For video, MCP `files_create` should use `uploadMode: UPLOAD_URL`, which returns `{ file, uploadUrl }` and does not require `contentBase64`. Inline MCP upload stays limited to the smaller image size.\n\n`AMAZON_ADS_ASSETS_ADD` uploads each file and registers it. Images can take up to 1 hour and videos up to 6 hours before the action completes. The result lists each file in `items` with its `assetId`, `assetVersion`, status, and spec-check `issues`. A failed action keeps `items` too, so assets Amazon already registered stay usable. Sellers must set `brandEntityId` (look it up with `AMAZON_ADS_BRANDS_FIND`). Vendors may omit it. `AMAZON_ADS_ASSETS_FIND` looks up assets by id or returns one search page plus `nextToken`.\n\nDSP creative-asset upload is not available until DSP actions ship. Do not send `adProduct: AMAZON_DSP`."
+          "markdown": "Creative assets are images and videos in Amazon's Creative Asset Library. Upload a file first, then start `AMAZON_ADS_ASSETS_ADD`. The action stays in processing until Amazon finishes spec checks.\n\nEligibility follows Amazon's published coverage:\n\n- Console launch on 2021-07-15: vendors, sellers, and KDP authors in the US, CA, and MX. [Creative assets](https://advertising.amazon.com/resources/whats-new/creative-assets)\n- Sponsored Display and Ads API expansion on 2022-04-19: vendors and registered sellers in the US, CA, MX, BR, DE, ES, FR, IT, NL, UK, AE, AU, IN, and JP. [Sponsored Display creative assets](https://advertising.amazon.com/resources/whats-new/sponsored-display-creative-assets)\n\nCreate the file with `POST /files` in group `AD_ASSETS` (`PNG`, `JPG`, `MP4`, or `MOV`, up to 500MB), then `PUT` the bytes to the returned `uploadUrl` within 30 minutes. DataDoe then handles Amazon's own upload URL, which expires after 15 minutes, while the action runs. For video, MCP `files_create` should use `uploadMode: UPLOAD_URL`, which returns `{ file, uploadUrl }` and does not require `contentBase64`. Inline MCP upload stays limited to the smaller image size.\n\n`AMAZON_ADS_ASSETS_ADD` uploads each file and registers it. Images can take up to 1 hour and videos up to 6 hours before the action completes. The result lists each file in `items` with its `assetId`, `assetVersion`, status, and spec-check `issues`. A failed action keeps `items` too, so assets Amazon already registered stay usable. Sellers must set `brandEntityId` (look it up with `AMAZON_ADS_BRANDS_FIND`). Vendors may omit it. `AMAZON_ADS_ASSETS_FIND` looks up assets by id or returns one search page plus `nextToken`.\n\nDSP creative-asset upload is not available until DSP actions ship. Do not send `adProduct: AMAZON_DSP`.\n\nStore page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_ASSETS_ADD` until a widget's accepted asset id is confirmed. A Creative Asset Library id is not confirmed for store widgets."
         }
       ]
     },
@@ -357,6 +357,24 @@
           "id": "partner-network-recommendations",
           "title": "Partner Network recommendations",
           "markdown": "These are Amazon recommendations. Find, apply, and status Actions use a Partner Network account ID saved on the Amazon Ads connection.\n\n- `AMAZON_ADS_PARTNER_OPPORTUNITIES_FIND` returns one catalog page, not the recommendation rows\n- read recommendation rows from `amazon_ads_partner_opportunities` after the daily sync\n- `AMAZON_ADS_PARTNER_RECOMMENDATIONS_APPLY` sends 1 to 100 recommendation IDs from one account-team opportunity\n- dry run does not call Amazon, and HTTP 202 means Amazon accepted the request\n- HTTP 202 does not mean the change is complete\n- `AMAZON_ADS_PARTNER_RECOMMENDATION_STATUS_FIND` reads status for 1 to 500 IDs and does not apply them again\n\nSee [Amazon Ads Partner Opportunities](/hub/docs/datadoe-data/amazon-ads-partner-opportunities) for setup, the nine families, and why a table can be empty."
+        }
+      ]
+    },
+    {
+      "id": "ads-brand-stores",
+      "label": "Brand stores",
+      "platform": "AMAZON_ADS",
+      "description": "Read and edit Amazon Brand Store pages, submit a draft, and read store insights. Page edits and submission are separate Actions.",
+      "guides": [
+        {
+          "id": "edit-brand-store-pages",
+          "title": "Edit brand store pages",
+          "markdown": "Brand store Actions use the marketplace of the selected Ads connection.\n\nPage editing and submission are separate:\n\n1. Read the draft with `AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND` and keep `contentHash`.\n2. Send `AMAZON_ADS_BRAND_STORE_PAGES_UPDATE` with that hash, using `replaceContent` for the template, title, description and widgets, or `replaceAsins` to swap ASINs inside one `widgetPath`.\n3. Send `AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT` with the store id, edition id and publish id when you want Amazon to review the draft.\n\nAn update saves the draft and leaves the edition unsubmitted. A successful submission sends the draft for Amazon's review. Read the live pages again to see whether the store is published.\n\n`dryRun` for a page update reads the selected draft and returns each placement before and after the edit, plus each content change. A submission dry run reads the selected publish version and reports the manifest status. When Amazon omits the page list, the status is unavailable. An empty list means the version has no pages and the status is ready. Neither dry run saves or submits. A dry run does not upload assets or create ads. Page updates need the Amazon permission `amazon_stores_edit`. A denied update says the edition was not submitted.\n\nSend one page per update item. A confirmed page is in `success`. An unconfirmed page is in `indeterminate`, and DataDoe does not write that page again. A failure before Amazon receives the edit is an error, not an unconfirmed write. A rejected page is in `error`. `proposedChanges` lists the placements from the request. A failed item is not sent again with the items Amazon already accepted. If the draft changes between the read and the write, the update stops.\n\nASIN swaps keep repeated ASINs, order and paths. Pinned and excluded lists change only when `widgetPath` points at them. Dynamic selections stay in place unless you set `includeDynamic`.\n\nLive page lists from Brand Home contain id, URL, name and status. Use the publish version to list pages in a draft."
+        },
+        {
+          "id": "read-brand-store-insights",
+          "title": "Read brand store insights",
+          "markdown": "`AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND` requests one metric at a time, then joins rows by dimension and date. A failed metric, an empty metric and a zero value stay distinct.\n\nKeep these limits in mind:\n\n- `VISITORS` is available for `DATE` only\n- filter `sourceFilter` or `tagFilter`, not both\n- quality metrics use `AMAZON_ADS_BRAND_STORE_QUALITY_FIND`\n- ASIN engagement uses `AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND`\n\nThe default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.\n\nWhen more rows remain, narrow the date range or filters and request that metric again."
         }
       ]
     }
@@ -39851,7 +39869,7 @@
                   ]
                 },
                 "creative": {
-                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings or componentCreative.productVideoSettings (other SB formats are not supported). Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. SPONSORED_BRANDS ad updates accept only name and state, not creative. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
+                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings, componentCreative.productVideoSettings, or componentCreative.storeSpotlightSettings. Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. Store Spotlight uses landingPage plus optional headline, brandName, brandLogoAssetID, and subpages. SPONSORED_BRANDS ad updates accept name and state. A Store Spotlight creative version accepts creative.storeSpotlight only. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
                   "type": "object",
                   "propertyNames": {
                     "type": "string"
@@ -40018,7 +40036,7 @@
                   ]
                 },
                 "creative": {
-                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings or componentCreative.productVideoSettings (other SB formats are not supported). Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. SPONSORED_BRANDS ad updates accept only name and state, not creative. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
+                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings, componentCreative.productVideoSettings, or componentCreative.storeSpotlightSettings. Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. Store Spotlight uses landingPage plus optional headline, brandName, brandLogoAssetID, and subpages. SPONSORED_BRANDS ad updates accept name and state. A Store Spotlight creative version accepts creative.storeSpotlight only. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
                   "type": "object",
                   "propertyNames": {
                     "type": "string"
@@ -40185,7 +40203,7 @@
                   ]
                 },
                 "creative": {
-                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings or componentCreative.productVideoSettings (other SB formats are not supported). Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. SPONSORED_BRANDS ad updates accept only name and state, not creative. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
+                  "description": "For SP product ads, productIdType=ASIN is resolved to SKU automatically for Seller Central accounts using synced listings data. Vendor Central accounts may use ASIN directly. For SPONSORED_BRANDS (adType=COMPONENT) use exactly one of componentCreative.productCollectionSettings, componentCreative.productVideoSettings, or componentCreative.storeSpotlightSettings. Product collection ads are created as Manual Collection ads: brand of at most 30 characters, at most one brandLogos entry, at most one headline of at most 32 characters (sent as the title), 3-10 product ASINs, landingPage STORE (with a Store landingPageUrl) or ASIN_LIST (the product ASINs; a Store URL makes it a Store landing page); customImages, CUSTOM_URL landing pages and creativePropertiesToOptimize are not supported. Video: exactly one videos entry and one product ASIN; the ad lands on the product detail page. Store Spotlight uses landingPage plus optional headline, brandName, brandLogoAssetID, and subpages. SPONSORED_BRANDS ad updates accept name and state. A Store Spotlight creative version accepts creative.storeSpotlight only. SPONSORED_DISPLAY ads require adType=COMPONENT and exactly one product: creative.sku, creative.asin, or creative.componentCreative.responsiveEcommerceSettings.products[0] with productId and productIdType (send one ad item per product). They are created as Sponsored Display product ads, so custom creative settings (logos, headlines, images, assetBasedCreativeSettings) are not supported; sellers advertise SKUs (ASIN is resolved to SKU for Seller Central accounts), vendors advertise ASINs. They do not accept marketplaces, marketplaceScope, marketplaceConfigurations or product marketplaceSettings (the marketplace comes from the Ads profile).",
                   "type": "object",
                   "propertyNames": {
                     "type": "string"
@@ -44756,6 +44774,7 @@
               "type": "object",
               "properties": {
                 "asins": {
+                  "description": "Products of the planned ad, for example the book ASINs of a collection.",
                   "minItems": 1,
                   "maxItems": 10,
                   "type": "array",
@@ -44763,8 +44782,27 @@
                     "type": "string",
                     "pattern": "^[A-Z0-9]{10}$"
                   },
-                  "uniqueItems": true,
-                  "description": "Products of the planned ad, for example the book ASINs of a collection."
+                  "uniqueItems": true
+                },
+                "storePages": {
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "displayName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "primaryAsin": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9]{10}$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
                 },
                 "maxNumSuggestions": {
                   "type": "integer",
@@ -44772,16 +44810,13 @@
                   "maximum": 20
                 },
                 "adFormat": {
-                  "description": "Only SPONSORED_BRANDS is supported; Store Spotlight needs Store pages.",
                   "type": "string",
                   "enum": [
-                    "SPONSORED_BRANDS"
+                    "SPONSORED_BRANDS",
+                    "SPONSORED_BRANDS_SPOTLIGHT"
                   ]
                 }
               },
-              "required": [
-                "asins"
-              ],
               "additionalProperties": false
             }
           }
@@ -47913,6 +47948,1263 @@
           "recommendationIds"
         ],
         "description": "Read application status for recommendations in one partner opportunity scope. This does not submit a new apply request."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORES_FIND",
+      "label": "Find brand stores",
+      "group": "ads-brand-stores",
+      "entity": "Stores",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read Brand Home stores for this Ads profile. A store name also reads the Ads store record, including page titles and tags.",
+      "result": "Store id, name, status, brand entity id, and any Ads store pages returned for the name.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "identifierType": {
+            "type": "string",
+            "enum": [
+              "ASIN",
+              "BRAND_AID_ID",
+              "ENTITY_ID",
+              "GCOR",
+              "NODE",
+              "STORE"
+            ]
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_PAGES_FIND",
+      "label": "Find brand store pages",
+      "group": "ads-brand-stores",
+      "entity": "Pages",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read live Brand Home pages for a store. The result has the page id, URL, name and status. Use the edition publish version to list pages in a draft.",
+      "result": "Live page id, URL, name, status and a next token.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "identifierType": {
+            "type": "string",
+            "enum": [
+              "ASIN",
+              "BRAND_AID_ID",
+              "ENTITY_ID",
+              "GCOR",
+              "NODE",
+              "STORE"
+            ]
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "identifier",
+          "identifierType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_EDITIONS_FIND",
+      "label": "Find brand store editions",
+      "group": "ads-brand-stores",
+      "entity": "Editions",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read the editions of one brand store.",
+      "result": "Edition id, name, store id and a next token.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "storeId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND",
+      "label": "Find brand store publish versions",
+      "group": "ads-brand-stores",
+      "entity": "Versions",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read publish versions for one edition. Status is draft or review in progress. The version lists every page in that draft, including pages that are not live.",
+      "result": "Publish id, status, state and the page list for the version.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "editionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "publishStatus": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REVIEW_IN_PROGRESS"
+            ]
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "storeId",
+          "editionId",
+          "publishStatus"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND",
+      "label": "Find brand store page content",
+      "group": "ads-brand-stores",
+      "entity": "Pages",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read one page in an edition. An optional publish id selects that version. The content hash is the value a later page update must send.",
+      "result": "Template, title, description, widgets and the content hash.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "editionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "storeEditionPublishId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "storeId",
+          "editionId",
+          "pageId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_PAGES_UPDATE",
+      "label": "Update brand store pages",
+      "group": "ads-brand-stores",
+      "entity": "Pages",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Edit one or more pages in a draft. Replace the page content, or swap ASINs inside one widget. Fields you leave out of a content edit stay on the page, including the template and widgets. This Action saves the draft and leaves the edition unsubmitted. Amazon still reviews a later submission. A dry run reads the selected draft and returns the placements before and after the edit, plus each content change. Send the content hash from the page read. It does not save the draft.",
+      "result": "A confirmed page is in `success`, with the content hash and the pages in the draft version. A confirmed ASIN swap lists the placements that changed under `appliedChanges`. An unconfirmed page is in `indeterminate`, with the page read after the write and the requested placements under `proposedChanges`. DataDoe does not count an unconfirmed page as saved and does not write it again. A rejected page is in `error`. Each item uses the same index as the request.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "pages": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "pageId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "editionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeEditionPublishId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expectedContentHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "const": "replaceContent"
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "enum": [
+                            "PRODUCT_GRID",
+                            "HIGHLIGHT",
+                            "MARQUEE",
+                            "BLANK",
+                            "PRODUCT_COLLECTION"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 5000
+                        },
+                        "widgets": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {}
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "pageId",
+                    "editionId",
+                    "storeId",
+                    "expectedContentHash",
+                    "mode",
+                    "content"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "pageId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "editionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "storeEditionPublishId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expectedContentHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "const": "replaceAsins"
+                    },
+                    "widgetPath": {
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      }
+                    },
+                    "replacements": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "asin": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{10}$"
+                          },
+                          "replacementAsin": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9]{10}$"
+                          },
+                          "occurrence": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "asin",
+                          "replacementAsin"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "includeDynamic": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "pageId",
+                    "editionId",
+                    "storeId",
+                    "expectedContentHash",
+                    "mode",
+                    "widgetPath",
+                    "replacements"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT",
+      "label": "Submit brand store edition",
+      "group": "ads-brand-stores",
+      "entity": "Versions",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Submit a publish version for Amazon review. Send the store id, edition id and publish id. Read the store pages again to check whether they are live. A dry run reads that version. When Amazon omits the page list, the result says the list is unavailable. An empty list means the version has no pages. It does not submit.",
+      "result": "The publish state and status Amazon returned for each version. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "versions": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "storeEditionPublishId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "editionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "storeId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "storeEditionPublishId",
+                "editionId",
+                "storeId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND",
+      "label": "Find brand store page ASINs",
+      "group": "ads-brand-stores",
+      "entity": "Pages",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 30,
+        "mcp": 25
+      },
+      "description": "Read product placements on the selected pages, including nested tiles. Pinned and excluded lists are marked separately from explicit placements. Dynamic selections are marked separately from explicit ASINs.",
+      "result": "Each placement path, ASIN, occurrence and kind.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "editionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pageIds": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "storeEditionPublishId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "storeId",
+          "editionId",
+          "pageIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE",
+      "label": "Compare brand store versions",
+      "group": "ads-brand-stores",
+      "entity": "Versions",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Compare one page with another readable version or a snapshot you kept. Compare only versions you can read.",
+      "result": "Leaf differences, including widget and ASIN changes.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "editionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "leftPublishId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "right": {
+            "type": "object",
+            "properties": {
+              "storeEditionPublishId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "content": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "storeId",
+          "editionId",
+          "pageId",
+          "right"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE",
+      "label": "Check brand store page content",
+      "group": "ads-brand-stores",
+      "entity": "Pages",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.",
+      "result": "Amazon pre-moderation findings for the components you sent.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10
+          },
+          "textComponents": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "componentType": {
+                  "type": "string",
+                  "enum": [
+                    "BRAND_NAME",
+                    "HEADLINE",
+                    "OTHER_TEXT"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5000
+                }
+              },
+              "required": [
+                "id",
+                "componentType",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "imageComponents": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "componentType": {
+                  "type": "string",
+                  "enum": [
+                    "BRAND_LOGO",
+                    "CUSTOM_IMAGE"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "landingPageUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "componentType",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "asinComponents": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "componentType": {
+                  "type": "string",
+                  "enum": [
+                    "LANDING_ASIN",
+                    "PRODUCT_ASIN"
+                  ]
+                },
+                "asin": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9]{10}$"
+                }
+              },
+              "required": [
+                "id",
+                "componentType",
+                "asin"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND",
+      "label": "Find brand store insights",
+      "group": "ads-brand-stores",
+      "entity": "Insights",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 8,
+        "mcp": 8
+      },
+      "description": "Read one metric at a time for a date, page, source, tag or store. Failed, empty and zero values stay distinct. Filter source or tag, not both.",
+      "result": "Rows joined by dimension, plus the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "storesAnalytics",
+              "adsApiBeta"
+            ]
+          },
+          "brandEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "DATE",
+              "PAGE",
+              "SOURCE",
+              "STORE",
+              "TAG"
+            ]
+          },
+          "pageIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "sourceFilter": {
+            "type": "string",
+            "enum": [
+              "ADS",
+              "ORGANIC",
+              "OTHER"
+            ]
+          },
+          "tagFilter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxResult": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1500
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "VISITS",
+                "VIEWS",
+                "VISITORS",
+                "ORDERS",
+                "UNITS",
+                "SALES"
+              ]
+            }
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate",
+          "metrics"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_QUALITY_FIND",
+      "label": "Find brand store quality",
+      "group": "ads-brand-stores",
+      "entity": "Insights",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 7,
+        "mcp": 7
+      },
+      "description": "Read quality metrics from the same store insights sources. Score, recommendations, completed recommendations, contributors, dwell and peer dwell are date oriented. DWELL_TIME is the store total. Omit the dimension on Stores Analytics. On the beta source, set the dimension to STORE.",
+      "result": "Rows joined by dimension, plus the status of each quality metric. When more rows remain, narrow the date range or filters and request that metric again.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "storesAnalytics",
+              "adsApiBeta"
+            ]
+          },
+          "brandEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "DATE",
+              "PAGE",
+              "SOURCE",
+              "STORE",
+              "TAG"
+            ]
+          },
+          "pageIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "sourceFilter": {
+            "type": "string",
+            "enum": [
+              "ADS",
+              "ORGANIC",
+              "OTHER"
+            ]
+          },
+          "tagFilter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxResult": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1500
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SCORE_LEVEL",
+                "RECOMMENDATIONS",
+                "COMPLETED_RECOMMENDATIONS",
+                "CONTRIBUTORS",
+                "DWELL",
+                "PEER_DWELL",
+                "DWELL_TIME"
+              ]
+            }
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate",
+          "metrics"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND",
+      "label": "Find brand store ASIN engagement",
+      "group": "ads-brand-stores",
+      "entity": "Insights",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 8,
+        "mcp": 8
+      },
+      "description": "Read ASIN engagement for a store. TOTAL_CLICKS and TOTAL_VIEWS are Stores Analytics store totals and do not send an ASIN dimension. The beta source rejects those two metrics. It can filter the other metrics by a lifecycle cohort.",
+      "result": "ASIN rows and the status of each metric. When more rows remain, narrow the date range or filters and request that metric again.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "storesAnalytics",
+              "adsApiBeta"
+            ]
+          },
+          "brandEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ADD_TO_CARTS",
+                "AVERAGE_IN_STOCK_PRICE",
+                "AVERAGE_SALE_PRICE",
+                "CLICKS",
+                "CLICK_RATE",
+                "CONVERSION_RATE",
+                "IN_STOCK_RATE",
+                "IN_STOCK_VIEWS",
+                "ORDERS",
+                "RENDERS",
+                "TOTAL_CLICKS",
+                "TOTAL_VIEWS",
+                "UNITS",
+                "VIEWS"
+              ]
+            }
+          },
+          "brandLifecycleCohorts": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate",
+          "metrics"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_PRODUCT_METADATA_FIND",
+      "label": "Find Ads product metadata",
+      "group": "ads-brand-stores",
+      "entity": "Products",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read Ads product metadata beside listing details. Ads eligibility does not show whether a product can be placed on a store page.",
+      "result": "Product metadata for the requested page of ASINs.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "asins": {
+            "minItems": 1,
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{10}$"
+            }
+          },
+          "pageIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "checkItemDetails": {
+            "type": "boolean"
+          },
+          "adType": {
+            "type": "string",
+            "enum": [
+              "SP",
+              "SB",
+              "SD"
+            ]
+          }
+        },
+        "required": [
+          "asins",
+          "pageIndex",
+          "pageSize"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
+      "label": "Find brand store assets",
+      "group": "ads-brand-stores",
+      "entity": "Assets",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read Sponsored Brands store-library assets. This list is brandLogo media. A hero widget needs an image URL. DataDoe has not confirmed which returned ids other widgets accept or which Creative Asset Library files a widget can use.",
+      "result": "Asset id, name, media type and URL.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "brandEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mediaType": {
+            "type": "string",
+            "const": "brandLogo"
+          }
+        },
+        "required": [
+          "brandEntityId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
+      "label": "Add brand store assets",
+      "group": "ads-brand-stores",
+      "entity": "Assets",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 5,
+        "mcp": 5
+      },
+      "description": "Upload a PNG or JPEG brand logo under 1 MB and at least 400 by 400 pixels. A dry run checks the file and does not upload it. DataDoe has not confirmed which widgets accept the returned id.",
+      "result": "The store-library asset id Amazon returned for each file. When Amazon accepts only some items, every request item is in `success`, `partialSuccess` or `error`. Each item uses the same index as the request. The message names only the first few errors.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "assets": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "brandEntityId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "fileId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "brandEntityId",
+                "fileId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "assets"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+      "label": "Find brand store ads",
+      "group": "ads-brand-stores",
+      "entity": "Ads",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read Sponsored Brands ads or the creative versions of one ad. Filter by store id or page id to find Store Spotlight and store landing pages. This read leaves the storefront unchanged.",
+      "result": "Ads or creative versions, plus a next token when Amazon returns one.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ads",
+              "creatives"
+            ]
+          },
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "adId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "campaignIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "adIds": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "states": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ENABLED",
+                "PAUSED",
+                "ARCHIVED"
+              ]
+            }
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
       }
     }
   ]
