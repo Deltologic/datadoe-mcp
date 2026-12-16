@@ -43,7 +43,7 @@ Daily child ASIN conversion for Amazon seller accounts. The BigQuery view grain 
 ### Order Line Items
 
 - Table name: `amazon_order_items_with_cogs`
-- Columns: 53
+- Columns: 55
 - Markdown: data-scheme/amazon_order_items_with_cogs.md
 
 Order line items from Amazon order reports and recent ORDER_CHANGE updates, one row per order line. Marketplace orders belong to their marketplace connection. Off-Amazon Multi-Channel Fulfillment (MCF) lines belong to the seller account and appear once per account, with regional attribution and null marketplace columns. Exports include them for any selected marketplace of that account; combining separate marketplace exports can count them more than once. sales_channel preserves Amazon's value, such as Non-Amazon. A generic value does not identify an external store, and a missing value does not identify MCF. Off-Amazon item_price_value is a fulfillment or declared amount, not verified external sales revenue. COGS uses the kept connection's uploaded costs. Profit tables and marketplace-filtered app reports omit off-Amazon lines. Initial reports cover 105 weeks of last-update time. Recurring reports re-read 8 days daily and 1 day intraday.
@@ -1762,7 +1762,7 @@ One row per Amazon Ads connection with its Amazon Ads profile: account type and 
 - Columns: 22
 - Markdown: data-scheme/amazon_ads_profile_capabilities.md
 
-Amazon Ads program eligibility and API access pauses per Ads connection and UTC check day. PROGRAM_ELIGIBILITY rows come from Amazon program eligibility; ACCESS_PAUSE rows are operations DataDoe paused after Amazon denied access. Use is_listed_in_last_fetch = TRUE for the current state. Checked about every 20 hours.
+Amazon Ads program eligibility and API access pauses per Ads connection and UTC check day. PROGRAM_ELIGIBILITY rows come from Amazon program eligibility; ACCESS_PAUSE rows are operations DataDoe paused after Amazon denied access. Sponsored Display brand safety pauses use operation_family SD_BRAND_SAFETY_DOMAIN_FIND, SD_BRAND_SAFETY_DOMAIN_ADD, SD_BRAND_SAFETY_DOMAIN_CLEAR, SD_BRAND_SAFETY_APP_FIND, SD_BRAND_SAFETY_APP_ADD, or SD_BRAND_SAFETY_APP_CLEAR, with ad_product SPONSORED_DISPLAY and api_version V1. A pause does not say whether the program is supported. Use is_listed_in_last_fetch = TRUE for the current state. Checked about every 20 hours.
 
 ### Ads Billing
 

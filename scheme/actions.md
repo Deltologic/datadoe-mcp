@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 284 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 290 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -3702,3 +3702,74 @@ Keep these limits in mind:
 The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
 
 When more rows remain, narrow the date range or filters and request that metric again.
+
+### Sponsored Display brand safety
+
+Read and change the Sponsored Display website, creator, and app exclusion lists. Adding entries keeps the current list. Clearing a list needs confirmClear and removes every entry of that one list.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_FIND`: Find Sponsored Display domain list
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the Sponsored Display domain list for this Ads profile. The first read returns the current entries. Later pages and a single change use nextToken or changeId, not both. A domain entry is a website or a creator tag. One creator tag blocks every tag of that creator. Amazon keeps about 90 days of changes, newest first, and the same history covers the app list.
+- Result: List id, name, marketplace, entry count, and recent changes. The first read includes up to 100 entries. A longer list reports the full count and says the entries were shortened. Signed file addresses are not returned.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_ADD`: Add Sponsored Display domain list entries
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 200 (API) / 50 (MCP)
+- Description: Add websites or creator tags to one Sponsored Display domain list. Send 1 to 200 names in the API, or 1 to 50 in chat. Each name can be 250 characters. This keeps the entries already on the list. An empty list of names does not clear the list. DataDoe reads the list first and confirms the list ID, profile, and marketplace. Amazon accepts the change and finishes it later. Read the list with the returned change ID to see the result. Do not send the same add again while that change is pending.
+- Result: The list ID, the entry count before the change, and the Amazon change ID and status.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_CLEAR`: Clear Sponsored Display domain list
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Remove every website and creator tag from one Sponsored Display domain list. Run a dry run to see the profile scope, marketplace, and current count before confirming. To clear, send the list ID and confirmClear set to true. The list ID and the app list stay in place. Wait for any changes on either list to finish before clearing.
+- Result: The list ID, the entry count before the clear, and the Amazon change ID and status. A finished clear lists only the entries Amazon could not remove.
+
+#### `AMAZON_ADS_SD_APP_LIST_FIND`: Find Sponsored Display app list
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the Sponsored Display app list for this Ads profile. The first read returns the current apps. Later pages and a single change use nextToken or changeId, not both. Amazon keeps about 90 days of changes, newest first, and the same history covers the domain list.
+- Result: List id, name, marketplace, entry count, and recent changes. The first read includes up to 100 entries. A longer list reports the full count and says the entries were shortened. Signed file addresses are not returned.
+
+#### `AMAZON_ADS_SD_APP_LIST_ADD`: Add Sponsored Display app list entries
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 200 (API) / 50 (MCP)
+- Description: Add app IDs to one Sponsored Display app list. Send 1 to 200 IDs in the API, or 1 to 50 in chat. This keeps the apps already on the list. An empty list of IDs does not clear the list. DataDoe reads the list first and confirms the list ID, profile, and marketplace. Amazon accepts the change and finishes it later. Read the list with the returned change ID to see the result. Do not send the same add again while that change is pending.
+- Result: The list ID, the entry count before the change, and the Amazon change ID and status.
+
+#### `AMAZON_ADS_SD_APP_LIST_CLEAR`: Clear Sponsored Display app list
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Remove every app from one Sponsored Display app list. Run a dry run to see the profile scope, marketplace, and current count before confirming. To clear, send the list ID and confirmClear set to true. The list ID and the domain list stay in place. Wait for any changes on either list to finish before clearing.
+- Result: The list ID, the entry count before the clear, and the Amazon change ID and status. A finished clear lists only the apps Amazon could not remove.
+
+#### Guide: Sponsored Display brand safety lists
+
+These Actions read and change the Sponsored Display exclusion lists on the selected Ads profile.
+
+- `AMAZON_ADS_SD_DOMAIN_LIST_FIND` and `AMAZON_ADS_SD_APP_LIST_FIND` read one list. The first read includes entries. Use `nextToken` or `changeId`, not both.
+- `AMAZON_ADS_SD_DOMAIN_LIST_ADD` accepts 1 to 200 domain names in the API and 1 to 50 in chat. Each name can be 250 characters. A creator tag blocks every tag of that creator. The add keeps existing entries.
+- `AMAZON_ADS_SD_APP_LIST_ADD` accepts 1 to 200 app ids in the API and 1 to 50 in chat. Amazon names that array `appId`.
+- A clear needs `confirmClear: true`. It removes every entry and keeps the list id. Clearing the domain list leaves the app list in place.
+- An empty add does not clear a list. DataDoe does not split a write or send it again to check a pending change.
+- Read the returned change id to follow PENDING, IN_PROGRESS, and the final status. A clear result lists only entries Amazon could not remove.
+
+A denied read pauses only that read. A denied add or clear pauses only that change. The other list operations stay available.

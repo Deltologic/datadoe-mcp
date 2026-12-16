@@ -153,6 +153,7 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 - acknowledge Vendor Central purchase orders, submit shipments, and get labels and packing slips
 - find, create, update and remove Amazon Ads campaigns, ad groups, targets and ads
 - manage Amazon Ads budget and bid rules, audiences, Brand Store pages, attribution and recommendations
+- read, add to and clear Sponsored Display website, creator and app exclusion lists
 - check balances and payouts, and work with Amazon action items
 
 <div align="center">
@@ -167,7 +168,7 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 
 > [!IMPORTANT]
 > - every Action type stays off until someone in your Organization turns it on in [Actions settings](https://app.datadoe.com/settings?tab=actions)
-> - every Action supports a dry run (`dryRun: true`) that checks the request without sending anything to Amazon
+> - every Action supports a dry run (`dryRun: true`) that checks the request without changing anything on Amazon. Some dry runs read Amazon data, such as the current count before you clear a Sponsored Display exclusion list.
 > - listing, A+ Content and Multi-Channel Fulfillment changes also have previews that Amazon checks without applying them
 > - changes need Read and write access for the account
 > - DataDoe records every Action so you can review it later
