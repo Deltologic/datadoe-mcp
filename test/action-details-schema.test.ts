@@ -77,6 +77,30 @@ test('should return schemas for both advertised External Fulfillment return Acti
     assert.equal(shipment.type, 'AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
 });
 
+test('should return schemas for every advertised Amazon AWD Action', () => {
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const advertised = (details?.inputSchema?.properties?.type?.enum ?? []).filter(type =>
+        type.startsWith('AMAZON_AWD_')
+    );
+    assert.equal(advertised.length, 14);
+    for (const type of advertised) {
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.deepEqual(data.group, { id: 'amazon-awd', label: 'Amazon AWD' });
+        assert.match(String(data.description), /US Seller Central only/);
+        assert.equal(typeof data.jsonSchema, 'object');
+        assert.ok(data.jsonSchema);
+    }
+});
+
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
     assert.equal(studioTools.length, 14);
