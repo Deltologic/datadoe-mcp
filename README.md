@@ -400,6 +400,10 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
+| `studio_webhooks_list` | Studio | Lists the webhooks of a Flow, with their status and latest delivery. |
+| `studio_webhooks_create` | Studio | Adds a webhook that sends each Flow result to a URL. Each delivered request costs AI Tokens. |
+| `studio_webhooks_update` | Studio | Changes a Flow webhook's URL, secret or reported triggers, or pauses or resumes it. |
+| `studio_webhooks_delete` | Studio | Deletes a Flow webhook. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
 | `datadoe_support_ticket_check` | Support | Reads a support request and its reply. |
 | `datadoe_support_ticket_update` | Support | Adds information to a support request. |
