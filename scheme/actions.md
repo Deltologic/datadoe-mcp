@@ -3772,4 +3772,6 @@ These Actions read and change the Sponsored Display exclusion lists on the selec
 - An empty add does not clear a list. DataDoe does not split a write or send it again to check a pending change.
 - Read the returned change id to follow PENDING, IN_PROGRESS, and the final status. A clear result lists only entries Amazon could not remove.
 
-A denied read pauses only that read. A denied add or clear pauses only that change. The other list operations stay available.
+DataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.
+
+Use FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check.
