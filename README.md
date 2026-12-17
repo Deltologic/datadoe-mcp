@@ -149,9 +149,10 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 - create, update, check and delete listings, update prices and images, and manage A+ Content
 - find orders, cancel order items, confirm shipments, buy shipping labels and message buyers
 - manage Fulfillment by Amazon (FBA), Multi-Channel Fulfillment, FBA inbound and External Fulfillment shipments
+- send inventory to Amazon Warehousing and Distribution (AWD) in the US and replenish FBA from it
 - acknowledge Vendor Central purchase orders, submit shipments, and get labels and packing slips
 - find, create, update and remove Amazon Ads campaigns, ad groups, targets and ads
-- manage Amazon Ads budget and bid rules, audiences, attribution and recommendations
+- manage Amazon Ads budget and bid rules, audiences, Brand Store pages, attribution and recommendations
 - check balances and payouts, and work with Amazon action items
 
 <div align="center">
@@ -396,6 +397,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_solutions_update` | Studio | Asks DataDoe Studio to change an active solution and returns a job. |
 | `studio_solutions_delete` | Studio | Deletes a Studio solution and returns a job. |
 | `studio_jobs_get` | Studio | Returns the status and result of a Studio job. |
+| `studio_jobs_answer` | Studio | Answers a pending build question and lets the same job continue. |
+| `studio_jobs_cancel` | Studio | Cancels an open create or update job before Studio commits its changes. |
 | `studio_solutions_execute` | Studio | Runs an active Flow that has its MCP trigger turned on. Agents cannot be run yet. |
 | `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
@@ -404,6 +407,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_webhooks_create` | Studio | Adds a webhook that sends each Flow result to a URL. Each delivered request costs AI Tokens. |
 | `studio_webhooks_update` | Studio | Changes a Flow webhook's URL, secret or reported triggers, or pauses or resumes it. |
 | `studio_webhooks_delete` | Studio | Deletes a Flow webhook. |
+| `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
+| `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
 | `datadoe_support_ticket_check` | Support | Reads a support request and its reply. |
 | `datadoe_support_ticket_update` | Support | Adds information to a support request. |

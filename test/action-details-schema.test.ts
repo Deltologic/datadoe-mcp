@@ -12,6 +12,7 @@ const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import
             properties?: Record<string, { maximum?: number }>;
             required?: readonly string[];
         };
+        annotations?: { openWorldHint?: boolean; readOnlyHint?: boolean };
     }[];
 };
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -51,11 +52,76 @@ test('should return a null item limit when every call counts as one item', () =>
     assert.equal(data.docsPageName, 'Action types: Amazon Ads Campaign management');
 });
 
+test('should return schemas for both advertised External Fulfillment return Actions', () => {
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
+    for (const type of [
+        'AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND',
+        'AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET'
+    ]) {
+        assert.ok(advertised.includes(type), type);
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.equal(typeof data.description, 'string');
+        assert.equal(typeof data.jsonSchema, 'object');
+        assert.ok(data.jsonSchema);
+    }
+    const shipment = dataOf('AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
+    assert.equal(shipment.type, 'AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
+});
+
+test('should return schemas for every advertised Amazon AWD Action', () => {
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const advertised = (details?.inputSchema?.properties?.type?.enum ?? []).filter(type =>
+        type.startsWith('AMAZON_AWD_')
+    );
+    assert.equal(advertised.length, 14);
+    for (const type of advertised) {
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.deepEqual(data.group, { id: 'amazon-awd', label: 'Amazon AWD' });
+        assert.match(String(data.description), /US Seller Central only/);
+        assert.equal(typeof data.jsonSchema, 'object');
+        assert.ok(data.jsonSchema);
+    }
+});
+
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 12);
+    assert.equal(studioTools.length, 18);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
+    }
+});
+
+test('should mark the Flow webhook tools that send results to external URLs', () => {
+    const webhookTools = tools.tools.filter(tool => tool.name.startsWith('studio_webhooks_'));
+    assert.deepEqual(webhookTools.map(tool => tool.name).sort(), [
+        'studio_webhooks_create',
+        'studio_webhooks_delete',
+        'studio_webhooks_list',
+        'studio_webhooks_update'
+    ]);
+    for (const tool of webhookTools) {
+        const sendsOut = tool.name === 'studio_webhooks_create' || tool.name === 'studio_webhooks_update';
+        assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
+        assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
     }
 });
 
