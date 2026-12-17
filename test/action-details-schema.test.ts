@@ -12,6 +12,7 @@ const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import
             properties?: Record<string, { maximum?: number }>;
             required?: readonly string[];
         };
+        annotations?: { openWorldHint?: boolean; readOnlyHint?: boolean };
     }[];
 };
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -128,9 +129,24 @@ test('should return schemas for every advertised Amazon AWD Action', () => {
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 14);
+    assert.equal(studioTools.length, 18);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
+    }
+});
+
+test('should mark the Flow webhook tools that send results to external URLs', () => {
+    const webhookTools = tools.tools.filter(tool => tool.name.startsWith('studio_webhooks_'));
+    assert.deepEqual(webhookTools.map(tool => tool.name).sort(), [
+        'studio_webhooks_create',
+        'studio_webhooks_delete',
+        'studio_webhooks_list',
+        'studio_webhooks_update'
+    ]);
+    for (const tool of webhookTools) {
+        const sendsOut = tool.name === 'studio_webhooks_create' || tool.name === 'studio_webhooks_update';
+        assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
+        assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
     }
 });
 

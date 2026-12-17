@@ -324,7 +324,7 @@ To read personal data, also called personally identifiable information (PII), a 
 
 ## Available MCP tools
 
-The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it.
+The [tool definitions file](scheme/mcp-tools.json) has the input and output schema of every tool. Amazon Marketing Cloud (AMC) is in beta. Read the [Amazon Marketing Cloud guide](https://www.datadoe.com/hub/docs/datadoe-features/amc). DataDoe Studio builds and runs solutions for an Organization. Only Organization admins can use it. Use `studio_solutions_get` to read a Flow diagram. If a Studio build job is waiting for an answer, use `studio_jobs_answer` to continue or `studio_jobs_cancel` to cancel it.
 
 <details>
 <summary><b>Every tool of the hosted server, by area</b> (click to open)</summary>
@@ -404,6 +404,10 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
+| `studio_webhooks_list` | Studio | Lists the webhooks of a Flow, with their status and latest delivery. |
+| `studio_webhooks_create` | Studio | Adds a webhook that sends each Flow result to a URL. Each delivered request costs AI Tokens. |
+| `studio_webhooks_update` | Studio | Changes a Flow webhook's URL, secret or reported triggers, or pauses or resumes it. |
+| `studio_webhooks_delete` | Studio | Deletes a Flow webhook. |
 | `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
 | `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |

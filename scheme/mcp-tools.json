@@ -8495,6 +8495,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -8771,6 +8772,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -8808,6 +8810,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -8832,6 +8845,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt",
                   "solutionId"
@@ -10177,6 +10191,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -10453,6 +10468,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -10490,6 +10506,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -10509,6 +10536,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -10615,6 +10643,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -10891,6 +10920,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -10928,6 +10958,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -10947,6 +10988,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -11047,6 +11089,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -11323,6 +11366,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -11360,6 +11404,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -11379,6 +11434,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -11515,6 +11571,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -11791,6 +11848,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -11828,6 +11886,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -11847,6 +11916,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -11947,6 +12017,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -12223,6 +12294,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -12260,6 +12332,17 @@
                       }
                     ]
                   },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
@@ -12279,6 +12362,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -12573,6 +12657,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -13194,6 +13279,855 @@
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_list",
+      "title": "List Flow webhooks",
+      "description": "Lists the webhooks of a DataDoe Studio Flow by solutionId: name, URL, which executions they report (triggers), status and the last delivery. A webhook sends a POST with the result, a details URL and the Flow output when an execution finishes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "solutionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "triggers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "HTTP_REQUEST",
+                              "MCP",
+                              "SCHEDULE",
+                              "APP"
+                            ]
+                          }
+                        },
+                        "secretHeaderName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hasSecret": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE",
+                            "PAUSED"
+                          ]
+                        },
+                        "pauseReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "MANUAL",
+                                "NO_TOKENS",
+                                "DELIVERY_FAILED",
+                                "ACCESS_REVOKED"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                        },
+                        "heldUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                        },
+                        "lastDelivery": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "deliveredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "result": {
+                                  "type": "string",
+                                  "enum": [
+                                    "SUCCESS",
+                                    "FAILURE",
+                                    "CANCELED",
+                                    "BLOCKED_NO_TOKENS"
+                                  ]
+                                },
+                                "httpStatusCode": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "deliveredAt",
+                                "result",
+                                "httpStatusCode"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "solutionId",
+                        "name",
+                        "url",
+                        "triggers",
+                        "secretHeaderName",
+                        "hasSecret",
+                        "status",
+                        "pauseReason",
+                        "heldUntil",
+                        "lastDelivery",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "maxWebhooks": {
+                        "type": "number",
+                        "const": 5
+                      },
+                      "tokenCostPerDelivery": {
+                        "type": "number",
+                        "description": "AI Tokens charged per delivered request."
+                      }
+                    },
+                    "required": [
+                      "maxWebhooks",
+                      "tokenCostPerDelivery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Flow webhooks",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_create",
+      "title": "Create Flow webhook",
+      "description": "Adds a webhook to an active DataDoe Studio Flow. When an execution finishes, DataDoe sends a POST with a JSON body to url: result (COMPLETED, FAILED, TIMED_OUT or CANCELED), detailsUrl, output and error. Set triggers to the ways of starting the Flow to report: HTTP_REQUEST, MCP, SCHEDULE and APP, in any combination. Leave it out to report all executions. The URL must use HTTPS and a public domain name. Add secretHeader so the receiver can check requests. Each delivered request costs 0.05 AI Token. A Flow can have up to 5 webhooks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS URL with a public domain name. Localhost and IP addresses are refused."
+          },
+          "triggers": {
+            "default": [
+              "HTTP_REQUEST",
+              "MCP",
+              "SCHEDULE",
+              "APP"
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HTTP_REQUEST",
+                "MCP",
+                "SCHEDULE",
+                "APP"
+              ]
+            },
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule or a Studio App. Combine any of them."
+          },
+          "secretHeader": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false,
+            "description": "A header sent with every request, so the receiver can check it came from DataDoe."
+          },
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "solutionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "triggers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "HTTP_REQUEST",
+                        "MCP",
+                        "SCHEDULE",
+                        "APP"
+                      ]
+                    }
+                  },
+                  "secretHeaderName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "hasSecret": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED"
+                    ]
+                  },
+                  "pauseReason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "MANUAL",
+                          "NO_TOKENS",
+                          "DELIVERY_FAILED",
+                          "ACCESS_REVOKED"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                  },
+                  "heldUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                  },
+                  "lastDelivery": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "deliveredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                          },
+                          "result": {
+                            "type": "string",
+                            "enum": [
+                              "SUCCESS",
+                              "FAILURE",
+                              "CANCELED",
+                              "BLOCKED_NO_TOKENS"
+                            ]
+                          },
+                          "httpStatusCode": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "deliveredAt",
+                          "result",
+                          "httpStatusCode"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "solutionId",
+                  "name",
+                  "url",
+                  "triggers",
+                  "secretHeaderName",
+                  "hasSecret",
+                  "status",
+                  "pauseReason",
+                  "heldUntil",
+                  "lastDelivery",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_update",
+      "title": "Update Flow webhook",
+      "description": "Changes a webhook of a DataDoe Studio Flow: name, url, triggers or secretHeader (null removes it). Set status to PAUSED to stop deliveries, or ACTIVE to resume and resend results held while it was paused. When changing url of a webhook with a secret header, send secretHeader again or null.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "webhookId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS URL with a public domain name. Localhost and IP addresses are refused."
+          },
+          "triggers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HTTP_REQUEST",
+                "MCP",
+                "SCHEDULE",
+                "APP"
+              ]
+            },
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule or a Studio App. Combine any of them."
+          },
+          "secretHeader": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "description": "A header sent with every request, so the receiver can check it came from DataDoe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED"
+            ]
+          }
+        },
+        "required": [
+          "solutionId",
+          "webhookId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "solutionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "triggers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "HTTP_REQUEST",
+                        "MCP",
+                        "SCHEDULE",
+                        "APP"
+                      ]
+                    }
+                  },
+                  "secretHeaderName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "hasSecret": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED"
+                    ]
+                  },
+                  "pauseReason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "MANUAL",
+                          "NO_TOKENS",
+                          "DELIVERY_FAILED",
+                          "ACCESS_REVOKED"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                  },
+                  "heldUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                  },
+                  "lastDelivery": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "deliveredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                          },
+                          "result": {
+                            "type": "string",
+                            "enum": [
+                              "SUCCESS",
+                              "FAILURE",
+                              "CANCELED",
+                              "BLOCKED_NO_TOKENS"
+                            ]
+                          },
+                          "httpStatusCode": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "deliveredAt",
+                          "result",
+                          "httpStatusCode"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "solutionId",
+                  "name",
+                  "url",
+                  "triggers",
+                  "secretHeaderName",
+                  "hasSecret",
+                  "status",
+                  "pauseReason",
+                  "heldUntil",
+                  "lastDelivery",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_delete",
+      "title": "Delete Flow webhook",
+      "description": "Deletes a webhook of a DataDoe Studio Flow. You cannot undo this. Results not yet delivered are dropped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "webhookId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId",
+          "webhookId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "deleted": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "deleted"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "execution": {
