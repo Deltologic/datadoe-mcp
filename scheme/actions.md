@@ -2246,6 +2246,12 @@ The request format below is kept for reference until Amazon documents a working 
 }
 ```
 
+#### Guide: Campaign audience boosts
+
+US single-marketplace Sponsored Products campaigns can have up to 10 audience boosts. On `AMAZON_ADS_CAMPAIGNS_ADD`, use the US Ads connection, `marketplaceScope: "SINGLE_MARKETPLACE"` and `marketplaces: ["US"]`. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, use the US Ads connection and the existing campaign ID. Sponsored Brands supports one boost set through UPDATE. The limit for Sponsored Products campaigns outside this scope is one.
+
+When changing audience boosts, placements, or bid strategy, first read the campaign with `AMAZON_ADS_CAMPAIGNS_FIND` and include the bid adjustments that should stay. A bid-settings update can remove adjustments you omit. For a budget, name, or state change alone, leave bid settings out.
+
 #### Guide: Sponsored Brands campaigns
 
 `AMAZON_ADS_CAMPAIGNS_ADD` for `SPONSORED_BRANDS` uses the brand entity ID (`ENTITY…`) as `brandId`: `AMAZON_ADS_BRANDS_FIND.brandEntityId`, the same value as `AMAZON_ADS_CAMPAIGNS_FIND.brandId`. Do not send the `A…` `brandId` from brands FIND. `brandId` is required for sellers and optional for Vendor Central accounts. Use `kpi: "CLICKS"`, `bidStrategy: "MANUAL"` (or omit it), and exactly one `DAILY` or `LIFETIME` budget. Placement adjustments support `HOME_PAGE`, `PRODUCT_PAGE`, and `REST_OF_SEARCH` only.
