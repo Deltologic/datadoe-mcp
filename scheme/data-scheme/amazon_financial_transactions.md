@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-Seller Central finances transactions, one latest stored row per transaction id on a DataDoe connection. A hold and its release stay as separate rows when Amazon gives them separate ids. total_amount is the signed total Amazon sent, once per row, in the reported currency. Summing every row counts a hold and its release twice and mixes Transfers with sales. For a deferred forecast, use is_outstanding_deferred = TRUE, group by currency, and keep rows with an empty expected_release_at or total_amount. posted_at is the UTC posting time of this transaction id. date is that instant as a marketplace-local calendar date, with America/Los_Angeles for the US and Canada, and Export from and to filters use date. expected_release_at is the maturity time Amazon reported while the transaction is deferred. It can change and is not a bank deposit time. is_outstanding_deferred is true only for a stored DEFERRED status with no stored release. The first finances load reads 370 one-day posted windows, the daily load reads 8 one-day windows, and the 10am and 4pm loads read 2 posted days in the marketplace time zone. Those are start times, not a promise of when the row appears. Deferred rows outside those windows can keep an old status, reason, or maturity time. A later release row can clear a known hold. This table does not list every current hold at Amazon. Sums skip empty amounts.
+Seller Central finances transactions, one latest stored row per transaction id on a DataDoe connection. A hold and its release stay as separate rows when Amazon gives them separate ids. total_amount is the signed total Amazon sent, once per row, in the reported currency. Summing every row counts a hold and its release twice and mixes Transfers with sales. For a deferred forecast, use is_outstanding_deferred = TRUE, group by currency, and keep rows with an empty expected_release_at or total_amount. posted_at is the UTC posting time of this transaction id. date is that instant as a marketplace-local calendar date, with America/Los_Angeles for the US and Canada, and Export from and to filters use date. expected_release_at is the maturity time Amazon reported while the transaction is deferred. It can change and is not a bank deposit time. is_outstanding_deferred is true only for a stored DEFERRED status with no stored release. The first finances load reads 370 one-day posted windows, the daily load reads 8 one-day windows, and the 10am and 4pm loads read 2 posted days in the marketplace time zone. Those are start times, not a promise of when the row appears. Deferred rows outside those windows can keep an old status, reason, or maturity time. A later release row can clear a known hold. This table does not list every current hold at Amazon. Sums skip empty amounts. For example, read adjustment_event_id for the adjustment event on this transaction and seller_removal_order_id for the removal order reference supplied by the seller.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `3f67a61127b23010777ff4b6656c02b498fe168fca652c6aa736540b269aa70e`
@@ -32,7 +32,7 @@ Seller Central finances transactions, one latest stored row per transaction id o
 - finances
 - transaction
 
-## Columns (34)
+## Columns (36)
 
 - `seller_or_vendor_id` (`TEXT`, nullable) — Public DataDoe account id for MCP, API, and Export account selection. Empty when the connection context cannot be resolved.
 - `seller_or_vendor_name` (`TEXT`, nullable) — Display name of the DataDoe account. Empty when the context cannot be resolved.
@@ -40,7 +40,7 @@ Seller Central finances transactions, one latest stored row per transaction id o
 - `marketplace_id` (`TEXT`, nullable) — Amazon marketplace id stored for this transaction. The view does not change the collector attribution.
 - `marketplace_country_code` (`TEXT`, nullable) — ISO country code from marketplace_id.
 - `marketplace_country_name` (`TEXT`, nullable) — Country name from marketplace_id.
-- `transaction_id` (`TEXT`, required) — Amazon transaction id. One row is the latest stored copy of this id on the connection.
+- `transaction_id` (`TEXT`, required) — Amazon transaction id. One row is the latest stored copy of this id for the Organization, Store, and connection.
 - `transaction_type` (`TEXT`, nullable) — Amazon transaction type, including Transfer and types Amazon adds later. Blank becomes empty.
 - `transaction_status` (`TEXT`, nullable) — Amazon status, including DEFERRED, RELEASED, DEFERRED_RELEASED, and later values. Blank stays empty. A missing status is not treated as RELEASED.
 - `posted_at` (`DATE`, nullable) — UTC time Amazon posted this transaction id. This is not the order date, the expected release time, or the bank deposit time.
@@ -53,13 +53,15 @@ Seller Central finances transactions, one latest stored row per transaction id o
 - `expected_release_at` (`DATE`, nullable) — maturityDate from the only DeferredContext, as a UTC instant. Empty when there is not exactly one context, or when the timestamp cannot be parsed. Amazon can change this time. It is not confirmation that the money was released or deposited.
 - `deferred_contexts` (`JSON`, required) — DeferredContext entries from the transaction, with contextType, deferralReason, and maturityDate only. Duplicate entries are removed. An invalid maturityDate string is kept here. The array is empty when there is no DeferredContext.
 - `deferred_context_count` (`NUMBER`, required) — Number of distinct DeferredContext entries. Zero when there are none. Use this to see when deferral_reason and expected_release_at were left empty because the contexts disagree.
-- `related_identifiers` (`JSON`, required) — Related financial identifiers limited to the documented names and their values. The array is empty when there are none.
+- `related_identifiers` (`JSON`, required) — Related financial identifiers limited to the documented names and their values, including ADJUSTMENT_EVENT_ID and SELLER_REMOVAL_ORDER_ID. Conflicting values stay in the array. The array is empty when there are none.
 - `amazon_order_id` (`TEXT`, nullable) — ORDER_ID. Empty when the value is missing or more than one distinct value is stored.
 - `shipment_id` (`TEXT`, nullable) — SHIPMENT_ID. Empty when the value is missing or more than one distinct value is stored.
 - `financial_event_group_id` (`TEXT`, nullable) — FINANCIAL_EVENT_GROUP_ID. Empty when the value is missing or more than one distinct value is stored.
 - `settlement_id` (`TEXT`, nullable) — SETTLEMENT_ID. Empty when the value is missing or more than one distinct value is stored.
 - `refund_id` (`TEXT`, nullable) — REFUND_ID. Empty when the value is missing or more than one distinct value is stored.
-- `invoice_id` (`TEXT`, nullable) — INVOICE_ID. Empty when the value is missing or more than one distinct value is stored.
+- `invoice_id` (`TEXT`, nullable) — Transaction INVOICE_ID. An invoice identifier on a transaction item stays on that item. Empty when the value is missing or more than one distinct value is stored.
+- `adjustment_event_id` (`TEXT`, nullable) — ADJUSTMENT_EVENT_ID for the adjustment event on this transaction. Empty when the value is missing or more than one distinct value is stored.
+- `seller_removal_order_id` (`TEXT`, nullable) — SELLER_REMOVAL_ORDER_ID is the removal order reference supplied by the seller. Leading zeros and punctuation stay as Amazon sent them. Empty when the value is missing or more than one distinct value is stored.
 - `disbursement_id` (`TEXT`, nullable) — DISBURSEMENT_ID. Empty when the value is missing or more than one distinct value is stored.
 - `transfer_id` (`TEXT`, nullable) — TRANSFER_ID. Empty when the value is missing or more than one distinct value is stored.
 - `deferred_transaction_id` (`TEXT`, nullable) — DEFERRED_TRANSACTION_ID of the linked hold. Empty when the value is missing or more than one distinct value is stored.
