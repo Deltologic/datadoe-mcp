@@ -34,7 +34,7 @@ Daily FBA reimbursements with historical data.
 - `warehouse_country` (`TEXT`, nullable) — Warehouse or fulfillment center country (ISO code, GB for the United Kingdom) when the report has one. It is not the sales marketplace.
 - `source_connection_id` (`TEXT`, required, BigQuery only) — Connection whose report copy holds the row. A regional report is the same for every marketplace of a seller account and one copy is shown per account, so this can be another marketplace connection of the account, including a deleted one while the account still has a connected marketplace. — available in BigQuery only — cannot be requested in exports / MCP `exports_create`
 - `date` (`DATE`, required)
-- `approval_date` (`DATE`, required)
+- `approval_date` (`DATE`, nullable) — UTC calendar date of the time Amazon approved the reimbursement. Null when Amazon sends no approval time.
 - `reimbursement_id` (`TEXT`, required)
 - `case_id` (`TEXT`, required)
 - `amazon_order_id` (`TEXT`, required)
