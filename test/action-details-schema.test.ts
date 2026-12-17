@@ -51,6 +51,31 @@ test('should return a null item limit when every call counts as one item', () =>
     assert.equal(data.docsPageName, 'Action types: Amazon Ads Campaign management');
 });
 
+test('should advertise read, add and clear for both Sponsored Display exclusion lists', () => {
+    // given
+    const inventory = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+
+    // when / then
+    for (const resource of ['DOMAIN', 'APP']) {
+        for (const operation of ['FIND', 'ADD', 'CLEAR']) {
+            const type = `AMAZON_ADS_SD_${resource}_LIST_${operation}`;
+            assert.ok(details?.inputSchema?.properties?.type?.enum?.includes(type), type);
+            const data = dataOf(type);
+            assert.equal(data.type, type);
+            assert.deepEqual(data.group, {
+                id: 'ads-sd-brand-safety',
+                label: 'Sponsored Display brand safety'
+            });
+        }
+    }
+});
+
 test('should return schemas for both advertised External Fulfillment return Actions', () => {
     const inventory = JSON.parse(
         readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')

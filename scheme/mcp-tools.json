@@ -2324,7 +2324,13 @@
               "AMAZON_ADS_PRODUCT_METADATA_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-              "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ]
           }
         },
@@ -2850,7 +2856,13 @@
               "AMAZON_ADS_PRODUCT_METADATA_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-              "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3404,7 +3416,13 @@
                 "AMAZON_ADS_PRODUCT_METADATA_FIND",
                 "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
                 "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-                "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+                "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+                "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+                "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+                "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+                "AMAZON_ADS_SD_APP_LIST_FIND",
+                "AMAZON_ADS_SD_APP_LIST_ADD",
+                "AMAZON_ADS_SD_APP_LIST_CLEAR"
               ]
             }
           },
