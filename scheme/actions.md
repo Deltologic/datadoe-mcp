@@ -2316,6 +2316,18 @@ In a manual Sponsored Products campaign, keep positive keyword targets and posit
 
 To add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`.
 
+#### Guide: Campaigns with several audience bid boosts
+
+A US Sponsored Products campaign can have several audience bid boosts, for example boosts added in the Amazon Ads console. `AMAZON_ADS_CAMPAIGNS_UPDATE` sets one boost per campaign. An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from such a campaign.
+
+Before DataDoe sends one of these updates, it reads the campaign's current boosts. If the campaign has two or more and the update does not keep every one, DataDoe does not send that item. The item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`, and the error lists the current boosts. Make that change in the Amazon Ads console. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
+
+Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
+
+If DataDoe cannot read the campaign or its current boosts, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
+
+After an update, DataDoe checks Amazon's response for the boosts that the campaign had before the update and should keep. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. If a boost is missing, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_LOST`, even though Amazon applied all or part of the update. The error lists the missing boosts, so you can add them again in the Amazon Ads console. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
+
 #### Guide: Sponsored Products ROAS targets
 
 Use `roasTarget` on `AMAZON_ADS_CAMPAIGNS_UPDATE` to set the return on ad spend target for a Sponsored Products campaign. The value is a ratio, so `2.2` stays `2.2`. Do not put this target in `kpi` or `kpiValue`.
