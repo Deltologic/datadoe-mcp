@@ -129,7 +129,7 @@ test('should return schemas for every advertised Amazon AWD Action', () => {
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 18);
+    assert.equal(studioTools.length, 19);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
     }
@@ -148,6 +148,15 @@ test('should mark the Flow webhook tools that send results to external URLs', ()
         assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
         assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
     }
+});
+
+test('should require an input variant and describe the separate output tool', () => {
+    const execute = tools.tools.find(tool => tool.name === 'studio_solutions_execute');
+    const output = tools.tools.find(tool => tool.name === 'studio_executions_output_get');
+    assert.ok(execute?.inputSchema?.required?.includes('inputVariant'));
+    assert.ok(execute?.inputSchema?.required?.includes('input'));
+    assert.deepEqual(output?.inputSchema?.required, ['executionId']);
+    assert.ok(output?.inputSchema?.properties?.offset);
 });
 
 test('should describe Studio log pagination and Organization-wide execution filters', () => {

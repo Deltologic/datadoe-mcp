@@ -393,7 +393,7 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_get` | Studio | Returns whether DataDoe Studio is available for the Organization. |
 | `studio_solutions_create` | Studio | Asks DataDoe Studio to create a solution and returns a job. |
 | `studio_solutions_list` | Studio | Lists Studio solutions, with type, status, trigger and whether they are paused. |
-| `studio_solutions_get` | Studio | Returns one Studio solution, including its input and output schema. |
+| `studio_solutions_get` | Studio | Returns one Studio solution, including its paths and which can run on a schedule. |
 | `studio_solutions_configure` | Studio | Pauses or resumes a solution, or changes its trigger or schedule. |
 | `studio_solutions_update` | Studio | Asks DataDoe Studio to change an active solution and returns a job. |
 | `studio_solutions_delete` | Studio | Deletes a Studio solution and returns a job. |
@@ -401,7 +401,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_jobs_answer` | Studio | Answers a pending build question and lets the same job continue. |
 | `studio_jobs_cancel` | Studio | Cancels an open create or update job before Studio commits its changes. |
 | `studio_solutions_execute` | Studio | Runs an active Flow that has its MCP trigger turned on. Agents cannot be run yet. |
-| `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
+| `studio_executions_get` | Studio | Returns a Studio execution with its input, status and timing. |
+| `studio_executions_output_get` | Studio | Reads the output of a completed Flow in chunks. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
 | `studio_webhooks_list` | Studio | Lists the webhooks of a Flow, with their status and latest delivery. |
