@@ -13029,7 +13029,8 @@
                       "HTTP_REQUEST",
                       "MCP",
                       "SCHEDULE",
-                      "APP"
+                      "APP",
+                      "WEBHOOK"
                     ]
                   },
                   "status": {
@@ -13440,7 +13441,7 @@
     {
       "name": "studio_executions_list",
       "title": "List Studio executions",
-      "description": "Lists DataDoe Studio executions of this Organization's Flows and Agents, newest first. Filter by solutionId, solutionType (FLOW or AGENT), status (for example FAILED and TIMED_OUT to find failed runs), trigger (HTTP_REQUEST, MCP, SCHEDULE or APP) and queue time (queuedFrom, queuedTo in UTC ISO 8601). Filters combine with AND. Use page and pageSize. pageSize is 25 by default and at most 100.",
+      "description": "Lists DataDoe Studio executions of this Organization's Flows and Agents, newest first. Filter by solutionId, solutionType (FLOW or AGENT), status (for example FAILED and TIMED_OUT to find failed runs), trigger (HTTP_REQUEST, MCP, SCHEDULE, APP or WEBHOOK) and queue time (queuedFrom, queuedTo in UTC ISO 8601). Filters combine with AND. Use page and pageSize. pageSize is 25 by default and at most 100.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -13487,7 +13488,8 @@
                 "HTTP_REQUEST",
                 "MCP",
                 "SCHEDULE",
-                "APP"
+                "APP",
+                "WEBHOOK"
               ]
             }
           },
@@ -13573,7 +13575,8 @@
                             "HTTP_REQUEST",
                             "MCP",
                             "SCHEDULE",
-                            "APP"
+                            "APP",
+                            "WEBHOOK"
                           ]
                         },
                         "status": {
@@ -13938,7 +13941,8 @@
                               "HTTP_REQUEST",
                               "MCP",
                               "SCHEDULE",
-                              "APP"
+                              "APP",
+                              "WEBHOOK"
                             ]
                           }
                         },
@@ -14113,7 +14117,7 @@
     {
       "name": "studio_webhooks_create",
       "title": "Create Flow webhook",
-      "description": "Adds a webhook to an active DataDoe Studio Flow. When an execution finishes, DataDoe sends a POST with a JSON body to url: result (COMPLETED, FAILED, TIMED_OUT or CANCELED), detailsUrl, output and error. Set triggers to the ways of starting the Flow to report: HTTP_REQUEST, MCP, SCHEDULE and APP, in any combination. Leave it out to report all executions. The URL must use HTTPS and a public domain name. Add secretHeader so the receiver can check requests. Each delivered request costs 0.05 AI Token. A Flow can have up to 5 webhooks.",
+      "description": "Adds a webhook to an active DataDoe Studio Flow. When an execution finishes, DataDoe sends a POST with a JSON body to url: result (COMPLETED, FAILED, TIMED_OUT or CANCELED), detailsUrl, output and error. Set triggers to the ways of starting the Flow to report: HTTP_REQUEST, MCP, SCHEDULE, APP and WEBHOOK, in any combination. Leave it out to report all executions. The URL must use HTTPS and a public domain name. Add secretHeader so the receiver can check requests. Each delivered request costs 0.05 AI Token. A Flow can have up to 5 webhooks.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -14133,7 +14137,8 @@
               "HTTP_REQUEST",
               "MCP",
               "SCHEDULE",
-              "APP"
+              "APP",
+              "WEBHOOK"
             ],
             "minItems": 1,
             "type": "array",
@@ -14143,10 +14148,11 @@
                 "HTTP_REQUEST",
                 "MCP",
                 "SCHEDULE",
-                "APP"
+                "APP",
+                "WEBHOOK"
               ]
             },
-            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule or a Studio App. Combine any of them."
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule, a Studio App or a webhook trigger (WEBHOOK). Combine any of them."
           },
           "secretHeader": {
             "type": "object",
@@ -14225,7 +14231,8 @@
                         "HTTP_REQUEST",
                         "MCP",
                         "SCHEDULE",
-                        "APP"
+                        "APP",
+                        "WEBHOOK"
                       ]
                     }
                   },
@@ -14408,10 +14415,11 @@
                 "HTTP_REQUEST",
                 "MCP",
                 "SCHEDULE",
-                "APP"
+                "APP",
+                "WEBHOOK"
               ]
             },
-            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule or a Studio App. Combine any of them."
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule, a Studio App or a webhook trigger (WEBHOOK). Combine any of them."
           },
           "secretHeader": {
             "anyOf": [
@@ -14498,7 +14506,8 @@
                         "HTTP_REQUEST",
                         "MCP",
                         "SCHEDULE",
-                        "APP"
+                        "APP",
+                        "WEBHOOK"
                       ]
                     }
                   },
@@ -14715,6 +14724,271 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhook_triggers_list",
+      "title": "List Flow webhook triggers",
+      "description": "Lists the webhook triggers of a DataDoe Studio Flow by solutionId: key, name, Business message types, filters, sellers and vendors, status and the last delivery. Each trigger starts the Flow's webhook path with up to 100 messages and costs 0.05 AI Token per message. The Flow's code declares its triggers, so change them by updating the Flow. Pause or resume them in DataDoe Studio.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "solutionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "The trigger key in the Flow code. The webhook path input names it."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "messageTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "filters": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "messageType": {
+                                "type": "string"
+                              },
+                              "filters": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "messageType",
+                              "filters"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "sellersAndVendors": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "ALL"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            }
+                          ],
+                          "description": "The sellers and vendors whose messages start the Flow."
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE",
+                            "PAUSED"
+                          ]
+                        },
+                        "pauseReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "MANUAL",
+                                "NO_TOKENS",
+                                "DELIVERY_FAILED",
+                                "ACCESS_REVOKED"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why the trigger is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered messages until heldUntil."
+                        },
+                        "heldUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastDelivery": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "deliveredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "result": {
+                                  "type": "string",
+                                  "enum": [
+                                    "SUCCESS",
+                                    "FAILURE",
+                                    "CANCELED",
+                                    "BLOCKED_NO_TOKENS"
+                                  ]
+                                },
+                                "httpStatusCode": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "deliveredAt",
+                                "result",
+                                "httpStatusCode"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "solutionId",
+                        "key",
+                        "name",
+                        "messageTypes",
+                        "filters",
+                        "sellersAndVendors",
+                        "status",
+                        "pauseReason",
+                        "heldUntil",
+                        "lastDelivery",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "maxTriggers": {
+                        "type": "number",
+                        "const": 5
+                      },
+                      "tokenCostPerMessage": {
+                        "type": "number",
+                        "description": "AI Tokens charged per message that starts the Flow."
+                      }
+                    },
+                    "required": [
+                      "maxTriggers",
+                      "tokenCostPerMessage"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Flow webhook triggers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false
       },
       "execution": {
