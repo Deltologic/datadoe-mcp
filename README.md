@@ -336,8 +336,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `datadoe_user_docs_table_of_contents_get` | Docs | Lists the pages of the DataDoe documentation. |
 | `datadoe_user_docs_page_get` | Docs | Returns one DataDoe documentation page. |
 | `organization_and_subscription_details_get` | Account | Returns your Organization, plan, billing health and AI Token balances. |
-| `sellers_and_vendors_list` | Accounts | Lists the Amazon Sellers and Vendors connected to DataDoe. |
-| `sellers_and_vendors_get` | Accounts | Returns one Seller or Vendor, including whether you need to reconnect it. |
+| `sellers_and_vendors_list` | Accounts | Lists the Amazon Sellers and Vendors connected to DataDoe, including whether AMC is ready for each. |
+| `sellers_and_vendors_get` | Accounts | Returns one Seller or Vendor, including whether you need to reconnect it and whether AMC is ready. |
 | `sellers_and_vendors_rename` | Accounts | Renames a Seller or Vendor. |
 | `sellers_and_vendors_invitation_create` | Accounts | Creates a link to connect a new Amazon account or reconnect one. |
 | `sellers_and_vendors_invitations_get` | Accounts | Lists pending invitations or returns one invitation. |
