@@ -173,3 +173,28 @@ test('should describe the first blocked account on a live write', () => {
     );
     assert.doesNotMatch(actionsStart.description, /The rejection names each account/);
 });
+
+test('should publish the DSP queries and separate proposed deal removal limits', () => {
+    // given
+    const entries = [
+        ['PROPOSAL_DESTINATIONS_FIND', null],
+        ['PROPOSALS_FIND', null],
+        ['PROPOSED_DEALS_FIND', null],
+        ['PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND', null],
+        ['PROPOSED_DEALS_REMOVE', 10],
+        ['PROPOSED_DEAL_REVISIONS_REMOVE', 15]
+    ] as const;
+
+    // when / then
+    for (const [suffix, limit] of entries) {
+        const type = `AMAZON_ADS_DSP_SUPPLIER_${suffix}`;
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.equal(data.maxItems, limit);
+        assert.deepEqual(data.group, { id: 'ads-dsp-proposals', label: 'DSP supplier proposals' });
+        for (const name of ['actions_details_schema_get', 'actions_start']) {
+            const tool = tools.tools.find(candidate => candidate.name === name);
+            assert.ok(JSON.stringify(tool?.inputSchema).includes(type), type);
+        }
+    }
+});
