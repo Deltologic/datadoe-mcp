@@ -4,14 +4,21 @@ import test from 'node:test';
 
 import { callTool } from '../src/index.ts';
 
+interface ToolSchema {
+    readonly description?: string;
+    readonly maximum?: number;
+    readonly properties?: Readonly<Record<string, ToolSchema>>;
+    readonly items?: ToolSchema;
+    readonly anyOf?: readonly ToolSchema[];
+    readonly required?: readonly string[];
+}
+
 const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
     tools: readonly {
         name: string;
         description?: string;
-        inputSchema?: {
-            properties?: Record<string, { maximum?: number }>;
-            required?: readonly string[];
-        };
+        inputSchema?: ToolSchema;
+        outputSchema?: ToolSchema;
         annotations?: { openWorldHint?: boolean; readOnlyHint?: boolean };
     }[];
 };
@@ -129,7 +136,7 @@ test('should return schemas for every advertised Amazon AWD Action', () => {
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 18);
+    assert.equal(studioTools.length, 19);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
     }
@@ -148,6 +155,30 @@ test('should mark the Flow webhook tools that send results to external URLs', ()
         assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
         assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
     }
+});
+
+test('should publish path schemas and explain how to execute and read a Flow', () => {
+    // given
+    const solution = tools.tools.find(tool => tool.name === 'studio_solutions_get');
+    const execute = tools.tools.find(tool => tool.name === 'studio_solutions_execute');
+    const status = tools.tools.find(tool => tool.name === 'studio_executions_get');
+    const output = tools.tools.find(tool => tool.name === 'studio_executions_output_get');
+
+    // when
+    const solutionSchema = solution?.outputSchema?.properties?.data?.anyOf?.[0];
+    const pathFields = solutionSchema?.properties?.paths?.items?.required;
+
+    // then
+    assert.ok(pathFields?.includes('inputSchema'));
+    assert.ok(pathFields?.includes('outputSchema'));
+    assert.ok(execute?.inputSchema?.required?.includes('inputVariant'));
+    assert.ok(execute?.inputSchema?.required?.includes('input'));
+    assert.match(execute?.inputSchema?.properties?.inputVariant?.description ?? '', /studio_solutions_get/);
+    assert.match(execute?.inputSchema?.properties?.input?.description ?? '', /input schema/);
+    assert.match(execute?.description ?? '', /studio_executions_output_get/);
+    assert.match(status?.description ?? '', /studio_executions_output_get/);
+    assert.deepEqual(output?.inputSchema?.required, ['executionId']);
+    assert.ok(output?.inputSchema?.properties?.offset);
 });
 
 test('should describe Studio log pagination and Organization-wide execution filters', () => {
