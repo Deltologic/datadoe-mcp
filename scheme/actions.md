@@ -2283,7 +2283,7 @@ Set the bid optimization of a Sponsored Display ad group with `optimization.goal
 
 #### Guide: Mixed ad products in add, update, and remove actions
 
-Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, if an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item.
+Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, `adProduct` is optional. If an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, DataDoe checks a supplied `adProduct` against the campaign before writing. If they differ, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. Update and remove results list each item with its index in the request, in request order. A failed update or remove still lists `success`, `partialSuccess` and `error` when DataDoe has item results. An item error with code `EXECUTION_ERROR` means that DataDoe has no result from Amazon for that item, for example after throttling or a timeout. Amazon may still have applied it. If the action sent only one request and it failed this way, the result has only the action error `code` and `message`. In both cases, DataDoe cannot tell whether the items changed. Check them with the matching find action, such as `AMAZON_ADS_CAMPAIGNS_FIND`, before you retry them.
 
 #### Guide: Review Requests campaigns
 
@@ -2328,13 +2328,51 @@ If DataDoe cannot read the campaign or its current boosts, the item fails with `
 
 After an update, DataDoe checks Amazon's response for the boosts that the campaign had before the update and should keep. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. If a boost is missing, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_LOST`, even though Amazon applied all or part of the update. The error lists the missing boosts, so you can add them again in the Amazon Ads console. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
 
+#### Guide: Campaign updates
+
+Every item of `AMAZON_ADS_CAMPAIGNS_UPDATE` needs `campaignId`. Send only the fields you want to change, such as `state`, `name`, `budgets`, or bid settings.
+
+`adProduct` is optional. When you leave it out, DataDoe looks up the campaign's ad product by `campaignId`. When you send it, it must be the campaign's current ad product. DataDoe uses it to route the update and checks it against the campaign before writing. If it differs, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, with or without `adProduct`, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. A campaign's ad product cannot change.
+
+You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `marketplaceScope`, and `salesChannel` when you create a campaign. An update cannot change them. To change them, create a new campaign.
+
+Some update fields have conditions:
+
+- `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
+- `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands, with one audience per campaign
+- a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal
+- `endDateTime: null` removes the end date
+
+You cannot set or change `ENGAGEMENT`. On a US Review Requests campaign, a goal change fails only that item with `REVIEW_REQUESTS_RESTRICTED`, and the other campaigns are still updated. An item can list more than one error, such as `AD_PRODUCT_CONFLICT` and `REVIEW_REQUESTS_RESTRICTED`. If an item fails with `EXECUTION_ERROR`, or the update fails with only an action error, Amazon may still have applied the change. Check those campaigns with `AMAZON_ADS_CAMPAIGNS_FIND` before you retry. For ROAS targets, see Sponsored Products ROAS targets.
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGNS_UPDATE",
+    "sellerOrVendorId": "11111111-1111-4111-8111-111111111111",
+    "dryRun": true,
+    "details": {
+        "campaigns": [
+            {
+                "campaignId": "123456789012345",
+                "adProduct": "SPONSORED_PRODUCTS",
+                "state": "PAUSED"
+            },
+            {
+                "campaignId": "234567890123456",
+                "name": "Brand defense"
+            }
+        ]
+    }
+}
+```
+
 #### Guide: Sponsored Products ROAS targets
 
 Use `roasTarget` on `AMAZON_ADS_CAMPAIGNS_UPDATE` to set the return on ad spend target for a Sponsored Products campaign. The value is a ratio, so `2.2` stays `2.2`. Do not put this target in `kpi` or `kpiValue`.
 
 Leave `roasTarget` out to keep the current target. DataDoe rejects null, zero, negative, and non-numeric values. You cannot clear a target.
 
-Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. Send `adProduct: "SPONSORED_PRODUCTS"` only together with `roasTarget`. An update without `roasTarget` still rejects `adProduct`.
+Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. `adProduct` is optional. DataDoe rejects a target when `adProduct` names another ad product or when the campaign is not a Sponsored Products campaign.
 
 If Amazon reports that the campaign is not eligible, the Action returns Amazon's reason and leaves the bid strategy unchanged. `dryRun: true` does not call Amazon.
 
