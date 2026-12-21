@@ -13478,7 +13478,7 @@
             }
           },
           "trigger": {
-            "description": "Only these triggers: HTTP_REQUEST, MCP or SCHEDULE.",
+            "description": "Only these triggers: HTTP_REQUEST, MCP, SCHEDULE, APP, WEBHOOK.",
             "minItems": 1,
             "maxItems": 10,
             "type": "array",
