@@ -366,7 +366,7 @@
         {
           "id": "manage-communication-contacts-and-preferences-amazon-open-beta",
           "title": "Manage communication contacts and preferences (Amazon open beta)",
-          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 44 IANA zones; zones such as `Europe/Warsaw` or `Europe/Berlin` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
+          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones outside that list are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
         }
       ]
     },
@@ -50513,10 +50513,14 @@
                   "type": "boolean"
                 },
                 "timeZone": {
-                  "description": "IANA time zone from Amazon's list of 44 values. Zones outside the list, such as Europe/Berlin or Europe/Warsaw, are rejected.",
+                  "description": "IANA time zone from Amazon's list of 59 values. Zones outside the list are rejected.",
                   "type": "string",
                   "enum": [
+                    "Africa/Cairo",
+                    "Africa/Johannesburg",
+                    "Africa/Lagos",
                     "America/Anchorage",
+                    "America/Argentina/Buenos_Aires",
                     "America/Caracas",
                     "America/Chicago",
                     "America/Denver",
@@ -50526,12 +50530,15 @@
                     "America/New_York",
                     "America/Sao_Paulo",
                     "America/St_Johns",
+                    "America/Toronto",
+                    "America/Vancouver",
                     "Asia/Almaty",
                     "Asia/Baghdad",
                     "Asia/Bangkok",
                     "Asia/Dubai",
                     "Asia/Hong_Kong",
                     "Asia/Kabul",
+                    "Asia/Karachi",
                     "Asia/Kathmandu",
                     "Asia/Kolkata",
                     "Asia/Magadan",
@@ -50549,10 +50556,18 @@
                     "Australia/Sydney",
                     "EET",
                     "Europe/Amsterdam",
+                    "Europe/Athens",
+                    "Europe/Berlin",
+                    "Europe/Brussels",
+                    "Europe/Dublin",
                     "Europe/Istanbul",
                     "Europe/London",
+                    "Europe/Madrid",
+                    "Europe/Moscow",
                     "Europe/Paris",
+                    "Europe/Rome",
                     "Europe/Stockholm",
+                    "Europe/Warsaw",
                     "Indian/Cocos",
                     "Pacific/Auckland",
                     "Pacific/Fiji",
