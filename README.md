@@ -409,6 +409,7 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_webhooks_create` | Studio | Adds a webhook that sends each Flow result to a URL. Each delivered request costs AI Tokens. |
 | `studio_webhooks_update` | Studio | Changes a Flow webhook's URL, secret or reported triggers, or pauses or resumes it. |
 | `studio_webhooks_delete` | Studio | Deletes a Flow webhook. |
+| `studio_webhook_triggers_list` | Studio | Lists the webhook triggers of a Flow, with their status and latest delivery. Change them by updating the Flow. |
 | `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
 | `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
