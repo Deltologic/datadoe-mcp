@@ -407,6 +407,19 @@
       ]
     },
     {
+      "id": "ads-dsp-proposals",
+      "label": "DSP supplier proposals",
+      "platform": "AMAZON_ADS",
+      "description": "Inspect proposals, proposed deals and history. Cancel an eligible Amazon Media draft or discard its pending revision.",
+      "guides": [
+        {
+          "id": "dsp-proposal-management",
+          "title": "Review and remove DSP drafts",
+          "markdown": "An admin must confirm the regional manager in account settings. Reads require inventory_view. Changes also require inventory_edit.\nStart with AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND using {}. Use AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND with {\"statusFilter\":{\"include\":[\"DRAFT\"]}} or AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND with {\"supplierProposalIdFilter\":{\"include\":[\"123\"]}}. Keep filters and sort unchanged when paging.\nFor AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND send {\"supplierProposalDestinationIdFilter\":{\"include\":[\"1\"]},\"supplierProposedDealIdFilter\":{\"include\":[\"42\"]}}. History supports Amazon Media, Publisher Cloud and Publisher Direct.\nAMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE cancels up to 10 unpublished drafts. AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE discards up to 15 pending revisions and restores approved terms. Both are Amazon Media only. Send {\"supplierProposedDealIds\":[\"42\"]} with dryRun true in the envelope. Show every deal, parent, version, status and effect to the user. After explicit confirmation, send the same details with dryRun false and the returned confirmationKey as idempotencyKey. Check each outcome and refreshed parent dates. Never resubmit an uncertain change."
+        }
+      ]
+    },
+    {
       "id": "ads-sd-brand-safety",
       "label": "Sponsored Display brand safety",
       "platform": "AMAZON_ADS",
@@ -52080,6 +52093,965 @@
         },
         "required": [
           "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND",
+      "label": "Find DSP proposal destinations",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "List manager destinations. This list cannot establish advertiser ownership. Requires inventory_view. Keep filters unchanged with nextToken.",
+      "result": "supplierProposalDestinations with IDs, names, descriptions, countries and totalResults, plus a signed nextToken when more rows exist.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "supplierProposalDestinationIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "supplierProposalDestinationNameFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "sort": {
+            "minItems": 1,
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "const": "supplierProposalDestinationName"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "direction"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND",
+      "label": "Find DSP supplier proposals",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "List only proposals assigned to the mapped advertiser. Requires inventory_view. Keep filters unchanged with nextToken.",
+      "result": "supplierProposals with IDs, status, state, versions, dates, notes and deal IDs, plus a signed nextToken when more rows exist.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "supplierProposalIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "supplierProposalDestinationIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "countriesFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KP",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    "NO",
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "OTHER",
+                    "OTHER_EEA",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW",
+                    "ZZ"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "nameFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "statusFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "CANCELLED",
+                    "COUNTER_DRAFT",
+                    "DRAFT",
+                    "PENDING",
+                    "REJECTED",
+                    "REVIEWED",
+                    "REVIEWED_PARTIAL",
+                    "SUPPLIER_REVIEWED"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "startDateTimeFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "endDateTimeFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "sort": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "countries",
+                    "endDateTime",
+                    "lastUpdatedDateTime",
+                    "name",
+                    "startDateTime",
+                    "status",
+                    "supplierProposalId"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "direction"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND",
+      "label": "Find DSP proposed deals",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Find current deal terms for the mapped advertiser, including cancelled deals. Requires inventory_view. Keep filters unchanged with nextToken.",
+      "result": "supplierProposedDeals including cancelled rows, dealStatus, state, pricing, terms, targeting and forecast, plus a signed nextToken when more rows exist.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "default": 10,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "supplierProposedDealIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "supplierProposalIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "advertisingDealIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "externalDealIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "supplierProposalDestinationIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "dealTypeFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "PREFERRED",
+                    "PRIVATE_AUCTION",
+                    "PROGRAMMATIC_GUARANTEED",
+                    "SHARE_OF_VOICE"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "dealStatusFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVED",
+                    "APPROVED_CURRENT",
+                    "APPROVED_PENDING_REGISTRATION",
+                    "CANCELLED",
+                    "COUNTER_DRAFT",
+                    "DRAFT",
+                    "DRAFT_REVISION",
+                    "ERROR",
+                    "PENDING",
+                    "REJECTED",
+                    "REJECTED_REVISED",
+                    "REVISED",
+                    "REVISION_APPROVED_PENDING_REGISTRATION",
+                    "SELLER_RESPONDED",
+                    "SUBMITTED",
+                    "SUBMITTED_REVISION",
+                    "SUBMITTED_TERMINATE",
+                    "TERMINATED",
+                    "TERMINATED_PENDING_REGISTRATION"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "dealNameFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "startDateTimeFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "endDateTimeFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "valueFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND",
+      "label": "Find DSP proposed deal history",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Select one proposed deal and one destination to inspect its versions. Requires inventory_view. Keep filters unchanged with nextToken.",
+      "result": "supplierProposedDealHistoricalVersions with parent, deal, approvals, terms and current pending draft indicator, plus a signed nextToken when more rows exist.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "supplierProposalDestinationIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "supplierProposedDealIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "supplierProposalDestinationIdFilter",
+          "supplierProposedDealIdFilter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE",
+      "label": "Cancel DSP proposed deals",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Cancel up to 10 DRAFT or CANCELLED Amazon Media deals without a publisher deal. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.",
+      "result": "Ordered outcomes with supplierProposedDeal and refreshed parent proposal dates.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "supplierProposedDealIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            }
+          }
+        },
+        "required": [
+          "supplierProposedDealIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE",
+      "label": "Discard DSP draft revisions",
+      "group": "ads-dsp-proposals",
+      "entity": "DSP supplier proposal",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 15,
+        "mcp": 15
+      },
+      "description": "Discard up to 15 Amazon Media DRAFT_REVISION changes with prior approval. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.",
+      "result": "Ordered outcomes with supplierProposedDealRevision and refreshed parent proposal dates.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "supplierProposedDealIds": {
+            "minItems": 1,
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            }
+          }
+        },
+        "required": [
+          "supplierProposedDealIds"
         ],
         "additionalProperties": false
       }
