@@ -418,6 +418,19 @@
           "markdown": "These Actions read and change the Sponsored Display exclusion lists on the selected Ads profile.\n\n- `AMAZON_ADS_SD_DOMAIN_LIST_FIND` and `AMAZON_ADS_SD_APP_LIST_FIND` read one list. The first read includes entries. Use `nextToken` or `changeId`, not both.\n- `AMAZON_ADS_SD_DOMAIN_LIST_ADD` accepts 1 to 200 domain names in the API and 1 to 50 in chat. Each name can be 250 characters. A creator tag blocks every tag of that creator. The add keeps existing entries.\n- `AMAZON_ADS_SD_APP_LIST_ADD` accepts 1 to 200 app ids in the API and 1 to 50 in chat. Amazon names that array `appId`.\n- A clear needs `confirmClear: true`. It removes every entry and keeps the list id. Clearing the domain list leaves the app list in place.\n- An empty add does not clear a list. DataDoe does not split a write or send it again to check a pending change.\n- Read the returned change id to follow PENDING, IN_PROGRESS, and the final status. A clear result lists only entries Amazon could not remove.\n\nDataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.\n\nUse FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check."
         }
       ]
+    },
+    {
+      "id": "ads-amc-custom-models",
+      "label": "AMC custom models",
+      "platform": "AMAZON_ADS",
+      "description": "Prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC. These Actions need a North American AWS Clean Rooms-backed AMC instance.",
+      "guides": [
+        {
+          "id": "amc-custom-models",
+          "title": "AMC custom models",
+          "markdown": "These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.\n\n- They need AMC enabled for the Seller or Vendor and a North American AWS Clean Rooms-backed instance. A READY binding alone is not enough.\n- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.\n- Writes return a resource id and status. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.\n- A dry run of a write previews scope, dependencies, compute, overwrite, and deletion. It does not send the request to Amazon.\n- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.\n\nSee [AMC custom models](/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models)."
+        }
+      ]
     }
   ],
   "actions": [
@@ -52318,6 +52331,1157 @@
         "required": [
           "appListId",
           "confirmClear"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_ML_INPUT_CHANNELS_FIND",
+      "label": "Find AMC ML input channels",
+      "group": "ads-amc-custom-models",
+      "entity": "ML input channels",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Read ML input channels for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send mlInputChannelId to retrieve one channel. Custom models need a North American AWS Clean Rooms-backed instance. A READY AMC binding alone is not enough.",
+      "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mlInputChannelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxResults": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_ML_INPUT_CHANNELS_ADD",
+      "label": "Create an AMC ML input channel",
+      "group": "ads-amc-custom-models",
+      "entity": "ML input channels",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "configuredModelAlgorithmAssociationArn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enforceUserLevelTargeting": {
+            "type": "boolean"
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timeWindowStart": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "timeWindowEnd": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "inputParameters": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "defaultValue": {
+                      "type": "string"
+                    },
+                    "columnType": {
+                      "type": "string",
+                      "enum": [
+                        "DIMENSION",
+                        "METRIC"
+                      ]
+                    },
+                    "dataType": {
+                      "type": "string",
+                      "enum": [
+                        "BINARY",
+                        "BOOLEAN",
+                        "BYTE",
+                        "CALENDAR_INTERVAL",
+                        "DATE",
+                        "DECIMAL",
+                        "DOUBLE",
+                        "FLOAT",
+                        "INTEGER",
+                        "LONG",
+                        "SHORT",
+                        "STRING",
+                        "TIMESTAMP"
+                      ]
+                    },
+                    "valueType": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "scalar": {
+                              "type": "object",
+                              "properties": {
+                                "dataType": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BINARY",
+                                    "BOOLEAN",
+                                    "BYTE",
+                                    "CALENDAR_INTERVAL",
+                                    "DATE",
+                                    "DECIMAL",
+                                    "DOUBLE",
+                                    "FLOAT",
+                                    "INTEGER",
+                                    "LONG",
+                                    "SHORT",
+                                    "STRING",
+                                    "TIMESTAMP"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "dataType"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "scalar"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "array": {
+                              "type": "object",
+                              "properties": {
+                                "elementDataType": {
+                                  "type": "string",
+                                  "enum": [
+                                    "BINARY",
+                                    "BOOLEAN",
+                                    "BYTE",
+                                    "CALENDAR_INTERVAL",
+                                    "DATE",
+                                    "DECIMAL",
+                                    "DOUBLE",
+                                    "FLOAT",
+                                    "INTEGER",
+                                    "LONG",
+                                    "SHORT",
+                                    "STRING",
+                                    "TIMESTAMP"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "elementDataType"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "array"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "parameterValues": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "parameterName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "stringValue": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "stringValue"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "integerValue": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "integerValue"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "decimalValue": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "decimalValue"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "booleanValue": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "booleanValue"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "stringArray": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "minItems": 1,
+                                  "maxItems": 2000,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "stringArray"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "integerArray": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "minItems": 1,
+                                  "maxItems": 2000,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "integerArray"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "decimalArray": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "minItems": 1,
+                                  "maxItems": 2000,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "decimalArray"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "parameterName",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "sql",
+              "timeWindowStart",
+              "timeWindowEnd"
+            ],
+            "additionalProperties": false
+          },
+          "outputFormat": {
+            "type": "string",
+            "enum": [
+              "CSV",
+              "PARQUET"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "enforceAggregationThresholds": {
+            "type": "boolean"
+          },
+          "clientToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "configuredModelAlgorithmAssociationArn",
+          "enforceUserLevelTargeting",
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_ML_INPUT_CHANNELS_REMOVE",
+      "label": "Delete an AMC ML input channel",
+      "group": "ads-amc-custom-models",
+      "entity": "ML input channels",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mlInputChannelId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "mlInputChannelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_TRAINED_MODELS_FIND",
+      "label": "Find AMC trained models",
+      "group": "ads-amc-custom-models",
+      "entity": "Trained models",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Read trained models for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelId to retrieve one model, including channel references, compute, audience and export eligibility, and expiry when Amazon supplies them.",
+      "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "trainedModelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxResults": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_TRAINED_MODELS_ADD",
+      "label": "Train an AMC custom model",
+      "group": "ads-amc-custom-models",
+      "entity": "Trained models",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "configuredModelAlgorithmAssociationArn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enforceUserLevelTargeting": {
+            "type": "boolean"
+          },
+          "resourceConfig": {
+            "type": "object",
+            "properties": {
+              "instanceType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instanceCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "volumeSizeInGB": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "instanceType",
+              "volumeSizeInGB"
+            ],
+            "additionalProperties": false
+          },
+          "mlInputChannels": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channelName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mlInputChannelId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "channelName",
+                "mlInputChannelId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "incrementalTrainingDataChannels": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channelName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "trainedModelId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "channelName",
+                "trainedModelId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hyperParameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "environment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "enforceAnonymizedResults": {
+            "type": "boolean"
+          },
+          "stoppingCondition": {
+            "type": "object",
+            "properties": {
+              "maxRuntimeInSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": {
+            "type": "string"
+          },
+          "clientToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "configuredModelAlgorithmAssociationArn",
+          "enforceUserLevelTargeting",
+          "resourceConfig",
+          "mlInputChannels"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_TRAINED_MODELS_REMOVE",
+      "label": "Delete an AMC trained model",
+      "group": "ads-amc-custom-models",
+      "entity": "Trained models",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "trainedModelId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "trainedModelId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_INFERENCE_JOBS_FIND",
+      "label": "Find AMC inference jobs",
+      "group": "ads-amc-custom-models",
+      "entity": "Inference jobs",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Read inference jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelInferenceJobId to retrieve one job, including model, channel, status, eligibility, and expiry.",
+      "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "trainedModelInferenceJobId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxResults": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_INFERENCE_JOBS_ADD",
+      "label": "Start an AMC inference job",
+      "group": "ads-amc-custom-models",
+      "entity": "Inference jobs",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trainedModelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mlInputChannelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enforceUserLevelTargeting": {
+            "type": "boolean"
+          },
+          "resourceConfig": {
+            "type": "object",
+            "properties": {
+              "instanceType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "instanceCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "instanceType"
+            ],
+            "additionalProperties": false
+          },
+          "configuredModelAlgorithmAssociationArn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "environment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "containerExecutionParameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "enforceAnonymizedResults": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "clientToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "trainedModelId",
+          "mlInputChannelId",
+          "enforceUserLevelTargeting",
+          "resourceConfig"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_INFERENCE_JOBS_REMOVE",
+      "label": "Delete an AMC inference job",
+      "group": "ads-amc-custom-models",
+      "entity": "Inference jobs",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "trainedModelInferenceJobId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "trainedModelInferenceJobId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_MODELED_DATASETS_FIND",
+      "label": "Find AMC modeled datasets",
+      "group": "ads-amc-custom-models",
+      "entity": "Modeled datasets",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Read modeled datasets for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetId to retrieve one dataset, including schema, name, description, and state.",
+      "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "modeledDatasetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxResults": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_MODELED_DATASETS_ADD",
+      "label": "Create an AMC modeled dataset",
+      "group": "ads-amc-custom-models",
+      "entity": "Modeled datasets",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Create one modeled dataset. Send name and schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "schema": {
+            "type": "object",
+            "properties": {
+              "tableColumns": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "columnName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "dataType": {
+                      "type": "string",
+                      "enum": [
+                        "BINARY",
+                        "BOOLEAN",
+                        "BYTE",
+                        "CALENDAR_INTERVAL",
+                        "DATE",
+                        "DECIMAL",
+                        "DOUBLE",
+                        "FLOAT",
+                        "INTEGER",
+                        "LONG",
+                        "SHORT",
+                        "STRING",
+                        "TIMESTAMP"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "columnName",
+                    "dataType"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "userIdColumnName": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "tableColumns",
+              "userIdColumnName"
+            ],
+            "additionalProperties": false
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "schema"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
+      "label": "Delete an AMC modeled dataset",
+      "group": "ads-amc-custom-models",
+      "entity": "Modeled datasets",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "modeledDatasetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "modeledDatasetId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
+      "label": "Find AMC modeled dataset upload jobs",
+      "group": "ads-amc-custom-models",
+      "entity": "Upload jobs",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Read modeled dataset upload jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetUploadJobId to retrieve one job, including dataset, source, strategy, estimated row count, and source expiry. Amazon has no delete operation for upload jobs.",
+      "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "modeledDatasetUploadJobId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxResults": {
+            "default": 25,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+      "label": "Upload model output into an AMC dataset",
+      "group": "ads-amc-custom-models",
+      "entity": "Upload jobs",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND to follow the job until it is ACTIVE or fails.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "modeledDatasetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "trainedModelDataSource": {
+                "type": "object",
+                "properties": {
+                  "trainedModelId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "trainedModelId"
+                ],
+                "additionalProperties": false
+              },
+              "inferenceJobDataSource": {
+                "type": "object",
+                "properties": {
+                  "trainedModelInferenceJobId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "trainedModelInferenceJobId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "updateStrategy": {
+            "type": "string",
+            "enum": [
+              "APPEND_TO_EXISTING_DATA",
+              "OVERWRITE_EXISTING_DATA"
+            ]
+          },
+          "clientToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "modeledDatasetId",
+          "source",
+          "updateStrategy"
         ],
         "additionalProperties": false
       }
