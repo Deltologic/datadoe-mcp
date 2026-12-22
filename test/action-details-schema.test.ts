@@ -84,6 +84,44 @@ test('should advertise read, add and clear for both Sponsored Display exclusion 
     }
 });
 
+test('should advertise the 14 AMC custom models Actions', () => {
+    // given
+    const inventory = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const types = [
+        'AMAZON_ADS_AMC_ML_INPUT_CHANNELS_FIND',
+        'AMAZON_ADS_AMC_ML_INPUT_CHANNELS_ADD',
+        'AMAZON_ADS_AMC_ML_INPUT_CHANNELS_REMOVE',
+        'AMAZON_ADS_AMC_TRAINED_MODELS_FIND',
+        'AMAZON_ADS_AMC_TRAINED_MODELS_ADD',
+        'AMAZON_ADS_AMC_TRAINED_MODELS_REMOVE',
+        'AMAZON_ADS_AMC_INFERENCE_JOBS_FIND',
+        'AMAZON_ADS_AMC_INFERENCE_JOBS_ADD',
+        'AMAZON_ADS_AMC_INFERENCE_JOBS_REMOVE',
+        'AMAZON_ADS_AMC_MODELED_DATASETS_FIND',
+        'AMAZON_ADS_AMC_MODELED_DATASETS_ADD',
+        'AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE',
+        'AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND',
+        'AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD'
+    ];
+
+    // when / then
+    for (const type of types) {
+        assert.ok(details?.inputSchema?.properties?.type?.enum?.includes(type), type);
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.deepEqual(data.group, {
+            id: 'ads-amc-custom-models',
+            label: 'AMC custom models'
+        });
+    }
+});
+
 test('should return schemas for both advertised External Fulfillment return Actions', () => {
     const inventory = JSON.parse(
         readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
