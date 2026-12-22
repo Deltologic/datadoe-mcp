@@ -2316,18 +2316,6 @@ In a manual Sponsored Products campaign, keep positive keyword targets and posit
 
 To add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`.
 
-#### Guide: Campaigns with several audience bid boosts
-
-A US Sponsored Products campaign can have several audience bid boosts, for example boosts added in the Amazon Ads console. `AMAZON_ADS_CAMPAIGNS_UPDATE` sets one boost per campaign. An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from such a campaign.
-
-Before DataDoe sends one of these updates, it reads the campaign's current boosts. If the campaign has two or more and the update does not keep every one, DataDoe does not send that item. The item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`, and the error lists the current boosts. Make that change in the Amazon Ads console. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
-
-Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
-
-If DataDoe cannot read the campaign or its current boosts, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
-
-After an update, DataDoe checks Amazon's response for the boosts that the campaign had before the update and should keep. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. If a boost is missing, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_LOST`, even though Amazon applied all or part of the update. The error lists the missing boosts, so you can add them again in the Amazon Ads console. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
-
 #### Guide: Campaign updates
 
 Every item of `AMAZON_ADS_CAMPAIGNS_UPDATE` needs `campaignId`. Send only the fields you want to change, such as `state`, `name`, `budgets`, or bid settings.
@@ -2339,7 +2327,7 @@ You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `mar
 Some update fields have conditions:
 
 - `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
-- `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands, with one audience per campaign
+- `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands. For the number of boosts a campaign can have, see Campaigns with several audience bid boosts
 - a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal
 - `endDateTime: null` removes the end date
 
@@ -2360,6 +2348,50 @@ You cannot set or change `ENGAGEMENT`. On a US Review Requests campaign, a goal 
             {
                 "campaignId": "234567890123456",
                 "name": "Brand defense"
+            }
+        ]
+    }
+}
+```
+
+#### Guide: Campaigns with several audience bid boosts
+
+Set the audience bid boosts of a campaign with `audienceBidAdjustments`. A Sponsored Products campaign that runs in the US marketplace alone can have up to 10 boosts. Any other Sponsored Products campaign can have one. A Sponsored Brands campaign can also have one, and you set it with `AMAZON_ADS_CAMPAIGNS_UPDATE` after the campaign exists.
+
+To send more than one boost, use a US Ads connection and list each audience once. On `AMAZON_ADS_CAMPAIGNS_ADD`, also set `marketplaceScope: "SINGLE_MARKETPLACE"` and `marketplaces: ["US"]`. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, DataDoe checks the marketplace of the campaign before it sends the item. If the campaign cannot have several boosts, the item fails with `MULTIPLE_AUDIENCE_BOOSTS_UNSUPPORTED` and DataDoe sends nothing for it.
+
+An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from a campaign with two or more boosts. Before you change one of these fields on such a campaign, read it with `AMAZON_ADS_CAMPAIGNS_FIND`. Then send every current boost in `audienceBidAdjustments`, together with any boost you add. The current boosts are in `optimizations.bidSettings.bidAdjustments.audienceBidAdjustments`.
+
+DataDoe also reads the current boosts before it sends one of these updates. If the campaign has two or more and the update leaves one out, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK` and DataDoe sends nothing for it. The error lists the current boosts. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
+
+To turn a boost off, send it with `percentage: 0`. It still counts as a boost, so keep it in later updates. To remove a boost from a campaign with two or more, use the Amazon Ads console.
+
+Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
+
+If DataDoe cannot read the campaign, its current boosts, or the marketplace it needs to check, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
+
+DataDoe checks the boosts again in Amazon's response. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. Two errors tell you that Amazon applied all or part of the change, but the campaign does not have the boosts it should:
+
+- `CAMPAIGN_AUDIENCE_BOOSTS_LOST` means that a boost the campaign had before the update is gone
+- `CAMPAIGN_AUDIENCE_BOOSTS_NOT_SAVED` means that a boost you sent is missing or has a different percentage, and DataDoe checks this on add and update for items with more than one boost
+
+Each error lists the boosts, so you can set them in the Amazon Ads console. After `CAMPAIGN_AUDIENCE_BOOSTS_NOT_SAVED` on `AMAZON_ADS_CAMPAIGNS_ADD`, do not add the campaign again, because Amazon created it. The error has the campaign ID. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
+
+This update changes a placement, keeps one boost, and adds another:
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGNS_UPDATE",
+    "sellerOrVendorId": "11111111-1111-4111-8111-111111111111",
+    "details": {
+        "campaigns": [
+            {
+                "campaignId": "123456789012345",
+                "placementBidAdjustments": [{ "placement": "TOP_OF_SEARCH", "percentage": 50 }],
+                "audienceBidAdjustments": [
+                    { "audienceId": "current-audience-id", "percentage": 35 },
+                    { "audienceId": "new-audience-id", "percentage": 20 }
+                ]
             }
         ]
     }
