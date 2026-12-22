@@ -4,14 +4,22 @@ import test from 'node:test';
 
 import { callTool } from '../src/index.ts';
 
+interface ToolSchema {
+    readonly description?: string;
+    readonly maximum?: number;
+    readonly properties?: Readonly<Record<string, ToolSchema>>;
+    readonly items?: ToolSchema;
+    readonly anyOf?: readonly ToolSchema[];
+    readonly required?: readonly string[];
+}
+
 const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
     tools: readonly {
         name: string;
         description?: string;
-        inputSchema?: {
-            properties?: Record<string, { maximum?: number }>;
-            required?: readonly string[];
-        };
+        inputSchema?: ToolSchema;
+        outputSchema?: ToolSchema;
+        annotations?: { openWorldHint?: boolean; readOnlyHint?: boolean };
     }[];
 };
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
@@ -49,6 +57,31 @@ test('should return a null item limit when every call counts as one item', () =>
 
     assert.equal(data.maxItems, null);
     assert.equal(data.docsPageName, 'Action types: Amazon Ads Campaign management');
+});
+
+test('should advertise read, add and clear for both Sponsored Display exclusion lists', () => {
+    // given
+    const inventory = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+
+    // when / then
+    for (const resource of ['DOMAIN', 'APP']) {
+        for (const operation of ['FIND', 'ADD', 'CLEAR']) {
+            const type = `AMAZON_ADS_SD_${resource}_LIST_${operation}`;
+            assert.ok(details?.inputSchema?.properties?.type?.enum?.includes(type), type);
+            const data = dataOf(type);
+            assert.equal(data.type, type);
+            assert.deepEqual(data.group, {
+                id: 'ads-sd-brand-safety',
+                label: 'Sponsored Display brand safety'
+            });
+        }
+    }
 });
 
 test('should return schemas for both advertised External Fulfillment return Actions', () => {
@@ -103,10 +136,57 @@ test('should return schemas for every advertised Amazon AWD Action', () => {
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 14);
+    assert.equal(studioTools.length, 20);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
     }
+});
+
+test('should mark the Flow webhook tools that send results to external URLs', () => {
+    const webhookTools = tools.tools.filter(tool => tool.name.startsWith('studio_webhooks_'));
+    assert.deepEqual(webhookTools.map(tool => tool.name).sort(), [
+        'studio_webhooks_create',
+        'studio_webhooks_delete',
+        'studio_webhooks_list',
+        'studio_webhooks_update'
+    ]);
+    for (const tool of webhookTools) {
+        const sendsOut = tool.name === 'studio_webhooks_create' || tool.name === 'studio_webhooks_update';
+        assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
+        assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
+    }
+});
+
+test('should publish the webhook triggers of a Flow as read-only', () => {
+    const tool = tools.tools.find(listed => listed.name === 'studio_webhook_triggers_list');
+    assert.ok(tool);
+    assert.equal(tool.annotations?.readOnlyHint, true);
+    assert.equal(tool.annotations?.openWorldHint, false);
+    assert.match(tool.description ?? '', /updating the Flow/);
+});
+
+test('should publish path schemas and explain how to execute and read a Flow', () => {
+    // given
+    const solution = tools.tools.find(tool => tool.name === 'studio_solutions_get');
+    const execute = tools.tools.find(tool => tool.name === 'studio_solutions_execute');
+    const status = tools.tools.find(tool => tool.name === 'studio_executions_get');
+    const output = tools.tools.find(tool => tool.name === 'studio_executions_output_get');
+
+    // when
+    const solutionSchema = solution?.outputSchema?.properties?.data?.anyOf?.[0];
+    const pathFields = solutionSchema?.properties?.paths?.items?.required;
+
+    // then
+    assert.ok(pathFields?.includes('inputSchema'));
+    assert.ok(pathFields?.includes('outputSchema'));
+    assert.ok(execute?.inputSchema?.required?.includes('inputVariant'));
+    assert.ok(execute?.inputSchema?.required?.includes('input'));
+    assert.match(execute?.inputSchema?.properties?.inputVariant?.description ?? '', /studio_solutions_get/);
+    assert.match(execute?.inputSchema?.properties?.input?.description ?? '', /input schema/);
+    assert.match(execute?.description ?? '', /studio_executions_output_get/);
+    assert.match(status?.description ?? '', /studio_executions_output_get/);
+    assert.deepEqual(output?.inputSchema?.required, ['executionId']);
+    assert.ok(output?.inputSchema?.properties?.offset);
 });
 
 test('should describe Studio log pagination and Organization-wide execution filters', () => {

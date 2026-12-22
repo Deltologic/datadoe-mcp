@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 284 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 290 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -2289,7 +2289,7 @@ Set the bid optimization of a Sponsored Display ad group with `optimization.goal
 
 #### Guide: Mixed ad products in add, update, and remove actions
 
-Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, if an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item.
+Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, `adProduct` is optional. If an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, DataDoe checks a supplied `adProduct` against the campaign before writing. If they differ, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. Update and remove results list each item with its index in the request, in request order. Amazon confirmed only the items in `success` and, for items in `partialSuccess`, the changes listed there. Any other item may still have changed, whatever its error code, unless its message says that nothing was sent. For example, `EXECUTION_ERROR` means that DataDoe has no result from Amazon for that item, often after throttling or a timeout. A failed result can also have only the action error `code` and `message`, without item lists. Then DataDoe has no result for any item, and any of them may have changed. Before you retry an item that Amazon did not confirm, check it with the matching find action, such as `AMAZON_ADS_CAMPAIGNS_FIND`.
 
 #### Guide: Review Requests campaigns
 
@@ -2322,13 +2322,63 @@ In a manual Sponsored Products campaign, keep positive keyword targets and posit
 
 To add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`.
 
+#### Guide: Campaigns with several audience bid boosts
+
+A US Sponsored Products campaign can have several audience bid boosts, for example boosts added in the Amazon Ads console. `AMAZON_ADS_CAMPAIGNS_UPDATE` sets one boost per campaign. An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from such a campaign.
+
+Before DataDoe sends one of these updates, it reads the campaign's current boosts. If the campaign has two or more and the update does not keep every one, DataDoe does not send that item. The item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`, and the error lists the current boosts. Make that change in the Amazon Ads console. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
+
+Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
+
+If DataDoe cannot read the campaign or its current boosts, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
+
+After an update, DataDoe checks Amazon's response for the boosts that the campaign had before the update and should keep. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. If a boost is missing, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_LOST`, even though Amazon applied all or part of the update. The error lists the missing boosts, so you can add them again in the Amazon Ads console. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
+
+#### Guide: Campaign updates
+
+Every item of `AMAZON_ADS_CAMPAIGNS_UPDATE` needs `campaignId`. Send only the fields you want to change, such as `state`, `name`, `budgets`, or bid settings.
+
+`adProduct` is optional. When you leave it out, DataDoe looks up the campaign's ad product by `campaignId`. When you send it, it must be the campaign's current ad product. DataDoe uses it to route the update and checks it against the campaign before writing. If it differs, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, with or without `adProduct`, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. A campaign's ad product cannot change.
+
+You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `marketplaceScope`, and `salesChannel` when you create a campaign. An update cannot change them. To change them, create a new campaign.
+
+Some update fields have conditions:
+
+- `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
+- `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands, with one audience per campaign
+- a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal
+- `endDateTime: null` removes the end date
+
+You cannot set or change `ENGAGEMENT`. On a US Review Requests campaign, a goal change fails only that item with `REVIEW_REQUESTS_RESTRICTED`, and the other campaigns are still updated. An item can list more than one error, such as `AD_PRODUCT_CONFLICT` and `REVIEW_REQUESTS_RESTRICTED`. Amazon confirmed only the campaigns in `success` and the changes listed in `partialSuccess`. Any other campaign may still have changed, whatever its error code, unless its message says that nothing was sent. For example, a timeout can return `EXECUTION_ERROR` or `CAMPAIGN_UPDATE_FAILED`. An update can also fail with only the action error `code` and `message`, and then any of its campaigns may have changed. Check every unconfirmed campaign with `AMAZON_ADS_CAMPAIGNS_FIND` before you retry it. For ROAS targets, see Sponsored Products ROAS targets.
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGNS_UPDATE",
+    "sellerOrVendorId": "11111111-1111-4111-8111-111111111111",
+    "dryRun": true,
+    "details": {
+        "campaigns": [
+            {
+                "campaignId": "123456789012345",
+                "adProduct": "SPONSORED_PRODUCTS",
+                "state": "PAUSED"
+            },
+            {
+                "campaignId": "234567890123456",
+                "name": "Brand defense"
+            }
+        ]
+    }
+}
+```
+
 #### Guide: Sponsored Products ROAS targets
 
 Use `roasTarget` on `AMAZON_ADS_CAMPAIGNS_UPDATE` to set the return on ad spend target for a Sponsored Products campaign. The value is a ratio, so `2.2` stays `2.2`. Do not put this target in `kpi` or `kpiValue`.
 
 Leave `roasTarget` out to keep the current target. DataDoe rejects null, zero, negative, and non-numeric values. You cannot clear a target.
 
-Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. Send `adProduct: "SPONSORED_PRODUCTS"` only together with `roasTarget`. An update without `roasTarget` still rejects `adProduct`.
+Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. `adProduct` is optional. DataDoe rejects a target when `adProduct` names another ad product or when the campaign is not a Sponsored Products campaign.
 
 If Amazon reports that the campaign is not eligible, the Action returns Amazon's reason and leaves the bid strategy unchanged. `dryRun: true` does not call Amazon.
 
@@ -3708,3 +3758,76 @@ Keep these limits in mind:
 The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
 
 When more rows remain, narrow the date range or filters and request that metric again.
+
+### Sponsored Display brand safety
+
+Read and change the Sponsored Display website, creator, and app exclusion lists. Adding entries keeps the current list. Clearing a list needs confirmClear and removes every entry of that one list.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_FIND`: Find Sponsored Display domain list
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the Sponsored Display domain list for this Ads profile. The first read returns the current entries. Later pages and a single change use nextToken or changeId, not both. A domain entry is a website or a creator tag. One creator tag blocks every tag of that creator. Amazon keeps about 90 days of changes, newest first, and the same history covers the app list.
+- Result: List id, name, marketplace, entry count, and recent changes. The first read includes up to 100 entries. A longer list reports the full count and says the entries were shortened. Signed file addresses are not returned.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_ADD`: Add Sponsored Display domain list entries
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 200 (API) / 50 (MCP)
+- Description: Add websites or creator tags to one Sponsored Display domain list. Send 1 to 200 names in the API, or 1 to 50 in chat. Each name can be 250 characters. This keeps the entries already on the list. An empty list of names does not clear the list. DataDoe reads the list first and confirms the list ID, profile, and marketplace. Amazon accepts the change and finishes it later. Read the list with the returned change ID to see the result. Do not send the same add again while that change is pending.
+- Result: The list ID, the entry count before the change, and the Amazon change ID and status.
+
+#### `AMAZON_ADS_SD_DOMAIN_LIST_CLEAR`: Clear Sponsored Display domain list
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Remove every website and creator tag from one Sponsored Display domain list. Run a dry run to see the profile scope, marketplace, and current count before confirming. To clear, send the list ID and confirmClear set to true. The list ID and the app list stay in place. Wait for any changes on either list to finish before clearing.
+- Result: The list ID, the entry count before the clear, and the Amazon change ID and status. A finished clear lists only the entries Amazon could not remove.
+
+#### `AMAZON_ADS_SD_APP_LIST_FIND`: Find Sponsored Display app list
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the Sponsored Display app list for this Ads profile. The first read returns the current apps. Later pages and a single change use nextToken or changeId, not both. Amazon keeps about 90 days of changes, newest first, and the same history covers the domain list.
+- Result: List id, name, marketplace, entry count, and recent changes. The first read includes up to 100 entries. A longer list reports the full count and says the entries were shortened. Signed file addresses are not returned.
+
+#### `AMAZON_ADS_SD_APP_LIST_ADD`: Add Sponsored Display app list entries
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 200 (API) / 50 (MCP)
+- Description: Add app IDs to one Sponsored Display app list. Send 1 to 200 IDs in the API, or 1 to 50 in chat. This keeps the apps already on the list. An empty list of IDs does not clear the list. DataDoe reads the list first and confirms the list ID, profile, and marketplace. Amazon accepts the change and finishes it later. Read the list with the returned change ID to see the result. Do not send the same add again while that change is pending.
+- Result: The list ID, the entry count before the change, and the Amazon change ID and status.
+
+#### `AMAZON_ADS_SD_APP_LIST_CLEAR`: Clear Sponsored Display app list
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Remove every app from one Sponsored Display app list. Run a dry run to see the profile scope, marketplace, and current count before confirming. To clear, send the list ID and confirmClear set to true. The list ID and the domain list stay in place. Wait for any changes on either list to finish before clearing.
+- Result: The list ID, the entry count before the clear, and the Amazon change ID and status. A finished clear lists only the apps Amazon could not remove.
+
+#### Guide: Sponsored Display brand safety lists
+
+These Actions read and change the Sponsored Display exclusion lists on the selected Ads profile.
+
+- `AMAZON_ADS_SD_DOMAIN_LIST_FIND` and `AMAZON_ADS_SD_APP_LIST_FIND` read one list. The first read includes entries. Use `nextToken` or `changeId`, not both.
+- `AMAZON_ADS_SD_DOMAIN_LIST_ADD` accepts 1 to 200 domain names in the API and 1 to 50 in chat. Each name can be 250 characters. A creator tag blocks every tag of that creator. The add keeps existing entries.
+- `AMAZON_ADS_SD_APP_LIST_ADD` accepts 1 to 200 app ids in the API and 1 to 50 in chat. Amazon names that array `appId`.
+- A clear needs `confirmClear: true`. It removes every entry and keeps the list id. Clearing the domain list leaves the app list in place.
+- An empty add does not clear a list. DataDoe does not split a write or send it again to check a pending change.
+- Read the returned change id to follow PENDING, IN_PROGRESS, and the final status. A clear result lists only entries Amazon could not remove.
+
+DataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.
+
+Use FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check.

@@ -43,7 +43,7 @@ Daily child ASIN conversion for Amazon seller accounts. The BigQuery view grain 
 ### Order Line Items
 
 - Table name: `amazon_order_items_with_cogs`
-- Columns: 53
+- Columns: 55
 - Markdown: data-scheme/amazon_order_items_with_cogs.md
 
 Order line items from Amazon order reports and recent ORDER_CHANGE updates, one row per order line. Marketplace orders belong to their marketplace connection. Off-Amazon Multi-Channel Fulfillment (MCF) lines belong to the seller account and appear once per account, with regional attribution and null marketplace columns. Exports include them for any selected marketplace of that account; combining separate marketplace exports can count them more than once. sales_channel preserves Amazon's value, such as Non-Amazon. A generic value does not identify an external store, and a missing value does not identify MCF. Off-Amazon item_price_value is a fulfillment or declared amount, not verified external sales revenue. COGS uses the kept connection's uploaded costs. Profit tables and marketplace-filtered app reports omit off-Amazon lines. Initial reports cover 105 weeks of last-update time. Recurring reports re-read 8 days daily and 1 day intraday.
@@ -643,10 +643,10 @@ Weekly Search Catalog Performance per child ASIN (GET_BRAND_ANALYTICS_SEARCH_CAT
 ### Amazon Financial Transactions
 
 - Table name: `amazon_financial_transactions`
-- Columns: 34
+- Columns: 36
 - Markdown: data-scheme/amazon_financial_transactions.md
 
-Seller Central finances transactions, one latest stored row per transaction id on a DataDoe connection. A hold and its release stay as separate rows when Amazon gives them separate ids. total_amount is the signed total Amazon sent, once per row, in the reported currency. Summing every row counts a hold and its release twice and mixes Transfers with sales. For a deferred forecast, use is_outstanding_deferred = TRUE, group by currency, and keep rows with an empty expected_release_at or total_amount. posted_at is the UTC posting time of this transaction id. date is that instant as a marketplace-local calendar date, with America/Los_Angeles for the US and Canada, and Export from and to filters use date. expected_release_at is the maturity time Amazon reported while the transaction is deferred. It can change and is not a bank deposit time. is_outstanding_deferred is true only for a stored DEFERRED status with no stored release. The first finances load reads 370 one-day posted windows, the daily load reads 8 one-day windows, and the 10am and 4pm loads read 2 posted days in the marketplace time zone. Those are start times, not a promise of when the row appears. Deferred rows outside those windows can keep an old status, reason, or maturity time. A later release row can clear a known hold. This table does not list every current hold at Amazon. Sums skip empty amounts.
+Seller Central finances transactions, one latest stored row per transaction id on a DataDoe connection. A hold and its release stay as separate rows when Amazon gives them separate ids. total_amount is the signed total Amazon sent, once per row, in the reported currency. Summing every row counts a hold and its release twice and mixes Transfers with sales. For a deferred forecast, use is_outstanding_deferred = TRUE, group by currency, and keep rows with an empty expected_release_at or total_amount. posted_at is the UTC posting time of this transaction id. date is that instant as a marketplace-local calendar date, with America/Los_Angeles for the US and Canada, and Export from and to filters use date. expected_release_at is the maturity time Amazon reported while the transaction is deferred. It can change and is not a bank deposit time. is_outstanding_deferred is true only for a stored DEFERRED status with no stored release. The first finances load reads 370 one-day posted windows, the daily load reads 8 one-day windows, and the 10am and 4pm loads read 2 posted days in the marketplace time zone. Those are start times, not a promise of when the row appears. Deferred rows outside those windows can keep an old status, reason, or maturity time. A later release row can clear a known hold. This table does not list every current hold at Amazon. Sums skip empty amounts. For example, read adjustment_event_id for the adjustment event on this transaction and seller_removal_order_id for the removal order reference supplied by the seller.
 
 ### Settlements & P&L Components
 
@@ -1762,7 +1762,7 @@ One row per Amazon Ads connection with its Amazon Ads profile: account type and 
 - Columns: 22
 - Markdown: data-scheme/amazon_ads_profile_capabilities.md
 
-Amazon Ads program eligibility and API access pauses per Ads connection and UTC check day. PROGRAM_ELIGIBILITY rows come from Amazon program eligibility; ACCESS_PAUSE rows are operations DataDoe paused after Amazon denied access. Use is_listed_in_last_fetch = TRUE for the current state. Checked about every 20 hours.
+Amazon Ads program eligibility and API access pauses per Ads connection and UTC check day. PROGRAM_ELIGIBILITY rows come from Amazon program eligibility; ACCESS_PAUSE rows are operations DataDoe paused after Amazon denied access. Sponsored Display brand safety pauses use operation_family SD_BRAND_SAFETY_DOMAIN_FIND, SD_BRAND_SAFETY_DOMAIN_ADD, SD_BRAND_SAFETY_DOMAIN_CLEAR, SD_BRAND_SAFETY_APP_FIND, SD_BRAND_SAFETY_APP_ADD, or SD_BRAND_SAFETY_APP_CLEAR, with ad_product SPONSORED_DISPLAY and api_version V1. A pause does not say whether the program is supported. Use is_listed_in_last_fetch = TRUE for current pauses. Use AMAZON_ADS_SD_DOMAIN_LIST_FIND or AMAZON_ADS_SD_APP_LIST_FIND for exclusion entries and change status. A successful ADD or CLEAR updates the list at Amazon. DataDoe reports access pauses on the next capabilities check, which runs about every 20 hours.
 
 ### Ads Billing
 
