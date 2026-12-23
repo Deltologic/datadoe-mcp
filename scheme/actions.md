@@ -2364,6 +2364,8 @@ An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjust
 
 DataDoe also reads the current boosts before it sends one of these updates. If the campaign has two or more and the update leaves one out, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK` and DataDoe sends nothing for it. The error lists the current boosts. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
 
+Amazon has not turned on several boosts for every Amazon Ads account. When the account does not have them, Amazon rejects an item that sends more than one boost with `FEATURE_NOT_AVAILABLE`. A rejected update leaves the campaign as it was. Send one boost, or make the change in the Amazon Ads console. A campaign on such an account can still have two or more boosts that were set outside DataDoe. Change `bidStrategy` and the bid adjustments of that campaign in the Amazon Ads console, because Amazon rejects an update that lists every boost and DataDoe does not send one that leaves a boost out.
+
 To turn a boost off, send it with `percentage: 0`. It still counts as a boost, so keep it in later updates. To remove a boost from a campaign with two or more, use the Amazon Ads console.
 
 Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
