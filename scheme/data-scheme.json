@@ -209,8 +209,8 @@
           "name": "refund_cost",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Refund principal, fee and item promotion reversals on the settlement posting date. Includes the FBA shipping chargeback reversal and the tax on the refunded item promotion. Excludes refunded item and shipping tax. Return COGS is added on the return date. Not part of total_fees.",
-          "definition": "(sum(amazon_settlements_with_cogs.settlement_type === 'REFUND' ? (amazon_settlements_with_cogs.refunded_amount ?? 0) + (amazon_settlements_with_cogs.refunded_referral_fee ?? 0) + (amazon_settlements_with_cogs.refund_commission ?? 0) + (amazon_settlements_with_cogs.refund_shipping ?? 0) + (amazon_settlements_with_cogs.refund_shipping_promotion ?? 0) + (amazon_settlements_with_cogs.refund_shipping_chargeback ?? 0) + (amazon_settlements_with_cogs.refund_digital_services_fee ?? 0) + (amazon_settlements_with_cogs.promotion ?? 0) + (amazon_settlements_with_cogs.refund_promotion_tax_discount ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() === 'SELLABLE' ? (amazon_returns.cogs_total_value ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() !== 'SELLABLE' ? 0 - (amazon_returns.cogs_total_value ?? 0) : 0))"
+          "description": "Refund principal, fee and item promotion reversals on the settlement posting date. Includes the FBA shipping chargeback reversal and the tax on the refunded item promotion. Excludes refunded item tax, shipping tax and India tax collected at source (TCS). COGS for sellable FBA returns is added back on the return date. Non-sellable returns keep their original sale cost in cogs_total. Excluded from total_fees.",
+          "definition": "(sum(amazon_settlements_with_cogs.settlement_type === 'REFUND' ? (amazon_settlements_with_cogs.refunded_amount ?? 0) + (amazon_settlements_with_cogs.refunded_referral_fee ?? 0) + (amazon_settlements_with_cogs.refund_commission ?? 0) + (amazon_settlements_with_cogs.refund_shipping ?? 0) + (amazon_settlements_with_cogs.refund_shipping_promotion ?? 0) + (amazon_settlements_with_cogs.refund_shipping_chargeback ?? 0) + (amazon_settlements_with_cogs.refund_digital_services_fee ?? 0) + (amazon_settlements_with_cogs.refund_fixed_closing_fee ?? 0) + (amazon_settlements_with_cogs.promotion ?? 0) + (amazon_settlements_with_cogs.refund_promotion_tax_discount ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() === 'SELLABLE' ? (amazon_returns.cogs_total_value ?? 0) : 0))"
         },
         {
           "name": "return_units",
@@ -271,8 +271,8 @@
           "name": "total_fees",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Positive cost (settlement cash-flow sign flipped). Order fees use the order date when available; inbound, storage and similar fees use the posting date. Advertising is in ad_spend, inventory adjustments in cogs_total and refunds in refund_cost. Seller-retained sales tax on items, shipping and gift-wrap is excluded before the sign flip, accounting for withheld tax and marketplace-facilitator VAT. shipping_tax_discount is excluded too, because order shipping tax is already net of the shipping discount. promotion_tax_discount remains included in fees. Buyer-paid shipping and the shipping promotion are excluded because total_sales already includes net buyer shipping. The FBA shipping chargeback stays in this total. Do not add this to amazon_settlements_with_cogs.total_non_principal_amount, which also includes non-fee payments.",
-          "definition": "(sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.total_fees ?? 0) - (amazon_settlements_with_cogs.cost_of_advertising ?? 0) - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.warehouse_lost ?? 0) + (amazon_settlements_with_cogs.warehouse_lost_manual ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound_clawback ?? 0)) - ((amazon_settlements_with_cogs.item_tax ?? 0) + (amazon_settlements_with_cogs.item_shipping_tax ?? 0) + (amazon_settlements_with_cogs.shipping_tax_discount ?? 0) + (amazon_settlements_with_cogs.item_gift_wrap_tax ?? 0) + (amazon_settlements_with_cogs.item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.refund_tax ?? 0) + (amazon_settlements_with_cogs.refund_shipping_tax ?? 0) + (amazon_settlements_with_cogs.refund_item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.refund_marketplace_facilitator_vat ?? 0)) - ((amazon_settlements_with_cogs.item_shipping_fee ?? 0) + (amazon_settlements_with_cogs.promotion_fee ?? 0) + (amazon_settlements_with_cogs.shipping_discount ?? 0))) : 0)) + (sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0)) : 0))"
+          "description": "Positive cost (settlement cash-flow sign flipped). Order fees use the order date when available; inbound, storage and similar fees use the posting date. Advertising is in ad_spend, inventory adjustments in cogs_total and refunds in refund_cost. Seller-retained sales tax on items, shipping and gift-wrap is excluded before the sign flip, accounting for withheld tax and marketplace-facilitator VAT. India tax collected at source (TCS) and tax deducted at source (TDS) are also excluded. shipping_tax_discount is excluded too, because order shipping tax is already net of the shipping discount. promotion_tax_discount remains included in fees. Buyer-paid shipping and the shipping promotion are excluded because total_sales already includes net buyer shipping. The FBA shipping chargeback stays in this total. Do not add this to amazon_settlements_with_cogs.total_non_principal_amount, which also includes non-fee payments.",
+          "definition": "(sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.total_fees ?? 0) - (amazon_settlements_with_cogs.cost_of_advertising ?? 0) - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.warehouse_lost ?? 0) + (amazon_settlements_with_cogs.warehouse_lost_manual ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound_clawback ?? 0)) - ((amazon_settlements_with_cogs.item_tax ?? 0) + (amazon_settlements_with_cogs.item_shipping_tax ?? 0) + (amazon_settlements_with_cogs.shipping_tax_discount ?? 0) + (amazon_settlements_with_cogs.item_gift_wrap_tax ?? 0) + (amazon_settlements_with_cogs.item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.refund_tax ?? 0) + (amazon_settlements_with_cogs.refund_shipping_tax ?? 0) + (amazon_settlements_with_cogs.refund_item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.refund_marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.tcs_igst ?? 0) + (amazon_settlements_with_cogs.tcs_cgst ?? 0) + (amazon_settlements_with_cogs.tcs_sgst ?? 0) + (amazon_settlements_with_cogs.tds_section_194o ?? 0) + (amazon_settlements_with_cogs.refund_tcs_igst ?? 0) + (amazon_settlements_with_cogs.refund_tcs_cgst ?? 0) + (amazon_settlements_with_cogs.refund_tcs_sgst ?? 0)) - ((amazon_settlements_with_cogs.item_shipping_fee ?? 0) + (amazon_settlements_with_cogs.promotion_fee ?? 0) + (amazon_settlements_with_cogs.shipping_discount ?? 0))) : 0)) + (sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0)) : 0))"
         },
         {
           "name": "total_selling_fees",
@@ -321,8 +321,8 @@
           "name": "fba_fees",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Per-unit and other order-tied FBA fees use COALESCE(order_date, posted date); inbound, storage, LTSF and disposal use posted date. Stored as a positive cost. Subtract from sales.",
-          "definition": "sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_per_unit_fulfillment_fee ?? 0) + (amazon_settlements_with_cogs.fba_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_customer_return_per_unit_fee ?? 0) + (amazon_settlements_with_cogs.fba_other ?? 0)) : 0) + sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0)) : 0)"
+          "description": "Per-unit, weight handling and other order-tied FBA fees use COALESCE(order_date, posted date); inbound, storage, LTSF and disposal use posted date. Stored as a positive cost. Subtract from sales.",
+          "definition": "sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_per_unit_fulfillment_fee ?? 0) + (amazon_settlements_with_cogs.fba_weight_handling_fee ?? 0) + (amazon_settlements_with_cogs.fba_fulfillment_fee_refund_weight_handling ?? 0) + (amazon_settlements_with_cogs.fba_fulfillment_fee_refund_pick_pack ?? 0) + (amazon_settlements_with_cogs.fba_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_customer_return_per_unit_fee ?? 0) + (amazon_settlements_with_cogs.fba_other ?? 0)) : 0) + sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0)) : 0)"
         },
         {
           "name": "awd_fees",
@@ -964,8 +964,8 @@
           "name": "refund_cost",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Refund principal, fee and item promotion reversals on the settlement posting date. Includes the FBA shipping chargeback reversal and the tax on the refunded item promotion. Excludes refunded item and shipping tax. Return COGS is added on the return date. Not part of total_fees.",
-          "definition": "(sum(amazon_settlements_with_cogs.settlement_type === 'REFUND' ? (amazon_settlements_with_cogs.refunded_amount ?? 0) + (amazon_settlements_with_cogs.refunded_referral_fee ?? 0) + (amazon_settlements_with_cogs.refund_commission ?? 0) + (amazon_settlements_with_cogs.refund_shipping ?? 0) + (amazon_settlements_with_cogs.refund_shipping_promotion ?? 0) + (amazon_settlements_with_cogs.refund_shipping_chargeback ?? 0) + (amazon_settlements_with_cogs.refund_digital_services_fee ?? 0) + (amazon_settlements_with_cogs.promotion ?? 0) + (amazon_settlements_with_cogs.refund_promotion_tax_discount ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() === 'SELLABLE' ? (amazon_returns.cogs_total_value ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() !== 'SELLABLE' ? 0 - (amazon_returns.cogs_total_value ?? 0) : 0))"
+          "description": "Refund principal, fee and item promotion reversals on the settlement posting date. Includes the FBA shipping chargeback reversal and the tax on the refunded item promotion. Excludes refunded item tax, shipping tax and India tax collected at source (TCS). COGS for sellable FBA returns is added back on the return date. Non-sellable returns keep their original sale cost in cogs_total. Excluded from total_fees.",
+          "definition": "(sum(amazon_settlements_with_cogs.settlement_type === 'REFUND' ? (amazon_settlements_with_cogs.refunded_amount ?? 0) + (amazon_settlements_with_cogs.refunded_referral_fee ?? 0) + (amazon_settlements_with_cogs.refund_commission ?? 0) + (amazon_settlements_with_cogs.refund_shipping ?? 0) + (amazon_settlements_with_cogs.refund_shipping_promotion ?? 0) + (amazon_settlements_with_cogs.refund_shipping_chargeback ?? 0) + (amazon_settlements_with_cogs.refund_digital_services_fee ?? 0) + (amazon_settlements_with_cogs.refund_fixed_closing_fee ?? 0) + (amazon_settlements_with_cogs.promotion ?? 0) + (amazon_settlements_with_cogs.refund_promotion_tax_discount ?? 0) : 0)) + (sum(amazon_returns.amazon_return_detailed_disposition != null && String(amazon_returns.amazon_return_detailed_disposition).toUpperCase() === 'SELLABLE' ? (amazon_returns.cogs_total_value ?? 0) : 0))"
         },
         {
           "name": "return_units",
@@ -1026,8 +1026,8 @@
           "name": "total_fees",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Positive cost (settlement cash-flow sign flipped). Order fees use the order date when available; inbound, storage and similar fees use the posting date. Advertising is in ad_spend, inventory adjustments in cogs_total and refunds in refund_cost. Seller-retained sales tax on items, shipping and gift-wrap is excluded before the sign flip, accounting for withheld tax and marketplace-facilitator VAT. shipping_tax_discount is excluded too, because order shipping tax is already net of the shipping discount. promotion_tax_discount remains included in fees. Buyer-paid shipping and the shipping promotion are excluded because total_sales already includes net buyer shipping. The FBA shipping chargeback stays in this total. Do not add this to amazon_settlements_with_cogs.total_non_principal_amount, which also includes non-fee payments.",
-          "definition": "(sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.total_fees ?? 0) - (amazon_settlements_with_cogs.cost_of_advertising ?? 0) - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.warehouse_lost ?? 0) + (amazon_settlements_with_cogs.warehouse_lost_manual ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound_clawback ?? 0)) - ((amazon_settlements_with_cogs.item_tax ?? 0) + (amazon_settlements_with_cogs.item_shipping_tax ?? 0) + (amazon_settlements_with_cogs.shipping_tax_discount ?? 0) + (amazon_settlements_with_cogs.item_gift_wrap_tax ?? 0) + (amazon_settlements_with_cogs.item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.refund_tax ?? 0) + (amazon_settlements_with_cogs.refund_shipping_tax ?? 0) + (amazon_settlements_with_cogs.refund_item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.refund_marketplace_facilitator_vat ?? 0)) - ((amazon_settlements_with_cogs.item_shipping_fee ?? 0) + (amazon_settlements_with_cogs.promotion_fee ?? 0) + (amazon_settlements_with_cogs.shipping_discount ?? 0))) : 0)) + (sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0)) : 0))"
+          "description": "Positive cost (settlement cash-flow sign flipped). Order fees use the order date when available; inbound, storage and similar fees use the posting date. Advertising is in ad_spend, inventory adjustments in cogs_total and refunds in refund_cost. Seller-retained sales tax on items, shipping and gift-wrap is excluded before the sign flip, accounting for withheld tax and marketplace-facilitator VAT. India tax collected at source (TCS) and tax deducted at source (TDS) are also excluded. shipping_tax_discount is excluded too, because order shipping tax is already net of the shipping discount. promotion_tax_discount remains included in fees. Buyer-paid shipping and the shipping promotion are excluded because total_sales already includes net buyer shipping. The FBA shipping chargeback stays in this total. Do not add this to amazon_settlements_with_cogs.total_non_principal_amount, which also includes non-fee payments.",
+          "definition": "(sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.total_fees ?? 0) - (amazon_settlements_with_cogs.cost_of_advertising ?? 0) - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.warehouse_lost ?? 0) + (amazon_settlements_with_cogs.warehouse_lost_manual ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound ?? 0) + (amazon_settlements_with_cogs.missing_from_inbound_clawback ?? 0)) - ((amazon_settlements_with_cogs.item_tax ?? 0) + (amazon_settlements_with_cogs.item_shipping_tax ?? 0) + (amazon_settlements_with_cogs.shipping_tax_discount ?? 0) + (amazon_settlements_with_cogs.item_gift_wrap_tax ?? 0) + (amazon_settlements_with_cogs.item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.refund_tax ?? 0) + (amazon_settlements_with_cogs.refund_shipping_tax ?? 0) + (amazon_settlements_with_cogs.refund_item_withheld_tax ?? 0) + (amazon_settlements_with_cogs.refund_marketplace_facilitator_vat ?? 0) + (amazon_settlements_with_cogs.tcs_igst ?? 0) + (amazon_settlements_with_cogs.tcs_cgst ?? 0) + (amazon_settlements_with_cogs.tcs_sgst ?? 0) + (amazon_settlements_with_cogs.tds_section_194o ?? 0) + (amazon_settlements_with_cogs.refund_tcs_igst ?? 0) + (amazon_settlements_with_cogs.refund_tcs_cgst ?? 0) + (amazon_settlements_with_cogs.refund_tcs_sgst ?? 0)) - ((amazon_settlements_with_cogs.item_shipping_fee ?? 0) + (amazon_settlements_with_cogs.promotion_fee ?? 0) + (amazon_settlements_with_cogs.shipping_discount ?? 0))) : 0)) + (sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.removal_complete ?? 0) + (amazon_settlements_with_cogs.subscription_fee ?? 0) + (amazon_settlements_with_cogs.compensated_clawback ?? 0) + (amazon_settlements_with_cogs.warehouse_damage ?? 0) + (amazon_settlements_with_cogs.reversal_reimbursement ?? 0) + (amazon_settlements_with_cogs.free_replacement_refund_items ?? 0) + (amazon_settlements_with_cogs.liquidations_revenue ?? 0) + (amazon_settlements_with_cogs.liquidations_other ?? 0) + (amazon_settlements_with_cogs.liquidations_brokerage_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0)) : 0))"
         },
         {
           "name": "total_selling_fees",
@@ -1076,8 +1076,8 @@
           "name": "fba_fees",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Per-unit and other order-tied FBA fees use COALESCE(order_date, posted date); inbound, storage, LTSF and disposal use posted date. Stored as a positive cost. Subtract from sales.",
-          "definition": "sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_per_unit_fulfillment_fee ?? 0) + (amazon_settlements_with_cogs.fba_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_customer_return_per_unit_fee ?? 0) + (amazon_settlements_with_cogs.fba_other ?? 0)) : 0) + sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0)) : 0)"
+          "description": "Per-unit, weight handling and other order-tied FBA fees use COALESCE(order_date, posted date); inbound, storage, LTSF and disposal use posted date. Stored as a positive cost. Subtract from sales.",
+          "definition": "sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_per_unit_fulfillment_fee ?? 0) + (amazon_settlements_with_cogs.fba_weight_handling_fee ?? 0) + (amazon_settlements_with_cogs.fba_fulfillment_fee_refund_weight_handling ?? 0) + (amazon_settlements_with_cogs.fba_fulfillment_fee_refund_pick_pack ?? 0) + (amazon_settlements_with_cogs.fba_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_customer_return_per_unit_fee ?? 0) + (amazon_settlements_with_cogs.fba_other ?? 0)) : 0) + sum(amazon_settlements_with_cogs.settlement_type !== 'REFUND' ? 0 - ((amazon_settlements_with_cogs.fba_storage_fee ?? 0) + (amazon_settlements_with_cogs.fba_disposal_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_convenience_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_placement_service_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_fee ?? 0) + (amazon_settlements_with_cogs.fba_inbound_transportation_program_fee ?? 0) + (amazon_settlements_with_cogs.fba_inventory_reimbursement_re_evaluation ?? 0) + (amazon_settlements_with_cogs.long_term_storage_fee ?? 0)) : 0)"
         },
         {
           "name": "awd_fees",
@@ -18442,25 +18442,25 @@
           "name": "fixed_closing_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Fixed closing fee charged on the order (common on Amazon.in)."
+          "description": "Fixed closing fee charged on the order (common on Amazon.in), in the payout sign. Includes Goods and Services Tax (GST) and any discount."
         },
         {
           "name": "fixed_closing_fee_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "CGST on the fixed closing fee (India GST split)."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fixed_closing_fee."
         },
         {
           "name": "fixed_closing_fee_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "SGST on the fixed closing fee (India GST split)."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fixed_closing_fee."
         },
         {
           "name": "fixed_closing_fee_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "IGST on the fixed closing fee (India GST split)."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fixed_closing_fee."
         },
         {
           "name": "variable_closing_fee",
@@ -18472,37 +18472,37 @@
           "name": "tds_section_194o",
           "type": "NUMBER",
           "nullable": false,
-          "description": "India TDS under Income Tax Act section 194-O withheld by Amazon on e-commerce payments."
+          "description": "India tax deducted at source (TDS) that Amazon withholds from the seller under section 194-O of the Income Tax Act. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
         },
         {
           "name": "tcs_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "India TCS IGST collected by Amazon as e-commerce operator."
+          "description": "India tax collected at source (TCS), IGST part. Amazon collects it from the seller as e-commerce operator. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
         },
         {
           "name": "tcs_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "India TCS CGST collected by Amazon as e-commerce operator."
+          "description": "India tax collected at source (TCS), CGST part. Amazon collects it from the seller as e-commerce operator. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
         },
         {
           "name": "tcs_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "India TCS SGST collected by Amazon as e-commerce operator."
+          "description": "India tax collected at source (TCS), SGST part. Amazon collects it from the seller as e-commerce operator. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
         },
         {
           "name": "technology_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Amazon technology / closing technology fee on the order (India)."
+          "description": "Amazon technology fee on the order (India), in the payout sign. Includes Goods and Services Tax (GST)."
         },
         {
           "name": "technology_fee_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "IGST on the Amazon technology fee (India)."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in technology_fee."
         },
         {
           "name": "shipping_tax",
@@ -18580,37 +18580,37 @@
           "name": "fba_weight_handling_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "FBA weight handling fee (India FBA fulfillment component)."
+          "description": "FBA weight handling fee (India FBA fulfillment component), in the payout sign. Includes Goods and Services Tax (GST) and any discount."
         },
         {
           "name": "fba_weight_handling_fee_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "CGST on FBA weight handling fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_weight_handling_fee."
         },
         {
           "name": "fba_weight_handling_fee_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "SGST on FBA weight handling fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_weight_handling_fee."
         },
         {
           "name": "fba_pick_and_pack_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "FBA pick and pack fee (India FBA fulfillment component)."
+          "description": "Always 0. Amazon Finances reports the India pick and pack fee as the per-unit fulfillment fee. Use fba_per_unit_fulfillment_fee, which includes GST."
         },
         {
           "name": "fba_pick_and_pack_fee_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "CGST on FBA pick and pack fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_per_unit_fulfillment_fee."
         },
         {
           "name": "fba_pick_and_pack_fee_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "SGST on FBA pick and pack fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_per_unit_fulfillment_fee."
         },
         {
           "name": "fba_inbound_pickup_service_fee",
@@ -18694,49 +18694,49 @@
           "name": "fba_fulfillment_fee_refund_weight_handling",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Refund of FBA weight handling fulfillment fee."
+          "description": "Refund of the FBA weight handling fee (India). Includes Goods and Services Tax (GST)."
         },
         {
           "name": "fba_fulfillment_fee_refund_weight_handling_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "CGST refund on FBA weight handling fulfillment fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_fulfillment_fee_refund_weight_handling."
         },
         {
           "name": "fba_fulfillment_fee_refund_weight_handling_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "SGST refund on FBA weight handling fulfillment fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_fulfillment_fee_refund_weight_handling."
         },
         {
           "name": "fba_fulfillment_fee_refund_pick_pack",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Refund of FBA pick and pack fulfillment fee."
+          "description": "Refund of the FBA pick and pack fee (India). Includes Goods and Services Tax (GST)."
         },
         {
           "name": "fba_fulfillment_fee_refund_pick_pack_cgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "CGST refund on FBA pick and pack fulfillment fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_fulfillment_fee_refund_pick_pack."
         },
         {
           "name": "fba_fulfillment_fee_refund_pick_pack_sgst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "SGST refund on FBA pick and pack fulfillment fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_fulfillment_fee_refund_pick_pack."
         },
         {
           "name": "fba_fulfillment_fee_refund_technology_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Refund of FBA technology fee component of fulfillment fees."
+          "description": "Refund of the Amazon technology fee (India). Includes Goods and Services Tax (GST)."
         },
         {
           "name": "fba_fulfillment_fee_refund_technology_fee_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "IGST refund on FBA technology fee."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in fba_fulfillment_fee_refund_technology_fee."
         },
         {
           "name": "fba_inbound_carrier_damage_reimbursement",
@@ -18784,13 +18784,25 @@
           "name": "refund_tcs_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "India TCS IGST reversed on a refund."
+          "description": "India tax collected at source (TCS), IGST part, returned to the seller on a refund. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
+        },
+        {
+          "name": "refund_tcs_cgst",
+          "type": "NUMBER",
+          "nullable": false,
+          "description": "India tax collected at source (TCS), CGST part, returned to the seller on a refund. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
+        },
+        {
+          "name": "refund_tcs_sgst",
+          "type": "NUMBER",
+          "nullable": false,
+          "description": "India tax collected at source (TCS), SGST part, returned to the seller on a refund. Included in total. Not included in total_fees, refund_cost or profit in the profit tables."
         },
         {
           "name": "refund_fixed_closing_fee",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Fixed closing fee reversed on a refund."
+          "description": "Fixed closing fee returned to the seller on a refund. Includes Goods and Services Tax (GST)."
         },
         {
           "name": "refund_commission_igst",
@@ -18850,13 +18862,13 @@
           "name": "amazon_easy_ship_weight_handling_reversal",
           "type": "NUMBER",
           "nullable": false,
-          "description": "Reversal of Easy Ship weight handling charges."
+          "description": "Refund of Amazon Easy Ship fees (India). Includes Goods and Services Tax (GST)."
         },
         {
           "name": "amazon_easy_ship_weight_handling_reversal_igst",
           "type": "NUMBER",
           "nullable": false,
-          "description": "IGST on Easy Ship weight handling reversal."
+          "description": "Always 0. Amazon Finances reports one GST amount, not the CGST, SGST and IGST split. The GST is included in amazon_easy_ship_weight_handling_reversal."
         },
         {
           "name": "advertising_refund",
