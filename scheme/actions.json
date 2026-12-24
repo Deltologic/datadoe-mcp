@@ -77,7 +77,7 @@
       "id": "orders",
       "label": "Orders",
       "platform": "SELLING_PARTNER",
-      "description": "`AMAZON_ORDERS_FIND` and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.",
+      "description": "`AMAZON_ORDERS_FIND`, `AMAZON_ORDERS_GET`, and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.",
       "guides": []
     },
     {
@@ -338,7 +338,7 @@
         {
           "id": "audience-prices",
           "title": "Audience prices",
-          "markdown": "`AMAZON_LISTINGS_PRICING_UPDATE` sets the single-unit price for one audience on a Seller Central listing. Omit `audience`, or set it to `ALL`, to set the price every buyer pays.\n\nUse `B2B` for Amazon Business buyers. Use an industry audience, such as `B2B_EDUCATION`, for business industry pricing (IVP). Amazon documents these audiences for the United States, and from 29 October 2026 also for Canada, the UK, Germany, France, Italy, Spain, and Japan. `ALL` works in every marketplace.\n\nIndustry audiences are available when the seller is enrolled in Amazon Business. Amazon calls this subscription SellingToBusinesses. The audiences a seller can use are on the product-type schema for that seller and marketplace. Load it with `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND`. Send that product type on the price change. DataDoe checks the audience, price, and quantity discounts against that schema.\n\nA price change merges the selected audience, currency, and marketplace. Other audiences stay as they are. Quantity discounts, price limits, and automated pricing rules stay as they are unless you send a new quantity-discount plan. If Seller Central has an automated pricing rule for that audience, Amazon applies the rule instead of the price you send.\n\n`quantityDiscount` is for an Amazon Business or industry audience. `discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5% off the single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is the minimum quantity for that tier. Omit `quantityDiscount` to leave the current tiers in place.\n\nYou can send more than one audience for the same SKU. DataDoe sends them in one price update. Do not repeat the same audience for a SKU.\n\nRead current audience prices from `amazon_listings_audience_pricing`. One row is one connection, marketplace, SKU, and audience. `unit_price` is the single-unit price. `quantity_discount_tiers` lists those tiers. When `discount_type` is `percent`, `value` is the percent off the single-unit price. When `discount_type` is `fixed`, `value` is the unit price.\n\nTo check a price before you send it, run `dryRun`, then `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY`, then `AMAZON_LISTINGS_PRICING_UPDATE`. When the change includes `productType`, `dryRun` checks the product-type schema. The verify Action asks Amazon to preview the price with replace, because validation preview does not accept merge. It does not change the price. The price update still merges that audience only."
+          "markdown": "`AMAZON_LISTINGS_PRICING_UPDATE` sets the single-unit price for one audience on a Seller Central listing. Omit `audience`, or set it to `ALL`, to set the price every buyer pays.\n\nUse `B2B` for Amazon Business buyers. Use an industry audience, such as `B2B_EDUCATION`, for business industry pricing (IVP). Amazon documents these audiences for the United States, and from 29 October 2026 also for Canada, the UK, Germany, France, Italy, Spain, and Japan. `ALL` works in every marketplace.\n\nIndustry audiences are available when the seller is enrolled in Amazon Business. Amazon calls this subscription SellingToBusinesses. The audiences a seller can use are on the product-type schema for that seller and marketplace. Load it with `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND`. Send that product type on the price change. DataDoe checks the audience, price, and quantity discounts against that schema.\n\nA price change merges the selected audience, currency, and marketplace. Other audiences stay as they are. Quantity discounts, price limits, and automated pricing rules stay as they are unless you send a new quantity-discount plan. If Seller Central has an automated pricing rule for that audience, Amazon applies the rule instead of the price you send.\n\n`quantityDiscount` can apply to an omitted audience, `ALL`, `B2B`, or an industry audience when that seller, marketplace, and product type allow the plan. Send `productType` with a quantity discount. DataDoe checks the plan against the product-type schema and does not submit a plan the schema rejects.\n\nIn the United States store, a quantity plan on `ALL` or `B2B` applies to both business and consumer orders. DataDoe sends that plan once. It does not send a second price update to copy the tiers onto the other audience. In other stores, Amazon documents quantity plans for business offers.\n\n`discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5 percentage points off that offer's single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is an integer from 1 to 999999. Omit `quantityDiscount` to leave the current tiers in place. A price with no audience and no quantity discount updates the `ALL` price only.\n\nYou can send more than one audience for the same SKU. DataDoe sends them in one price update. Do not repeat the same audience for a SKU.\n\nRead current audience prices from `amazon_listings_audience_pricing`. One row is one connection, marketplace, SKU, and audience. `unit_price` is the single-unit price. `quantity_discount_tiers` lists those tiers. When `discount_type` is `percent`, `value` is the percent off the single-unit price. When `discount_type` is `fixed`, `value` is the unit price.\n\nTo check a price before you send it, run `dryRun`, then `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY`, then `AMAZON_LISTINGS_PRICING_UPDATE`. When the change includes `productType`, `dryRun` checks the product-type schema. The verify Action asks Amazon to preview the price with replace, because validation preview does not accept merge. It does not change the price. The price update still merges that audience only."
         }
       ]
     },
@@ -371,7 +371,7 @@
         {
           "id": "manage-communication-contacts-and-preferences-amazon-open-beta",
           "title": "Manage communication contacts and preferences (Amazon open beta)",
-          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 44 IANA zones; zones such as `Europe/Warsaw` or `Europe/Berlin` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
+          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones outside that list are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
         }
       ]
     },
@@ -1395,7 +1395,7 @@
                 "maxLength": 64
               },
               "quantityDiscount": {
-                "description": "Quantity discounts for an Amazon Business or industry audience. Omit to leave existing quantity discounts unchanged. Not allowed for audience ALL.",
+                "description": "Quantity discounts. Omit to leave existing quantity discounts unchanged. Allowed when audience is omitted, ALL, B2B, or an industry audience, and the product-type schema allows that plan. Send productType with a quantity discount.",
                 "$ref": "#/$defs/ActionRequestListingsPricingQuantityDiscount"
               },
               "salePrice": {
@@ -2277,7 +2277,7 @@
                 "maxLength": 64
               },
               "quantityDiscount": {
-                "description": "Quantity discounts for an Amazon Business or industry audience. Omit to leave existing quantity discounts unchanged. Not allowed for audience ALL.",
+                "description": "Quantity discounts. Omit to leave existing quantity discounts unchanged. Allowed when audience is omitted, ALL, B2B, or an industry audience, and the product-type schema allows that plan. Send productType with a quantity discount.",
                 "$ref": "#/$defs/ActionRequestListingsPricingQuantityDiscount"
               },
               "salePrice": {
@@ -12305,6 +12305,117 @@
       }
     },
     {
+      "type": "AMAZON_ORDERS_GET",
+      "label": "Get order",
+      "group": "orders",
+      "entity": "Orders",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Live preview of one current order through Amazon `getOrder` version 2026-01-01. One order per Action. Amazon allows about one request every 2 seconds. The order must belong to a marketplace connected as a Seller in this Organization for the same selling partner. DataDoe uses the Seller Central connection to choose the Amazon region. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access.",
+      "result": "The Amazon `getOrder` payload for that order, including its items. Optional sections appear only when Amazon returns them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "lookups": {
+            "minItems": 1,
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string",
+                  "pattern": "^\\d{3}-\\d{7}-\\d{7}$",
+                  "description": "Amazon order id, such as 123-1234567-1234567."
+                },
+                "includedData": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "BUYER",
+                      "RECIPIENT",
+                      "PROCEEDS",
+                      "EXPENSE",
+                      "PROMOTION",
+                      "CANCELLATION",
+                      "FULFILLMENT",
+                      "PACKAGES",
+                      "TAX",
+                      "PAYMENT",
+                      "FULFILLMENT_ORDERS"
+                    ]
+                  },
+                  "description": "Extra order datasets to include. Omit this field for basic order data. BUYER, RECIPIENT, and TAX include personal data and require Organization PII access."
+                }
+              },
+              "required": [
+                "orderId"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "lookups"
+        ],
+        "additionalProperties": false,
+        "description": "AMAZON_ORDERS_GET reads one current Amazon order through Orders API getOrder version 2026-01-01. Live preview only. For large volumes and long-term analysis, use Exports or a direct BigQuery integration. Those also refresh during the day. Each Action accepts one order. Amazon allows about one request every 2 seconds. The order must belong to a marketplace connected as a Seller in this Organization for the same selling partner. DataDoe uses the Seller Central connection to choose the Amazon region. BUYER, RECIPIENT, and TAX include personal data and require Organization PII access. Request only the includedData sets this Organization is allowed to read."
+      }
+    },
+    {
+      "type": "AMAZON_ORDERS_CANCEL_FULL",
+      "label": "Cancel whole order",
+      "group": "orders",
+      "entity": "Orders",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. This Action does not require PII access.",
+      "result": "Pending until Amazon shows the order as cancelled. The result records the fulfillment status and whether a cancellation was sent. It does not include the order.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^\\d{3}-\\d{7}-\\d{7}$",
+            "description": "Amazon order id, such as 123-1234567-1234567."
+          },
+          "cancelReasonCode": {
+            "type": "string",
+            "enum": [
+              "NO_INVENTORY",
+              "BUYER_CANCELLED",
+              "SHIPPING_ADDRESS_UNDELIVERABLE",
+              "CUSTOMER_EXCHANGE",
+              "PRICING_ERROR"
+            ],
+            "description": "Why the whole order is cancelled. Amazon accepts NO_INVENTORY, BUYER_CANCELLED, SHIPPING_ADDRESS_UNDELIVERABLE, CUSTOMER_EXCHANGE, or PRICING_ERROR."
+          }
+        },
+        "required": [
+          "orderId",
+          "cancelReasonCode"
+        ],
+        "additionalProperties": false,
+        "description": "AMAZON_ORDERS_CANCEL_FULL cancels one whole unshipped seller-fulfilled order through Orders API cancelOrder version 2026-01-01. Send orderId and cancelReasonCode only. Do not send items or quantities. dryRun reads the order and does not cancel it. Amazon accepts the cancellation with an empty response, and the Action stays pending until the order shows as cancelled. Amazon-fulfilled and shipped orders are rejected. This Action does not require PII access."
+      }
+    },
+    {
       "type": "AMAZON_ORDERS_GET_METRICS",
       "label": "Get order metrics",
       "group": "orders",
@@ -15798,7 +15909,12 @@
                         "additional": {
                           "type": "object",
                           "properties": {
+                            "blockAMZL": {
+                              "type": "string",
+                              "minLength": 1
+                            },
                             "BLOCK_AMZL": {
+                              "description": "Accepted legacy key. Amazon calls are sent as blockAMZL.",
                               "type": "string",
                               "minLength": 1
                             },
@@ -16347,7 +16463,12 @@
                   "additional": {
                     "type": "object",
                     "properties": {
+                      "blockAMZL": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "BLOCK_AMZL": {
+                        "description": "Accepted legacy key. Amazon calls are sent as blockAMZL.",
                         "type": "string",
                         "minLength": 1
                       },
@@ -16627,7 +16748,12 @@
                   "additional": {
                     "type": "object",
                     "properties": {
+                      "blockAMZL": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "BLOCK_AMZL": {
+                        "description": "Accepted legacy key. Amazon calls are sent as blockAMZL.",
                         "type": "string",
                         "minLength": 1
                       },
@@ -39556,6 +39682,7 @@
                 "targetType": {
                   "type": "string",
                   "enum": [
+                    "AD_EXPOSURE_REMARKETING",
                     "AD_INITIATION",
                     "AD_PLAYER_SIZE",
                     "APP",
@@ -39576,6 +39703,7 @@
                     "LOCATION",
                     "NATIVE_CONTENT_POSITION",
                     "PLACEMENT_TYPE",
+                    "PRE_BUILT_AUDIENCE",
                     "PRODUCT",
                     "PRODUCT_AUDIENCE",
                     "PRODUCT_CATEGORY",
@@ -39654,6 +39782,7 @@
                                 "en_US",
                                 "eo_INT",
                                 "es_ES",
+                                "es_MX",
                                 "et_EE",
                                 "eu_ES",
                                 "fa_IR",
@@ -39747,6 +39876,7 @@
                                 "pi_IN",
                                 "pl_PL",
                                 "ps_AF",
+                                "pt_BR",
                                 "pt_PT",
                                 "qu_PE",
                                 "rm_CH",
@@ -40431,6 +40561,7 @@
                 "targetType": {
                   "type": "string",
                   "enum": [
+                    "AD_EXPOSURE_REMARKETING",
                     "AD_INITIATION",
                     "AD_PLAYER_SIZE",
                     "APP",
@@ -40451,6 +40582,7 @@
                     "LOCATION",
                     "NATIVE_CONTENT_POSITION",
                     "PLACEMENT_TYPE",
+                    "PRE_BUILT_AUDIENCE",
                     "PRODUCT",
                     "PRODUCT_AUDIENCE",
                     "PRODUCT_CATEGORY",
@@ -40529,6 +40661,7 @@
                                 "en_US",
                                 "eo_INT",
                                 "es_ES",
+                                "es_MX",
                                 "et_EE",
                                 "eu_ES",
                                 "fa_IR",
@@ -40622,6 +40755,7 @@
                                 "pi_IN",
                                 "pl_PL",
                                 "ps_AF",
+                                "pt_BR",
                                 "pt_PT",
                                 "qu_PE",
                                 "rm_CH",
@@ -41306,6 +41440,7 @@
                 "targetType": {
                   "type": "string",
                   "enum": [
+                    "AD_EXPOSURE_REMARKETING",
                     "AD_INITIATION",
                     "AD_PLAYER_SIZE",
                     "APP",
@@ -41326,6 +41461,7 @@
                     "LOCATION",
                     "NATIVE_CONTENT_POSITION",
                     "PLACEMENT_TYPE",
+                    "PRE_BUILT_AUDIENCE",
                     "PRODUCT",
                     "PRODUCT_AUDIENCE",
                     "PRODUCT_CATEGORY",
@@ -41404,6 +41540,7 @@
                                 "en_US",
                                 "eo_INT",
                                 "es_ES",
+                                "es_MX",
                                 "et_EE",
                                 "eu_ES",
                                 "fa_IR",
@@ -41497,6 +41634,7 @@
                                 "pi_IN",
                                 "pl_PL",
                                 "ps_AF",
+                                "pt_BR",
                                 "pt_PT",
                                 "qu_PE",
                                 "rm_CH",
@@ -42375,6 +42513,7 @@
                         "en_US",
                         "eo_INT",
                         "es_ES",
+                        "es_MX",
                         "et_EE",
                         "eu_ES",
                         "fa_IR",
@@ -42468,6 +42607,7 @@
                         "pi_IN",
                         "pl_PL",
                         "ps_AF",
+                        "pt_BR",
                         "pt_PT",
                         "qu_PE",
                         "rm_CH",
@@ -42624,6 +42764,7 @@
                     "items": {
                       "type": "string",
                       "enum": [
+                        "AD_EXPOSURE_REMARKETING",
                         "AD_INITIATION",
                         "AD_PLAYER_SIZE",
                         "APP",
@@ -42644,6 +42785,7 @@
                         "LOCATION",
                         "NATIVE_CONTENT_POSITION",
                         "PLACEMENT_TYPE",
+                        "PRE_BUILT_AUDIENCE",
                         "PRODUCT",
                         "PRODUCT_AUDIENCE",
                         "PRODUCT_CATEGORY",
@@ -50333,10 +50475,14 @@
                   "type": "boolean"
                 },
                 "timeZone": {
-                  "description": "IANA time zone from Amazon's list of 44 values. Zones outside the list, such as Europe/Berlin or Europe/Warsaw, are rejected.",
+                  "description": "IANA time zone from Amazon's list of 59 values. Zones outside the list are rejected.",
                   "type": "string",
                   "enum": [
+                    "Africa/Cairo",
+                    "Africa/Johannesburg",
+                    "Africa/Lagos",
                     "America/Anchorage",
+                    "America/Argentina/Buenos_Aires",
                     "America/Caracas",
                     "America/Chicago",
                     "America/Denver",
@@ -50346,12 +50492,15 @@
                     "America/New_York",
                     "America/Sao_Paulo",
                     "America/St_Johns",
+                    "America/Toronto",
+                    "America/Vancouver",
                     "Asia/Almaty",
                     "Asia/Baghdad",
                     "Asia/Bangkok",
                     "Asia/Dubai",
                     "Asia/Hong_Kong",
                     "Asia/Kabul",
+                    "Asia/Karachi",
                     "Asia/Kathmandu",
                     "Asia/Kolkata",
                     "Asia/Magadan",
@@ -50369,10 +50518,18 @@
                     "Australia/Sydney",
                     "EET",
                     "Europe/Amsterdam",
+                    "Europe/Athens",
+                    "Europe/Berlin",
+                    "Europe/Brussels",
+                    "Europe/Dublin",
                     "Europe/Istanbul",
                     "Europe/London",
+                    "Europe/Madrid",
+                    "Europe/Moscow",
                     "Europe/Paris",
+                    "Europe/Rome",
                     "Europe/Stockholm",
+                    "Europe/Warsaw",
                     "Indian/Cocos",
                     "Pacific/Auckland",
                     "Pacific/Fiji",

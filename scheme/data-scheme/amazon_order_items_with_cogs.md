@@ -28,6 +28,7 @@ Order line items from Amazon order reports and recent ORDER_CHANGE updates, one 
 ## Related actions
 
 - `AMAZON_ORDERS_CANCEL` — writes: writes rows to this table
+- `AMAZON_ORDERS_CANCEL_FULL` — writes: writes rows to this table
 - `AMAZON_ORDERS_CONFIRM_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CREATE_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CANCEL_SHIPMENT` — writes: writes rows to this table
@@ -35,6 +36,7 @@ Order line items from Amazon order reports and recent ORDER_CHANGE updates, one 
 - `AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS` — live: reads a fresher live value
 - `AMAZON_ORDERS_GET_SHIPMENT_DOCS` — live: reads a fresher live value
 - `AMAZON_ORDERS_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
+- `AMAZON_ORDERS_GET` — live: reads a fresher live value
 - `AMAZON_ORDERS_GET_METRICS` — live: reads a fresher live value
 
 actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.

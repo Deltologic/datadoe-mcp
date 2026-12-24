@@ -2804,6 +2804,10 @@
           "relation": "writes"
         },
         {
+          "type": "AMAZON_ORDERS_CANCEL_FULL",
+          "relation": "writes"
+        },
+        {
           "type": "AMAZON_ORDERS_CONFIRM_SHIPMENT",
           "relation": "writes"
         },
@@ -2829,6 +2833,10 @@
         },
         {
           "type": "AMAZON_ORDERS_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ORDERS_GET",
           "relation": "live"
         },
         {
