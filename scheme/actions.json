@@ -371,7 +371,7 @@
         {
           "id": "manage-communication-contacts-and-preferences-amazon-open-beta",
           "title": "Manage communication contacts and preferences (Amazon open beta)",
-          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 44 IANA zones; zones such as `Europe/Warsaw` or `Europe/Berlin` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
+          "markdown": "These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Prague` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.\n\n`AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).\n\nCategory IDs are not fixed values. Get `communicationPreferenceId` and `categoryId` from `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND`, then update with `AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE`. `communicationsEnabled` is required. When it is `true`, send at least one `categoryPreferences` entry; Amazon would otherwise subscribe the account to every category. Send `communicationsEnabled: false` to stop every communication on that channel. DataDoe checks the IDs against the current preferences and sends Amazon the full category list: the current subscriptions with your changes applied. Categories you omit keep their current state. Each result item contains Amazon's updated `communicationPreference` and the `previousCommunicationPreference`.\n\nFor example, list email preferences:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"details\": { \"channel\": \"EMAIL\" }\n}\n```\n\nThen unsubscribe from one category and keep the channel enabled:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_PREFERENCES_UPDATE\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationPreferences\": [\n            {\n                \"communicationPreferenceId\": \"your-communication-preference-id\",\n                \"communicationsEnabled\": true,\n                \"categoryPreferences\": [\n                    { \"categoryId\": \"your-category-id\", \"isCategorySubscribed\": false }\n                ]\n            }\n        ]\n    }\n}\n```\n\nAdd an email contact for account support:\n\n```json\n{\n    \"type\": \"AMAZON_ADS_COMMUNICATION_CONTACTS_ADD\",\n    \"sellerOrVendorId\": \"your-seller-or-vendor-id\",\n    \"dryRun\": true,\n    \"details\": {\n        \"communicationContacts\": [\n            {\n                \"channel\": \"EMAIL\",\n                \"contactAddress\": { \"emailAddress\": \"ads-team@example.com\" },\n                \"preferredContact\": true,\n                \"timeZone\": \"Europe/London\"\n            }\n        ]\n    }\n}\n```\n\nADD accepts 5 contacts and UPDATE 2 preferences, through the API and MCP. DataDoe masks email addresses and phone numbers in its internal Amazon Ads call logs. The Action details and result keep the full values."
         }
       ]
     },
@@ -416,6 +416,19 @@
           "id": "sponsored-display-brand-safety-lists",
           "title": "Sponsored Display brand safety lists",
           "markdown": "These Actions read and change the Sponsored Display exclusion lists on the selected Ads profile.\n\n- `AMAZON_ADS_SD_DOMAIN_LIST_FIND` and `AMAZON_ADS_SD_APP_LIST_FIND` read one list. The first read includes entries. Use `nextToken` or `changeId`, not both.\n- `AMAZON_ADS_SD_DOMAIN_LIST_ADD` accepts 1 to 200 domain names in the API and 1 to 50 in chat. Each name can be 250 characters. A creator tag blocks every tag of that creator. The add keeps existing entries.\n- `AMAZON_ADS_SD_APP_LIST_ADD` accepts 1 to 200 app ids in the API and 1 to 50 in chat. Amazon names that array `appId`.\n- A clear needs `confirmClear: true`. It removes every entry and keeps the list id. Clearing the domain list leaves the app list in place.\n- An empty add does not clear a list. DataDoe does not split a write or send it again to check a pending change.\n- Read the returned change id to follow PENDING, IN_PROGRESS, and the final status. A clear result lists only entries Amazon could not remove.\n\nDataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.\n\nUse FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check."
+        }
+      ]
+    },
+    {
+      "id": "ads-moderations",
+      "label": "Moderations",
+      "platform": "AMAZON_ADS",
+      "description": "Submit ad or Brand Store components for Amazon review, retrieve those review requests, and read moderation for existing ads. A successful submit creates a review request. It does not approve an ad or store.",
+      "guides": [
+        {
+          "id": "review-ad-and-store-components",
+          "title": "Review ad and store components",
+          "markdown": "Use these Actions to check components before you create an ad, then read the findings. A successful submit creates a review request. It does not approve an ad or store.\n\n- `AMAZON_ADS_MODERATIONS_ADD` accepts 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product and cannot send an existing ad id. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. Sponsored and store creates use the Ads profile. DSP creates use the DSP advertiser. A dry run checks the request and does not submit it.\n- `AMAZON_ADS_MODERATIONS_FIND` reads 1 to 100 moderation ids from the same account that created them. These ids are not ad ids. Send `accountScope: \"DSP\"` to resume a DSP create. The default is the Ads profile. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.\n- `AMAZON_ADS_AD_MODERATIONS_FIND` reads 1 to 10 ad ids with one ad product, or 1 to 10 DSP association ids. DSP queries use the DSP advertiser, or a global Ads account on the region primary marketplace. Amazon can omit a subject. Unmatched ids are listed separately.\n\nExample ADD details:\n\n```json\n{\n  \"moderations\": [\n    {\n      \"subjectType\": \"AD\",\n      \"subjectDetails\": { \"adSubject\": { \"adProduct\": \"SPONSORED_PRODUCTS\" } },\n      \"components\": [\n        {\n          \"id\": \"headline-1\",\n          \"componentType\": \"TEXT\",\n          \"content\": { \"textComponentContent\": { \"text\": \"Summer sale\", \"textType\": \"HEADLINE\" } }\n        }\n      ]\n    }\n  ]\n}\n```\n\nExample FIND details: `{ \"moderationIds\": [\"moderation-id\"], \"accountScope\": \"PROFILE\" }`\n\nExample ad query details: `{ \"adIds\": [\"ad-id\"], \"adProduct\": \"SPONSORED_PRODUCTS\" }`\n\nBrand Store page checks keep the legacy pre-moderation path by default. Send `workflow: \"v1\"` on `AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE` to use this moderation API. A live v1 check needs write access. Resume pending store reviews with `AMAZON_ADS_MODERATIONS_FIND`.\n\nExample Store v1 details:\n\n```json\n{\n  \"locale\": \"en-US\",\n  \"workflow\": \"v1\",\n  \"textComponents\": [{ \"id\": \"t1\", \"componentType\": \"HEADLINE\", \"text\": \"Summer sale\" }],\n  \"videoComponents\": [{ \"id\": \"v1\", \"url\": \"https://example.com/a.mp4\" }],\n  \"urlComponents\": [{ \"id\": \"u1\", \"url\": \"https://example.com\" }]\n}\n```"
         }
       ]
     }
@@ -50333,10 +50346,14 @@
                   "type": "boolean"
                 },
                 "timeZone": {
-                  "description": "IANA time zone from Amazon's list of 44 values. Zones outside the list, such as Europe/Berlin or Europe/Warsaw, are rejected.",
+                  "description": "IANA time zone from Amazon's list of 59 values. Zones outside the list, such as Europe/Prague, are rejected.",
                   "type": "string",
                   "enum": [
+                    "Africa/Cairo",
+                    "Africa/Johannesburg",
+                    "Africa/Lagos",
                     "America/Anchorage",
+                    "America/Argentina/Buenos_Aires",
                     "America/Caracas",
                     "America/Chicago",
                     "America/Denver",
@@ -50346,12 +50363,15 @@
                     "America/New_York",
                     "America/Sao_Paulo",
                     "America/St_Johns",
+                    "America/Toronto",
+                    "America/Vancouver",
                     "Asia/Almaty",
                     "Asia/Baghdad",
                     "Asia/Bangkok",
                     "Asia/Dubai",
                     "Asia/Hong_Kong",
                     "Asia/Kabul",
+                    "Asia/Karachi",
                     "Asia/Kathmandu",
                     "Asia/Kolkata",
                     "Asia/Magadan",
@@ -50369,10 +50389,18 @@
                     "Australia/Sydney",
                     "EET",
                     "Europe/Amsterdam",
+                    "Europe/Athens",
+                    "Europe/Berlin",
+                    "Europe/Brussels",
+                    "Europe/Dublin",
                     "Europe/Istanbul",
                     "Europe/London",
+                    "Europe/Madrid",
+                    "Europe/Moscow",
                     "Europe/Paris",
+                    "Europe/Rome",
                     "Europe/Stockholm",
+                    "Europe/Warsaw",
                     "Indian/Cocos",
                     "Pacific/Auckland",
                     "Pacific/Fiji",
@@ -51440,8 +51468,8 @@
       "accountAvailability": "SELLERS_AND_VENDORS",
       "marketplaceNote": null,
       "maxItems": null,
-      "description": "Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.",
-      "result": "Amazon pre-moderation findings for the components you sent.",
+      "description": "Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit. The default path keeps the legacy pre-moderation request and stays a read. Send workflow v1 to use the Amazon Ads moderation API. A live v1 check creates a review request and needs write access. That path maps text, image, and ASIN subtypes, accepts optional video and URL components, and splits more than 20 components without dropping any. Resume pending v1 reviews with AMAZON_ADS_MODERATIONS_FIND.",
+      "result": "Amazon pre-moderation findings for the components you sent. A v1 check also returns pending moderation ids and the original field and index of each component.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -51450,6 +51478,13 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 10
+          },
+          "workflow": {
+            "type": "string",
+            "enum": [
+              "legacy",
+              "v1"
+            ]
           },
           "textComponents": {
             "maxItems": 20,
@@ -51546,6 +51581,56 @@
                 "id",
                 "componentType",
                 "asin"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "videoComponents": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "landingPageUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "urlComponents": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "url"
               ],
               "additionalProperties": false
             }
@@ -52319,6 +52404,355 @@
           "appListId",
           "confirmClear"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MODERATIONS_ADD",
+      "label": "Submit Amazon Ads moderation",
+      "group": "ads-moderations",
+      "entity": "Moderations",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Submit 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. A successful response creates a review request. It does not approve an ad or store. A dry run checks the request and does not submit it. Retrieve results with AMAZON_ADS_MODERATIONS_FIND before the 1-hour deadline. Do not send the same create again after an unconfirmed response.",
+      "result": "Each input index, moderation id, creation time, retrieval deadline, and PENDING_REVIEW, or the error for that item.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "moderations": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subjectType": {
+                  "type": "string",
+                  "enum": [
+                    "AD",
+                    "BRAND_STORE"
+                  ]
+                },
+                "subjectDetails": {
+                  "type": "object",
+                  "properties": {
+                    "adSubject": {
+                      "type": "object",
+                      "properties": {
+                        "adProduct": {
+                          "type": "string",
+                          "enum": [
+                            "SPONSORED_PRODUCTS",
+                            "SPONSORED_BRANDS",
+                            "SPONSORED_DISPLAY",
+                            "SPONSORED_TELEVISION",
+                            "AMAZON_DSP"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "adProduct"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "brandStoreSubject": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "components": {
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "componentType": {
+                        "type": "string",
+                        "enum": [
+                          "TEXT",
+                          "IMAGE",
+                          "VIDEO",
+                          "PRODUCT",
+                          "URL"
+                        ]
+                      },
+                      "content": {
+                        "type": "object",
+                        "properties": {
+                          "textComponentContent": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              "textType": {
+                                "type": "string",
+                                "enum": [
+                                  "HEADLINE",
+                                  "BRAND_NAME",
+                                  "OTHER_TEXT"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "textType"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "imageComponentContent": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "landingPageUrl": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "imageType": {
+                                "type": "string",
+                                "enum": [
+                                  "BRAND_LOGO",
+                                  "CUSTOM_IMAGE",
+                                  "OTHER_IMAGE"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "imageType"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "videoComponentContent": {
+                            "type": "object",
+                            "properties": {
+                              "videoType": {
+                                "type": "string",
+                                "const": "MAIN_VIDEO"
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "landingPageUrl": {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            },
+                            "required": [
+                              "videoType",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "productComponentContent": {
+                            "type": "object",
+                            "properties": {
+                              "productId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 20
+                              },
+                              "productType": {
+                                "type": "string",
+                                "enum": [
+                                  "ADVERTISED_PRODUCT",
+                                  "LANDING_PAGE_PRODUCT"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "productId",
+                              "productType"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "urlComponentContent": {
+                            "type": "object",
+                            "properties": {
+                              "urlType": {
+                                "type": "string",
+                                "const": "CLICK_THROUGH_URL"
+                              },
+                              "url": {
+                                "type": "string",
+                                "format": "uri"
+                              }
+                            },
+                            "required": [
+                              "urlType",
+                              "url"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "componentType",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "subjectType",
+                "subjectDetails",
+                "components"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "acceptLanguage": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "moderations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MODERATIONS_FIND",
+      "label": "Find Amazon Ads moderation results",
+      "group": "ads-moderations",
+      "entity": "Moderations",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 100,
+        "mcp": 100
+      },
+      "description": "Retrieve 1 to 100 moderation ids created by this account. These ids are not ad ids. The default accountScope is PROFILE. Send accountScope DSP to resume a DSP create. Pending reviews stay PENDING_REVIEW. Completed components keep APPROVED or REJECTED. Association reviews keep SERVABLE or LIMITED_SERVABILITY. Publisher reviews keep ELIGIBLE or LIMITED_ELIGIBILITY. Publisher review can be absent. Violation text is returned without HTML. NOT_FOUND can mean a wrong account, an invalid id, or an expired request. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.",
+      "result": "Each moderation, reviewer, component result, sanitized violation, pending ids, and any missing ids.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "moderationIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "acceptLanguage": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          },
+          "poll": {
+            "type": "boolean"
+          },
+          "accountScope": {
+            "type": "string",
+            "enum": [
+              "PROFILE",
+              "DSP"
+            ]
+          }
+        },
+        "required": [
+          "moderationIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AD_MODERATIONS_FIND",
+      "label": "Find Amazon Ads ad moderation",
+      "group": "ads-moderations",
+      "entity": "Moderations",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Query 1 to 10 ad ids with exactly one of Sponsored Products, Sponsored Brands, Sponsored Display, or Amazon DSP. Or query 1 to 10 DSP association ids alone. Sponsored Television, Brand Stores, mixed modes, and pagination tokens are rejected. Amazon can omit a subject. Unmatched ids are listed separately and are not treated as approved or rejected. Publisher review can be absent. Association changes can take time to appear.",
+      "result": "Matched ads or associations with Amazon Ads and publisher reviews, plus unmatched ids.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "adIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "enum": [
+              "SPONSORED_PRODUCTS",
+              "SPONSORED_BRANDS",
+              "SPONSORED_DISPLAY",
+              "AMAZON_DSP"
+            ]
+          },
+          "adAssociationIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "acceptLanguage": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          },
+          "nextToken": {
+            "not": {}
+          },
+          "maxResults": {
+            "not": {}
+          },
+          "subjectTypeFilter": {
+            "not": {}
+          }
+        },
         "additionalProperties": false
       }
     }

@@ -2330,7 +2330,10 @@
               "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
               "AMAZON_ADS_SD_APP_LIST_FIND",
               "AMAZON_ADS_SD_APP_LIST_ADD",
-              "AMAZON_ADS_SD_APP_LIST_CLEAR"
+              "AMAZON_ADS_SD_APP_LIST_CLEAR",
+              "AMAZON_ADS_MODERATIONS_ADD",
+              "AMAZON_ADS_MODERATIONS_FIND",
+              "AMAZON_ADS_AD_MODERATIONS_FIND"
             ]
           }
         },
@@ -2862,7 +2865,10 @@
               "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
               "AMAZON_ADS_SD_APP_LIST_FIND",
               "AMAZON_ADS_SD_APP_LIST_ADD",
-              "AMAZON_ADS_SD_APP_LIST_CLEAR"
+              "AMAZON_ADS_SD_APP_LIST_CLEAR",
+              "AMAZON_ADS_MODERATIONS_ADD",
+              "AMAZON_ADS_MODERATIONS_FIND",
+              "AMAZON_ADS_AD_MODERATIONS_FIND"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3422,7 +3428,10 @@
                 "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
                 "AMAZON_ADS_SD_APP_LIST_FIND",
                 "AMAZON_ADS_SD_APP_LIST_ADD",
-                "AMAZON_ADS_SD_APP_LIST_CLEAR"
+                "AMAZON_ADS_SD_APP_LIST_CLEAR",
+                "AMAZON_ADS_MODERATIONS_ADD",
+                "AMAZON_ADS_MODERATIONS_FIND",
+                "AMAZON_ADS_AD_MODERATIONS_FIND"
               ]
             }
           },

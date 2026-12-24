@@ -152,7 +152,7 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 - send inventory to Amazon Warehousing and Distribution (AWD) in the US and replenish FBA from it
 - acknowledge Vendor Central purchase orders, submit shipments, and get labels and packing slips
 - find, create, update and remove Amazon Ads campaigns, ad groups, targets and ads
-- manage Amazon Ads budget and bid rules, audiences, Brand Store pages, attribution and recommendations
+- manage Amazon Ads budget and bid rules, audiences, Brand Store pages, moderations, attribution and recommendations
 - read, add to and clear Sponsored Display website, creator and app exclusion lists
 - check balances and payouts, and work with Amazon action items
 

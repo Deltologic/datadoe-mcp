@@ -110,6 +110,37 @@ test('should return schemas for both advertised External Fulfillment return Acti
     assert.equal(shipment.type, 'AMAZON_EXTERNAL_FULFILLMENT_SHIPMENTS_GET');
 });
 
+test('should return schemas for the advertised Amazon Ads moderation Actions', () => {
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+    const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
+    for (const type of [
+        'AMAZON_ADS_MODERATIONS_ADD',
+        'AMAZON_ADS_MODERATIONS_FIND',
+        'AMAZON_ADS_AD_MODERATIONS_FIND'
+    ]) {
+        assert.ok(advertised.includes(type), type);
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.deepEqual(data.group, { id: 'ads-moderations', label: 'Moderations' });
+        assert.equal(typeof data.description, 'string');
+        assert.equal(typeof data.jsonSchema, 'object');
+        assert.ok(data.jsonSchema);
+    }
+    const find = dataOf('AMAZON_ADS_MODERATIONS_FIND');
+    assert.match(JSON.stringify(find.jsonSchema), /accountScope/);
+    const validate = dataOf('AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE');
+    assert.match(JSON.stringify(validate.jsonSchema), /videoComponents/);
+    assert.match(JSON.stringify(validate.jsonSchema), /workflow/);
+});
+
 test('should return schemas for every advertised Amazon AWD Action', () => {
     const inventory = JSON.parse(
         readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')

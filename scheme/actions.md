@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 290 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 293 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -3490,7 +3490,7 @@ Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_
 
 These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.
 
-`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 44 IANA zones; zones such as `Europe/Warsaw` or `Europe/Berlin` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
+`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Prague` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
 
 `AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).
 
@@ -3684,8 +3684,8 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: not limited, every call counts as 1 item
-- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.
-- Result: Amazon pre-moderation findings for the components you sent.
+- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit. The default path keeps the legacy pre-moderation request and stays a read. Send workflow v1 to use the Amazon Ads moderation API. A live v1 check creates a review request and needs write access. That path maps text, image, and ASIN subtypes, accepts optional video and URL components, and splits more than 20 components without dropping any. Resume pending v1 reviews with AMAZON_ADS_MODERATIONS_FIND.
+- Result: Amazon pre-moderation findings for the components you sent. A v1 check also returns pending moderation ids and the original field and index of each component.
 
 #### `AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND`: Find brand store insights
 
@@ -3857,3 +3857,80 @@ These Actions read and change the Sponsored Display exclusion lists on the selec
 DataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.
 
 Use FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check.
+
+### Moderations
+
+Submit ad or Brand Store components for Amazon review, retrieve those review requests, and read moderation for existing ads. A successful submit creates a review request. It does not approve an ad or store.
+
+#### `AMAZON_ADS_MODERATIONS_ADD`: Submit Amazon Ads moderation
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Submit 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. A successful response creates a review request. It does not approve an ad or store. A dry run checks the request and does not submit it. Retrieve results with AMAZON_ADS_MODERATIONS_FIND before the 1-hour deadline. Do not send the same create again after an unconfirmed response.
+- Result: Each input index, moderation id, creation time, retrieval deadline, and PENDING_REVIEW, or the error for that item.
+
+#### `AMAZON_ADS_MODERATIONS_FIND`: Find Amazon Ads moderation results
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 100 (API) / 100 (MCP)
+- Description: Retrieve 1 to 100 moderation ids created by this account. These ids are not ad ids. The default accountScope is PROFILE. Send accountScope DSP to resume a DSP create. Pending reviews stay PENDING_REVIEW. Completed components keep APPROVED or REJECTED. Association reviews keep SERVABLE or LIMITED_SERVABILITY. Publisher reviews keep ELIGIBLE or LIMITED_ELIGIBILITY. Publisher review can be absent. Violation text is returned without HTML. NOT_FOUND can mean a wrong account, an invalid id, or an expired request. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.
+- Result: Each moderation, reviewer, component result, sanitized violation, pending ids, and any missing ids.
+
+#### `AMAZON_ADS_AD_MODERATIONS_FIND`: Find Amazon Ads ad moderation
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Query 1 to 10 ad ids with exactly one of Sponsored Products, Sponsored Brands, Sponsored Display, or Amazon DSP. Or query 1 to 10 DSP association ids alone. Sponsored Television, Brand Stores, mixed modes, and pagination tokens are rejected. Amazon can omit a subject. Unmatched ids are listed separately and are not treated as approved or rejected. Publisher review can be absent. Association changes can take time to appear.
+- Result: Matched ads or associations with Amazon Ads and publisher reviews, plus unmatched ids.
+
+#### Guide: Review ad and store components
+
+Use these Actions to check components before you create an ad, then read the findings. A successful submit creates a review request. It does not approve an ad or store.
+
+- `AMAZON_ADS_MODERATIONS_ADD` accepts 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product and cannot send an existing ad id. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. Sponsored and store creates use the Ads profile. DSP creates use the DSP advertiser. A dry run checks the request and does not submit it.
+- `AMAZON_ADS_MODERATIONS_FIND` reads 1 to 100 moderation ids from the same account that created them. These ids are not ad ids. Send `accountScope: "DSP"` to resume a DSP create. The default is the Ads profile. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.
+- `AMAZON_ADS_AD_MODERATIONS_FIND` reads 1 to 10 ad ids with one ad product, or 1 to 10 DSP association ids. DSP queries use the DSP advertiser, or a global Ads account on the region primary marketplace. Amazon can omit a subject. Unmatched ids are listed separately.
+
+Example ADD details:
+
+```json
+{
+  "moderations": [
+    {
+      "subjectType": "AD",
+      "subjectDetails": { "adSubject": { "adProduct": "SPONSORED_PRODUCTS" } },
+      "components": [
+        {
+          "id": "headline-1",
+          "componentType": "TEXT",
+          "content": { "textComponentContent": { "text": "Summer sale", "textType": "HEADLINE" } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Example FIND details: `{ "moderationIds": ["moderation-id"], "accountScope": "PROFILE" }`
+
+Example ad query details: `{ "adIds": ["ad-id"], "adProduct": "SPONSORED_PRODUCTS" }`
+
+Brand Store page checks keep the legacy pre-moderation path by default. Send `workflow: "v1"` on `AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE` to use this moderation API. A live v1 check needs write access. Resume pending store reviews with `AMAZON_ADS_MODERATIONS_FIND`.
+
+Example Store v1 details:
+
+```json
+{
+  "locale": "en-US",
+  "workflow": "v1",
+  "textComponents": [{ "id": "t1", "componentType": "HEADLINE", "text": "Summer sale" }],
+  "videoComponents": [{ "id": "v1", "url": "https://example.com/a.mp4" }],
+  "urlComponents": [{ "id": "u1", "url": "https://example.com" }]
+}
+```
