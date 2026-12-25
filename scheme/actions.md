@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 290 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 291 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -3073,6 +3073,15 @@ If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FO
 - Max items: 1 (API) / 1 (MCP)
 - Description: Find keyword insights for planned Sponsored Brands ad groups
 - Result: Impression share, rank and alerts.
+
+#### `AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND`: Find product recommendations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Amazon product readiness or product segment recommendations for this Ads account. Product readiness accepts Sponsored Products or Sponsored Display, one program per request. Product segment accepts Sponsored Products only. Send recommendationType and adProduct. language is optional and must be one locale, such as en-US. maxResults is from 1 to 300. DataDoe sends one request and does not read a later page. The result lists each recommendation and its ASINs. It does not create a campaign. Example readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_PRODUCTS"}. Example Display readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_DISPLAY"}. Example segment request: {"recommendationType":"PRODUCT_SEGMENT","adProduct":"SPONSORED_PRODUCTS"}. Sponsored Display is not valid for product segments.
+- Result: Each recommendation, its ASINs, insight text, and whether Amazon may have more results than this page.
 
 #### Guide: Bids before launching a campaign
 
