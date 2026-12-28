@@ -336,8 +336,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `datadoe_user_docs_table_of_contents_get` | Docs | Lists the pages of the DataDoe documentation. |
 | `datadoe_user_docs_page_get` | Docs | Returns one DataDoe documentation page. |
 | `organization_and_subscription_details_get` | Account | Returns your Organization, plan, billing health and AI Token balances. |
-| `sellers_and_vendors_list` | Accounts | Lists the Amazon Sellers and Vendors connected to DataDoe. |
-| `sellers_and_vendors_get` | Accounts | Returns one Seller or Vendor, including whether you need to reconnect it. |
+| `sellers_and_vendors_list` | Accounts | Lists the Amazon Sellers and Vendors connected to DataDoe, including whether AMC is ready for each. |
+| `sellers_and_vendors_get` | Accounts | Returns one Seller or Vendor, including whether you need to reconnect it and whether AMC is ready. |
 | `sellers_and_vendors_rename` | Accounts | Renames a Seller or Vendor. |
 | `sellers_and_vendors_invitation_create` | Accounts | Creates a link to connect a new Amazon account or reconnect one. |
 | `sellers_and_vendors_invitations_get` | Accounts | Lists pending invitations or returns one invitation. |
@@ -393,7 +393,7 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_get` | Studio | Returns whether DataDoe Studio is available for the Organization. |
 | `studio_solutions_create` | Studio | Asks DataDoe Studio to create a solution and returns a job. |
 | `studio_solutions_list` | Studio | Lists Studio solutions, with type, status, trigger and whether they are paused. |
-| `studio_solutions_get` | Studio | Returns one Studio solution, including its input and output schema. |
+| `studio_solutions_get` | Studio | Returns one Studio solution, including each Flow path’s input and output schemas and whether it accepts empty input. |
 | `studio_solutions_configure` | Studio | Pauses or resumes a solution, or changes its trigger or schedule. |
 | `studio_solutions_update` | Studio | Asks DataDoe Studio to change an active solution and returns a job. |
 | `studio_solutions_delete` | Studio | Deletes a Studio solution and returns a job. |
@@ -401,13 +401,15 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_jobs_answer` | Studio | Answers a pending build question and lets the same job continue. |
 | `studio_jobs_cancel` | Studio | Cancels an open create or update job before Studio commits its changes. |
 | `studio_solutions_execute` | Studio | Runs an active Flow that has its MCP trigger turned on. Agents cannot be run yet. |
-| `studio_executions_get` | Studio | Returns a Studio execution with its input, output, status and timing. |
+| `studio_executions_get` | Studio | Returns a Studio execution with its input, status and timing. |
+| `studio_executions_output_get` | Studio | Reads the output of a completed Flow in chunks. |
 | `studio_executions_list` | Studio | Lists the Organization's Studio executions, newest first, with optional filters. |
 | `studio_executions_logs_get` | Studio | Reads a page of logs for a Studio execution. |
 | `studio_webhooks_list` | Studio | Lists the webhooks of a Flow, with their status and latest delivery. |
 | `studio_webhooks_create` | Studio | Adds a webhook that sends each Flow result to a URL. Each delivered request costs AI Tokens. |
 | `studio_webhooks_update` | Studio | Changes a Flow webhook's URL, secret or reported triggers, or pauses or resumes it. |
 | `studio_webhooks_delete` | Studio | Deletes a Flow webhook. |
+| `studio_webhook_triggers_list` | Studio | Lists the webhook triggers of a Flow, with their status and latest delivery. Change them by updating the Flow. |
 | `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
 | `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
