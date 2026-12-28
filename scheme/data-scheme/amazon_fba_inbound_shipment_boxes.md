@@ -14,6 +14,7 @@ Boxes in FBA inbound shipments. Each row is one SKU in one box, with the box siz
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=04df29e50c6c19254d042f5a2cf35568b5f9ccdd11695b597b9781a8fd29f874
 
 ## Fetch periods

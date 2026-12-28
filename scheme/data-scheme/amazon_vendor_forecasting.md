@@ -14,6 +14,7 @@ Weekly forward customer-demand forecast per child ASIN from the Amazon Vendor Fo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=38bf00dd3a174c214a8450350ce9ec8cc27e612b2f699575787106f6a21db5b2
 
 ## Fetch periods

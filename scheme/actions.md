@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 297 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 296 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -2364,6 +2364,8 @@ An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjust
 
 DataDoe also reads the current boosts before it sends one of these updates. If the campaign has two or more and the update leaves one out, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK` and DataDoe sends nothing for it. The error lists the current boosts. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
 
+Amazon has not turned on several boosts for every Amazon Ads account. When the account does not have them, Amazon rejects an item that sends more than one boost with `FEATURE_NOT_AVAILABLE`. A rejected update leaves the campaign as it was. Send one boost, or make the change in the Amazon Ads console. A campaign on such an account can still have two or more boosts that were set outside DataDoe. Change `bidStrategy` and the bid adjustments of that campaign in the Amazon Ads console, because Amazon rejects an update that lists every boost and DataDoe does not send one that leaves a boost out.
+
 To turn a boost off, send it with `percentage: 0`. It still counts as a boost, so keep it in later updates. To remove a boost from a campaign with two or more, use the Amazon Ads console.
 
 Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
@@ -3073,15 +3075,6 @@ If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FO
 - Max items: 1 (API) / 1 (MCP)
 - Description: Find keyword insights for planned Sponsored Brands ad groups
 - Result: Impression share, rank and alerts.
-
-#### `AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND`: Find product recommendations
-
-- Access: Read
-- Accounts: Sellers and Vendors
-- Requires PII access: no
-- Max items: not limited, every call counts as 1 item
-- Description: Read Amazon product readiness or product segment recommendations for this Ads account. Product readiness accepts Sponsored Products or Sponsored Display, one program per request. Product segment accepts Sponsored Products only. Send recommendationType and adProduct. language is optional and must be one locale, such as en-US. maxResults is from 1 to 300. DataDoe sends one request and does not read a later page. The result lists each recommendation and its ASINs. It does not create a campaign. Example readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_PRODUCTS"}. Example Display readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_DISPLAY"}. Example segment request: {"recommendationType":"PRODUCT_SEGMENT","adProduct":"SPONSORED_PRODUCTS"}. Sponsored Display is not valid for product segments.
-- Result: Each recommendation, its ASINs, insight text, and whether Amazon may have more results than this page.
 
 #### Guide: Bids before launching a campaign
 

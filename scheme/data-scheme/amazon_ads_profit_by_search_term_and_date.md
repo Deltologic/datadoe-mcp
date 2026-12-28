@@ -14,6 +14,7 @@ One row per reported shopper search term, parent target and click date for Spons
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=68584bc4d0ab286c8125c768751f38c5e5e9e2692dd061e3d6d2d9ab7fb6a4e5
 
 ## Fetch periods

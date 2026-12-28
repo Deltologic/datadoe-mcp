@@ -14,6 +14,7 @@ One manifest per Ads family/profile export. Only COMPLETE, is_complete observati
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=046313e11ffd76422d4fbee10761c063e4ffaeb2d8e383f1b55428b8fc7e6b73
 
 ## Fetch periods

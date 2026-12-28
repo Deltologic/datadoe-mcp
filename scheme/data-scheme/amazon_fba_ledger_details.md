@@ -14,6 +14,7 @@ Daily FBA ledger details with per-event inventory movements, references, and rec
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=6a6e14526df6972c97b2a5cb55649855f91181832cd2899cfebc3cc5bb54bbf0
 
 ## Fetch periods

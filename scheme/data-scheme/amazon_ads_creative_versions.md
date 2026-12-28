@@ -14,6 +14,7 @@ Sponsored Brands ad creative versions with moderation results. One row per ad an
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=2f11a8603224c8424c7167ac1ac1e58ad9e85aa397a5031ddbbaaacc5eae761f
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Near real-time Amazon SP-API FEE_PROMOTION notifications for Amazon fee promotio
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=6d430c429d28f8f347636033aba261baeca5dd97557966f675de204384708269
 
 ## Fetch periods

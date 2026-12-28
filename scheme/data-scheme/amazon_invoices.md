@@ -14,6 +14,7 @@ Accounts payable invoice headers for Vendor Central. One row per invoice. invoic
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=abafd926794c204dea3a7ff75f430f27a7285cabdb2651a34a4c2cdd89f531c6
 
 ## Fetch periods

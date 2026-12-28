@@ -14,6 +14,7 @@ DataDoe invoice product costs and reconciled settlement margins. One row per sco
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=cb739f004136adfdcc03aac931a0b069ea9a8a4a880ed2dba79e3855f333b6f9
 
 ## Fetch periods

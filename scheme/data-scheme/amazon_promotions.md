@@ -14,6 +14,7 @@ Promotion configuration per promotion, including schedule, benefit, budget, fees
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=e6af85f774f72dc9bd7e23c3fbfd5b1f6c89a2e96622bbb4ca106572bebe46f3
 
 ## Fetch periods
@@ -64,7 +65,7 @@ Promotion configuration per promotion, including schedule, benefit, budget, fees
 - `latest_revision_status` (`TEXT`, nullable)
 - `created_date` (`DATE`, nullable)
 - `last_updated_date` (`DATE`, nullable)
-- `last_synced_at` (`DATE`, required)
+- `last_synced_at` (`DATE`, required) — When DataDoe last saved this row from Amazon. DataDoe sets it on every save, even when no other value changed.
 - `issues` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `customer_segments` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `additional_tiers` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.

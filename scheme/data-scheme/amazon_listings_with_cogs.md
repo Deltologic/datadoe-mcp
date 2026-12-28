@@ -14,6 +14,7 @@ Current listing snapshot per SKU, including price, FBA inventory, and Amazon War
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=ba689c05d7f7cee1a1690990c28995680a0654b7ed258230f4173d61bbcd1ab3
 
 ## Fetch periods

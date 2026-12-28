@@ -14,6 +14,7 @@ Amazon Marketing Stream Sponsored Brands rich media / video engagement metrics.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=a1718104373cdd7645db6bbd56cf18f3956469606a974501082af3773fc0fce8
 
 ## Fetch periods

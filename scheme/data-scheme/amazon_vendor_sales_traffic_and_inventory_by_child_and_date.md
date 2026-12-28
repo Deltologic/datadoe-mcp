@@ -14,6 +14,7 @@ Daily sales, traffic and inventory metrics per child ASIN. Columns prefixed manu
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=875ac0f7400a8a3932ec8141e6b6c226a156ef2cedf3a1779e8f81781c0dd00a
 
 ## Fetch periods

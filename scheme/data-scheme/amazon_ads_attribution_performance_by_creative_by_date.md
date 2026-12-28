@@ -14,6 +14,7 @@ Amazon Attribution Performance by Creative: off-Amazon traffic measured by Amazo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=8a25dd3f6a89b7294ac0a23803daa286c57e566258e2b823d8c44b40d4403812
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Daily inventory data snapshot for all FBA listings per country.
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=2a81389e421f7abeecb076466834cc274a5d085d28697c344e901d995ca2a432
 
 ## Fetch periods

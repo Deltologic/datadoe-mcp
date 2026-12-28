@@ -14,6 +14,7 @@ Long-term FBA storage fee charges for the previous 13 completed calendar months.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=4e67eb700fbd05a0840c41a5157bf77dd47f12a41696db34f058ed20dd432aac
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Near real-time Amazon SP-API PRICING_HEALTH notifications for Featured Offer ine
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=c97da5f92306b062e09114cc6a6cc7b4c76ecf1043ab81d1d038b8389d0446b6
 
 ## Fetch periods

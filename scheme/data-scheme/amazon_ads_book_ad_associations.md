@@ -14,6 +14,7 @@ Products (books) associated with each ad: advertised products, Store Spotlight c
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=32d706007ac49080b198d45f8a5f495f775e15836ce1394c8bb7e728fea2bb96
 
 ## Fetch periods

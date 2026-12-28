@@ -14,6 +14,7 @@ Daily FBA storage fee charges with historical data.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=316ea56bca9b5c665b2aa835c861b634d7cada971aa3814abf8f872b7e3f469e
 
 ## Fetch periods

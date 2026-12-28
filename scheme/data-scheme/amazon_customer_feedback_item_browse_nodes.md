@@ -18,6 +18,7 @@ The browse node Amazon Customer Feedback associated with each child ASIN. One ro
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d56182eea515323d6a59cd58f5bdfdf7e5707e15a49a915e73a78381ab2a07b4
 
 ### Fetch periods
@@ -52,6 +53,7 @@ The browse node Amazon Customer Feedback associated with each child ASIN. One ro
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=d56182eea515323d6a59cd58f5bdfdf7e5707e15a49a915e73a78381ab2a07b4
 
 ### Fetch periods

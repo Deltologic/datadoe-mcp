@@ -14,6 +14,7 @@ One row per target present in the collected reports and click date. Includes Spo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=37428539177e40d6d5da3b1af0589cb8b1042624ebf676242e680b1e01974bde
 
 ## Fetch periods

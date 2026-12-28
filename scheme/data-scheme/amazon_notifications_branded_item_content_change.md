@@ -14,6 +14,7 @@ Near real-time changes to title, bullet points, description or images for ASINs 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=aec3d5976911a7a80110c08801a741e4f0a25dd997d639f5d918284d905a4758
 
 ## Fetch periods

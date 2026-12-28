@@ -14,6 +14,7 @@ Amazon Ads Partner Network rows for one Ads connection. One row per source row i
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=45d9d2ea7fd38f830c1184ad93e1058e63622319ef1876a4bc56e3090074a5f1
 
 ## Fetch periods
