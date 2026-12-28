@@ -12079,6 +12079,124 @@
       }
     },
     {
+      "type": "AMAZON_ORDERS_REFUND",
+      "label": "Refund order",
+      "group": "orders",
+      "entity": "Orders",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 5000,
+        "mcp": 50
+      },
+      "description": "Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run cannot confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
+      "result": "The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "refunds": {
+            "minItems": 1,
+            "maxItems": 5000,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ActionRequestOrderRefund"
+            }
+          }
+        },
+        "required": [
+          "refunds"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "ActionRequestOrderRefund": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string",
+                "pattern": "^\\w{3}-\\w{7}-\\w{7}$"
+              },
+              "orderItemId": {
+                "type": "string",
+                "pattern": "^\\d{1,64}$"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "NoInventory",
+                  "CustomerReturn",
+                  "GeneralAdjustment",
+                  "CouldNotShip",
+                  "DifferentItem",
+                  "Abandoned",
+                  "CustomerCancel",
+                  "PriceError"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "const": "USD"
+              },
+              "amounts": {
+                "$ref": "#/$defs/ActionRequestOrderRefundAmounts"
+              }
+            },
+            "required": [
+              "orderId",
+              "orderItemId",
+              "reason",
+              "currency",
+              "amounts"
+            ],
+            "additionalProperties": false
+          },
+          "ActionRequestOrderRefundAmounts": {
+            "type": "object",
+            "properties": {
+              "principal": {
+                "description": "Item price total for the refunded quantity, not a unit price. Maps to item-price-adj after any restocking fee is subtracted.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "tax": {
+                "description": "Item tax total for the refunded quantity, not a unit price. Maps to item-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shipping": {
+                "description": "Shipping price total for the refunded quantity, not a unit price. Maps to shipping-price-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shippingTax": {
+                "description": "Shipping tax total for the refunded quantity, not a unit price. Maps to shipping-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "giftWrap": {
+                "description": "Gift wrap price total for the refunded quantity, not a unit price. Maps to gift-wrap-price-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "giftWrapTax": {
+                "description": "Gift wrap tax total for the refunded quantity, not a unit price. Maps to gift-wrap-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "restockingFee": {
+                "description": "Restocking fee subtracted from principal. Requires principal and cannot be larger than principal.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
       "type": "AMAZON_ORDERS_CONFIRM_SHIPMENT",
       "label": "Confirm shipment",
       "group": "orders",
