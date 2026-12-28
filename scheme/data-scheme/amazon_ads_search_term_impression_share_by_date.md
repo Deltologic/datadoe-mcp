@@ -14,6 +14,7 @@ Daily account-wide search impression share and rank for Sponsored Products and S
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=6d049f13217b7ccb19df053b6623f79e1b447b3a95ea13c35afb3725e40e6e9d
 
 ## Fetch periods

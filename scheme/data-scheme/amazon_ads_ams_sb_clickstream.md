@@ -14,6 +14,7 @@ Amazon Marketing Stream Sponsored Brands clickstream engagement metrics from dat
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=547098798e923c01c4b06496c991f088a274a04bbf46f07f83e8d8301128c972
 
 ## Fetch periods

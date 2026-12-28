@@ -14,6 +14,7 @@ Performance for Sponsored Products video ad extensions per extension, ad, and da
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=c1673079cde1e7c0ced22310f3b5c99c8c5c96953e71f6db06f41ac30259a786
 
 ## Fetch periods

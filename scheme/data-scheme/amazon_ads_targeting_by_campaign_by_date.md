@@ -14,6 +14,7 @@ Target performance by target and date. Sponsored Products includes keywords and 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=bbba3d213ac78ccbaf22cfa68eecb3f475641f49da26d51d1ac36446310051e3
 
 ## Fetch periods

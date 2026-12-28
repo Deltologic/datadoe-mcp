@@ -14,6 +14,7 @@ Physical return events, not payout refunds. FBA rows are items received at a ful
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=27c6fc0ec69648b5fed4612dbd9ccdfdeaaca6787f8f985c01266e4dc11f9038
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Monthly sales, traffic, and inventory per child ASIN. Months start on day 1. Rat
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=dafef7f138d5949db8559d4e87d7ca649ce2a5e6bdf60e64a0aa4452c6d7f399
 
 ## Fetch periods

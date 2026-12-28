@@ -18,6 +18,7 @@ Customer Feedback monthly review topic trends for all products in a browse node.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=711321083dbdaaa2eeb9d6cd3beb38ccf61a0821e7866f53791eca749ff5a8be
 
 ### Fetch periods
@@ -65,6 +66,7 @@ Customer Feedback monthly review topic trends for all products in a browse node.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=711321083dbdaaa2eeb9d6cd3beb38ccf61a0821e7866f53791eca749ff5a8be
 
 ### Fetch periods

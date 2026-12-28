@@ -14,6 +14,7 @@ Snapshots of Amazon Ads targeting configuration (keywords, product targets, audi
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=bd819066dbd89514f573530c0f1463fc6b37881a79b2fa010dcd1d9f5afdf213
 
 ## Fetch periods

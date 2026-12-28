@@ -14,6 +14,7 @@ One row for each accepted Pan-European report. row_count is the number of produc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=4965ff92b8951d388c7d34436d53fe9376a6571da8d7b180c0cfe25b1e51d6ca
 
 ## Fetch periods

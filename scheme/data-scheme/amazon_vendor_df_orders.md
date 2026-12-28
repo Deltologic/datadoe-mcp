@@ -14,6 +14,7 @@ Vendor Direct Fulfillment order line items (vendor ships to the customer). One r
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=42ec2de94b0a2f37d37649cef2ce1c458d348cac50c76c1e1dc7011deba88c9e
 
 ## Fetch periods

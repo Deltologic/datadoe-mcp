@@ -14,6 +14,7 @@ Near real-time Amazon SP-API FBA_INVENTORY_AVAILABILITY_CHANGES notifications fo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=b464da18dc8c33507a432fcbc3ce5139ef1c5509b59466d6bc7e547265a7b263
 
 ## Fetch periods

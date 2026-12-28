@@ -18,6 +18,7 @@ Successful Amazon Catalog Items observations per child ASIN and marketplace for 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=54089117e787319ccf91f286a0d42907e8fc727c63926d687cfd0798735c5ee3
 
 ### Fetch periods
@@ -66,6 +67,7 @@ Successful Amazon Catalog Items observations per child ASIN and marketplace for 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=54089117e787319ccf91f286a0d42907e8fc727c63926d687cfd0798735c5ee3
 
 ### Fetch periods

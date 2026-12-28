@@ -14,6 +14,7 @@ Order-level customer and shipping details that extend `amazon_order_items_with_c
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=88e554542fab92541ca2423f3a230813ad57bb3e156207038fb3f7169b9e879d
 
 ## Fetch periods

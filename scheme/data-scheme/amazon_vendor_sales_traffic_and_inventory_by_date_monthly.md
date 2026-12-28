@@ -14,6 +14,7 @@ Monthly catalog totals for one Vendor connection and marketplace. Months start o
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=116748ea87c652c96e708eda09e1f130cc63cacff32477089db98e07faf36c95
 
 ## Fetch periods

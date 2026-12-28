@@ -14,6 +14,7 @@ Weekly sales, traffic, and inventory per child ASIN. Weeks start on Sunday and e
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=8991390d373226c66b05a77840a8ddf08798beaf5fc8da57dff4a731b946357b
 
 ## Fetch periods

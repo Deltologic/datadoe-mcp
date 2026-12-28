@@ -14,6 +14,7 @@ Amazon Ads Billing invoices, as in the Ads console billing history. Not the SP-A
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=ba41ad8515047fbd0db08e11f5f1bbc91569e978ea3a44cddd2c76c9e6604fe3
 
 ## Fetch periods

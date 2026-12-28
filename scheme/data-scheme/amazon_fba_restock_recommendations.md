@@ -14,6 +14,7 @@ FBA restock recommendations with inventory levels, sales velocity, and replenish
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=542b4c4b4e2d6a223d2af0ce839a7666a32fb3e5338a0731610ef9658cb7935c
 
 ## Fetch periods

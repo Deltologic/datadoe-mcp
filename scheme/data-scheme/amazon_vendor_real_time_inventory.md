@@ -14,13 +14,14 @@ Hourly highly available inventory per ASIN (GET_VENDOR_REAL_TIME_INVENTORY_REPOR
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=a56e22527075e070599d6d314d30eba4a0ad7474192df1b61ce74ba424d19b7f
 
 ## Fetch periods
 
-- `INITIAL` (28 days, shifted by 4 days)
-- `RECURRING_DAILY` (3 days, shifted by 4 days)
-- `RECURRING_MONTHLY` (28 days, shifted by 4 days)
+- `INITIAL` (28 days)
+- `RECURRING_DAILY` (3 days)
+- `RECURRING_MONTHLY` (28 days)
 
 ## Search aliases
 

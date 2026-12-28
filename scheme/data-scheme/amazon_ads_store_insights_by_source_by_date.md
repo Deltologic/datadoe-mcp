@@ -14,6 +14,7 @@ Daily Brand Store traffic by the source category Amazon returned. Amazon chooses
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=0435dbb851e5bab216e639a19de17b4e1c5882e34f1c0f76714172bc4384193d
 
 ## Fetch periods

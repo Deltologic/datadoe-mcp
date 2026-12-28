@@ -4,7 +4,7 @@
 - Available in: Seller Central
 - Data scheme index: ../data-scheme.md
 
-Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included.
+Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included. When an ASIN is added, DataDoe downloads the six latest weeks Amazon has published; the first download often takes several hours, sometimes a day or longer. A week runs Sunday to Saturday; Amazon publishes it after Monday 12:00 UTC and DataDoe adds it within a few hours, retrying a missed week through Saturday.
 
 - Source type: `SELLER_CENTRAL`
 - Source ID: `81aa5b4cc248bb70de405b9ff9d51290b9232f84570d76ba2a1289b67b6595fb`
@@ -14,21 +14,22 @@ Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=81aa5b4cc248bb70de405b9ff9d51290b9232f84570d76ba2a1289b67b6595fb
 
 ## Fetch periods
 
-- `INITIAL` (21 days)
+- `INITIAL` (42 days, shifted by 7 days)
 - `RECURRING_WEEKLY` (7 days, shifted by 7 days)
 
 ## Known issues
 
-- **SQP data is available only for selected ASINs** — DataDoe downloads SQP data only for ASINs you configure. Open your Sellers & Vendors list in the app, select a Seller in a supported marketplace, then choose SQP ASINs to add up to 252 ASINs per connection. SQP is not available for Vendor accounts or some Amazon stores. If the list is empty, no SQP data is downloaded for that Seller.
+- **SQP data is available only for selected ASINs** — DataDoe downloads SQP data only for ASINs you configure. Open your Sellers & Vendors list in the app, select a Seller in a supported marketplace, then choose SQP ASINs to add up to 252 ASINs per Seller Central connection. The Seller Central account needs Amazon Brand Registry and the Brand Analytics Selling Partner API role. SQP is not available for Vendor accounts or some Amazon stores. If the list is empty, no SQP data is downloaded for that Seller.
 - **SQP is available only for Seller Central in supported Amazon stores** — Amazon Search Query Performance reports are available only for Seller Central accounts in North America (all stores), Far East (all stores), and these European stores: Spain, United Kingdom, France, Netherlands, Germany, Italy, Sweden, Turkey, Saudi Arabia, United Arab Emirates, and India. Vendor accounts and other stores cannot download SQP data.
 
 ## Prerequisites
 
-DataDoe downloads SQP data only for ASINs you configure. Open your Sellers & Vendors list in the app, select a Seller in a supported Amazon store, then choose SQP ASINs to add up to 252 ASINs per connection. If the list is empty, no SQP data is downloaded for that Seller.
+DataDoe downloads SQP data only for ASINs you configure. Open your Sellers & Vendors list in the app, select a Seller in a supported Amazon store, then choose SQP ASINs to add up to 252 ASINs per Seller Central connection. The Seller Central account needs Amazon Brand Registry and the Brand Analytics Selling Partner API role. If the list is empty, no SQP data is downloaded for that Seller.
 
 ## Search aliases
 

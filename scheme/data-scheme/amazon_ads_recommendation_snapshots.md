@@ -14,6 +14,7 @@ Daily snapshots of Amazon Ads budget, bid, keyword, product-target and budget-ru
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=b95e2fa1925efdea437f3dd29db33d4264e3361bdccc613e13c09c3914e2a185
 
 ## Fetch periods

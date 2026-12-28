@@ -14,6 +14,7 @@ Pan-European programme offer status for one source marketplace. This is not FBA 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=9dd006c33e3d3a33dacb1e6e34fb8cf555dadb5b6c28f8a0c7043f528dd3a055
 
 ## Fetch periods

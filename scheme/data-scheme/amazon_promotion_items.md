@@ -14,6 +14,7 @@ Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d16e37cdf85c425f65883fc9e1303d58bfc55d5a3708e04d680544f09a8a3c70
 
 ## Fetch periods
@@ -43,7 +44,7 @@ Item-level promotion configuration for ITEMS selections, including per-ASIN/SKU 
 - `budget_value` (`NUMBER`, nullable)
 - `budget_currency` (`TEXT`, nullable)
 - `issues` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
-- `last_synced_at` (`DATE`, required)
+- `last_synced_at` (`DATE`, required) — When DataDoe last saved this row from Amazon. DataDoe sets it on every save, even when no other value changed.
 
 ---
 

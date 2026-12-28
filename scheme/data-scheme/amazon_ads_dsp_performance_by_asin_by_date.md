@@ -14,6 +14,7 @@ Amazon DSP product conversions per advertiser, date, order, line item, child ASI
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=be347b80ff1c743a2224a42354339da91db167b98871e7b75bc40e71a00fd6fe
 
 ## Fetch periods

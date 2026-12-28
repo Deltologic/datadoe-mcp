@@ -14,6 +14,7 @@ Near real-time Amazon SP-API FULFILLMENT_ORDER_STATUS notifications (payload ver
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=0c9717978ab8160fe4662b723014a01d8d5449ee8d6fba4aea829898adde64fa
 
 ## Fetch periods
