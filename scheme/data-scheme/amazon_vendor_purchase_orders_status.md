@@ -4,7 +4,7 @@
 - Available in: Vendor Central
 - Data scheme index: ../data-scheme.md
 
-Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.
+Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.
 
 - Source type: `VENDOR_CENTRAL`
 - Source ID: `0da50243561a87284b103b3a527f88eed9048e306c86ed6a0114933717af9ad7`
@@ -37,8 +37,8 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `seller_or_vendor_name` (`TEXT`, required) — DataDoe connection context display name for the seller or vendor.
 - `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
 - `date` (`DATE`, nullable) — Calendar day of purchase_order_date. Use for date filtering.
-- `purchase_order_number` (`TEXT`, required) — Amazon Retail Procurement purchase order number. Join amazon_vendor_purchase_orders on purchase_order_number and item_sequence_number.
-- `item_sequence_number` (`TEXT`, required) — Line number within the purchase order. The first line is 1. Grain key with purchase_order_number.
+- `purchase_order_number` (`TEXT`, required) — Amazon Retail Procurement purchase order number. The same order can appear under more than one Vendor account or marketplace. Match exported rows to amazon_vendor_purchase_orders on seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number.
+- `item_sequence_number` (`TEXT`, required) — Line number within the purchase order. The first line is 1. Grain key with seller_or_vendor_id, marketplace_id and purchase_order_number.
 - `purchase_order_status` (`TEXT`, nullable) — Amazon purchaseOrderStatus. OPEN means Amazon still expects fulfillment. CLOSED means Amazon expects nothing more. A closed purchase order can be fully rejected or received short. Not purchase_order_state on amazon_vendor_purchase_orders.
 - `purchase_order_date` (`DATE`, nullable) — When Amazon placed the purchase order.
 - `last_updated_date` (`DATE`, nullable) — When Amazon last updated this purchase order status.
@@ -47,7 +47,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `asin` (`TEXT`, nullable) — Buyer product identifier (ASIN).
 - `vendor_code` (`TEXT`, nullable) — Vendor code uploaded by ASIN for this Vendor connection. This table matches vendor codes by ASIN only. SKU-only uploads do not match. Uploads label existing rows and do not identify stock location. To list ASINs sold in the last 30 days without a vendor code, use GET /api/v1/vendor-codes/missing or the MCP tool vendor_codes_missing_list.
 - `vendor_product_identifier` (`TEXT`, nullable) — Vendor-selected product identifier for the line.
-- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. This table does not store the price unit. Join the matching amazon_vendor_purchase_orders line on purchase_order_number and item_sequence_number and read net_cost_unit_of_measure. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit. A missing historical unit cannot confirm the pricing basis. Not list_price_amount.
+- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. This table does not store the price unit. To find it, match exported rows to amazon_vendor_purchase_orders on seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number, then read net_cost_unit_of_measure. Without the account and marketplace, one line can match rows from other accounts and be counted more than once. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit. A missing historical unit cannot confirm the pricing basis. Not list_price_amount.
 - `net_cost_currency` (`TEXT`, nullable)
 - `list_price_amount` (`NUMBER`, nullable) — List price per each or weight unit. Not the net cost Amazon pays.
 - `list_price_currency` (`TEXT`, nullable)

@@ -62,7 +62,7 @@ Vendor Retail Procurement purchase order line items. One row per line item with 
 - `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
 - `date` (`DATE`, nullable) — Calendar day of purchase_order_date. Use for date filtering.
 - `purchase_order_number` (`TEXT`, required)
-- `item_sequence_number` (`TEXT`, required) — Line number within the purchase order. Grain key with purchase_order_number.
+- `item_sequence_number` (`TEXT`, required) — Line number within the purchase order. Grain key with seller_or_vendor_id, marketplace_id and purchase_order_number.
 - `purchase_order_state` (`TEXT`, nullable) — Amazon purchaseOrderState: New, Acknowledged, or Closed.
 - `purchase_order_type` (`TEXT`, nullable) — Amazon purchaseOrderType: RegularOrder, ConsignedOrder, NewProductIntroduction, or RushOrder.
 - `payment_method` (`TEXT`, nullable) — Amazon paymentMethod: Invoice, Consignment, CreditCard, or Prepaid.
