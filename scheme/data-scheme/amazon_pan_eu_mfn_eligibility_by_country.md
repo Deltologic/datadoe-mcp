@@ -14,6 +14,7 @@ One row for each destination country group present in a Pan-European report. The
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=093c33707fa0854aa13cbf3fde8f9560329b1f6aa9baf9d15b26090a4c47cda4
 
 ## Fetch periods

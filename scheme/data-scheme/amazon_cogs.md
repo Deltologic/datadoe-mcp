@@ -14,6 +14,7 @@ Your uploaded product cost ledger, maintained by the user. Seller costs are per 
 - User-managed: yes
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=8dd5813be06d8679ce99c1e0b09a998c8332efda20a2abc9eaa8787f81c2a064
 
 ## Search aliases

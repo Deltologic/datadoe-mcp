@@ -14,6 +14,7 @@ Entity settings from complete published Universal Ads exports, including unchang
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=ba08d5b48579a76160566107027a761c22ab5fe19544b64c00fe20aac2ddc983
 
 ## Fetch periods

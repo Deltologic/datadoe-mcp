@@ -14,6 +14,7 @@ Near real-time Amazon SP-API LISTINGS_ITEM_STATUS_CHANGE notifications for listi
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=08515c2f60d358f04dfcb0a1f57e67301c3d232d1e16016a7bcdd6524822d993
 
 ## Fetch periods

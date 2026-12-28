@@ -14,6 +14,7 @@ Consolidated daily FBA inventory health snapshot across sales windows (7, 30, 60
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=44fc5ba0ce81a7807601f6d7a9b8b7aaec64be4c7e046ea30dc6864d1a4aa823
 
 ## Fetch periods

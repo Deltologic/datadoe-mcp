@@ -14,6 +14,7 @@ Amazon DSP performance per advertiser, date, order, line item, and audience segm
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=fced2c0c7c2b0182dae4267106841845d7546cdc64d8a73efc205977b0042aa2
 
 ## Fetch periods

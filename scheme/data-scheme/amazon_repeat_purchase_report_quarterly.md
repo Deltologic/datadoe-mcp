@@ -18,6 +18,7 @@ Quarterly Brand Analytics repeat purchase report per child ASIN for Brand Regist
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=869faf9a6763b60ab8edc88216bd6fbc2b1414b9eb15e7420ee1de869f1f972e
 
 ### Fetch periods
@@ -61,6 +62,7 @@ Quarterly Brand Analytics repeat purchase report per child ASIN for Brand Regist
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=869faf9a6763b60ab8edc88216bd6fbc2b1414b9eb15e7420ee1de869f1f972e
 
 ### Fetch periods

@@ -14,6 +14,7 @@ AWD inbound shipment line items by shipment id and line item number.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=b7080fc32e526ffca1cb68908342409ce533b6ffd9c4b4bc2807dc56b98ec5a7
 
 ## Fetch periods
@@ -34,7 +35,7 @@ AWD inbound shipment line items by shipment id and line item number.
 - `expected_quantity` (`JSON`, nullable)
 - `received_quantity` (`JSON`, nullable)
 - `line_item_data` (`JSON`, nullable, BigQuery only) — available in BigQuery only — cannot be requested in exports / MCP `exports_create`
-- `last_seen_at` (`DATE`, required)
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 - `date` (`DATE`, required) — Date the shipment line item was last seen.
 
 ---

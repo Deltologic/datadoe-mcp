@@ -14,6 +14,7 @@ Weekly Search Catalog Performance per child ASIN (GET_BRAND_ANALYTICS_SEARCH_CAT
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=02d9e9ab902f03151952fa2fcbb00b4afda58d5c8ff372fb7e6b30513650c2a3
 
 ## Fetch periods

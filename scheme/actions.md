@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 293 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 299 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -2364,6 +2364,8 @@ An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjust
 
 DataDoe also reads the current boosts before it sends one of these updates. If the campaign has two or more and the update leaves one out, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK` and DataDoe sends nothing for it. The error lists the current boosts. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
 
+Amazon has not turned on several boosts for every Amazon Ads account. When the account does not have them, Amazon rejects an item that sends more than one boost with `FEATURE_NOT_AVAILABLE`. A rejected update leaves the campaign as it was. Send one boost, or make the change in the Amazon Ads console. A campaign on such an account can still have two or more boosts that were set outside DataDoe. Change `bidStrategy` and the bid adjustments of that campaign in the Amazon Ads console, because Amazon rejects an update that lists every boost and DataDoe does not send one that leaves a boost out.
+
 To turn a boost off, send it with `percentage: 0`. It still counts as a boost, so keep it in later updates. To remove a boost from a campaign with two or more, use the Amazon Ads console.
 
 Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
@@ -3784,6 +3786,71 @@ Keep these limits in mind:
 The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
 
 When more rows remain, narrow the date range or filters and request that metric again.
+
+### DSP supplier proposals
+
+Inspect proposals, proposed deals and history. Cancel an eligible Amazon Media draft or discard its pending revision.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND`: Find DSP proposal destinations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: List manager destinations. This list cannot establish advertiser ownership. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposalDestinations with IDs, names, descriptions, countries and totalResults, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND`: Find DSP supplier proposals
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: List only proposals assigned to the mapped advertiser. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposals with IDs, status, state, versions, dates, notes and deal IDs, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND`: Find DSP proposed deals
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find current deal terms for the mapped advertiser, including cancelled deals. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposedDeals including cancelled rows, dealStatus, state, pricing, terms, targeting and forecast, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND`: Find DSP proposed deal history
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Select one proposed deal and one destination to inspect its versions. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposedDealHistoricalVersions with parent, deal, approvals, terms and current pending draft indicator, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE`: Cancel DSP proposed deals
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Cancel up to 10 DRAFT or CANCELLED Amazon Media deals without a publisher deal. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.
+- Result: Ordered outcomes with supplierProposedDeal and refreshed parent proposal dates.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE`: Discard DSP draft revisions
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 15 (API) / 15 (MCP)
+- Description: Discard up to 15 Amazon Media DRAFT_REVISION changes with prior approval. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.
+- Result: Ordered outcomes with supplierProposedDealRevision and refreshed parent proposal dates.
+
+#### Guide: Review and remove DSP drafts
+
+An admin must confirm the regional manager in account settings. Reads require inventory_view. Changes also require inventory_edit.
+Start with AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND using {}. Use AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND with {"statusFilter":{"include":["DRAFT"]}} or AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND with {"supplierProposalIdFilter":{"include":["123"]}}. Keep filters and sort unchanged when paging.
+For AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND send {"supplierProposalDestinationIdFilter":{"include":["1"]},"supplierProposedDealIdFilter":{"include":["42"]}}. History supports Amazon Media, Publisher Cloud and Publisher Direct.
+AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE cancels up to 10 unpublished drafts. AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE discards up to 15 pending revisions and restores approved terms. Both are Amazon Media only. Send {"supplierProposedDealIds":["42"]} with dryRun true in the envelope. Show every deal, parent, version, status and effect to the user. After explicit confirmation, send the same details with dryRun false and the returned confirmationKey as idempotencyKey. Check each outcome and refreshed parent dates. Never resubmit an uncertain change.
 
 ### Sponsored Display brand safety
 

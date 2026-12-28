@@ -14,6 +14,7 @@ Daily Brand Store traffic by store source tag. Amazon Attribution tags are a dif
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=a2eb24fed76b17532f460b78ddd08952dcfd5baca0de168eb2dedb3f9ce26183
 
 ## Fetch periods

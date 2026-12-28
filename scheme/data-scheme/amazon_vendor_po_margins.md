@@ -14,6 +14,7 @@ DataDoe projected product margins, one row per scoped PO and source. Regular and
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=9847d8eaf96a6c44fe7c174ec787e09862ed875b844a77d648028765432c0f60
 
 ## Fetch periods

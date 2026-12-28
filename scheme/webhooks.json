@@ -10770,8 +10770,16 @@
                     "type": "string",
                     "enum": [
                       "AMAZON",
-                      "PLATFORM"
+                      "PLATFORM",
+                      "STUDIO_FLOW",
+                      "STUDIO_FLOW_TRIGGER"
                     ]
+                  },
+                  "solutionId": {
+                    "description": "The Studio Flow of a STUDIO_FLOW webhook or a STUDIO_FLOW_TRIGGER webhook trigger.",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -10977,8 +10985,16 @@
                 "type": "ENUM",
                 "enumValues": [
                   "AMAZON",
-                  "PLATFORM"
+                  "PLATFORM",
+                  "STUDIO_FLOW",
+                  "STUDIO_FLOW_TRIGGER"
                 ]
+              },
+              {
+                "name": "solutionId",
+                "optional": true,
+                "description": "The Studio Flow of a STUDIO_FLOW webhook or a STUDIO_FLOW_TRIGGER webhook trigger. UUID.",
+                "type": "STRING"
               }
             ]
           },
@@ -11177,8 +11193,16 @@
                     "type": "string",
                     "enum": [
                       "AMAZON",
-                      "PLATFORM"
+                      "PLATFORM",
+                      "STUDIO_FLOW",
+                      "STUDIO_FLOW_TRIGGER"
                     ]
+                  },
+                  "solutionId": {
+                    "description": "The Studio Flow of a STUDIO_FLOW webhook or a STUDIO_FLOW_TRIGGER webhook trigger.",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -11383,8 +11407,16 @@
                 "type": "ENUM",
                 "enumValues": [
                   "AMAZON",
-                  "PLATFORM"
+                  "PLATFORM",
+                  "STUDIO_FLOW",
+                  "STUDIO_FLOW_TRIGGER"
                 ]
+              },
+              {
+                "name": "solutionId",
+                "optional": true,
+                "description": "The Studio Flow of a STUDIO_FLOW webhook or a STUDIO_FLOW_TRIGGER webhook trigger. UUID.",
+                "type": "STRING"
               }
             ]
           },
@@ -11644,6 +11676,20 @@
                   "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+                  "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+                  "AMAZON_AWD_INBOUND_ORDERS_ADD",
+                  "AMAZON_AWD_INBOUND_ORDERS_GET",
+                  "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+                  "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INVENTORY_FIND",
                   "AMAZON_LISTINGS_UPDATE",
                   "AMAZON_LISTINGS_PRICING_UPDATE",
                   "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -11900,7 +11946,13 @@
                   "AMAZON_ADS_PRODUCT_METADATA_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-                  "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+                  "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+                  "AMAZON_ADS_SD_APP_LIST_FIND",
+                  "AMAZON_ADS_SD_APP_LIST_ADD",
+                  "AMAZON_ADS_SD_APP_LIST_CLEAR"
                 ]
               },
               "creator": {
@@ -12228,6 +12280,20 @@
               "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+              "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+              "AMAZON_AWD_INBOUND_ORDERS_ADD",
+              "AMAZON_AWD_INBOUND_ORDERS_GET",
+              "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+              "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+              "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+              "AMAZON_AWD_INVENTORY_FIND",
               "AMAZON_LISTINGS_UPDATE",
               "AMAZON_LISTINGS_PRICING_UPDATE",
               "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -12484,7 +12550,13 @@
               "AMAZON_ADS_PRODUCT_METADATA_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-              "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ]
           },
           {
@@ -12786,6 +12858,20 @@
                   "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+                  "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+                  "AMAZON_AWD_INBOUND_ORDERS_ADD",
+                  "AMAZON_AWD_INBOUND_ORDERS_GET",
+                  "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+                  "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INVENTORY_FIND",
                   "AMAZON_LISTINGS_UPDATE",
                   "AMAZON_LISTINGS_PRICING_UPDATE",
                   "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -13042,7 +13128,13 @@
                   "AMAZON_ADS_PRODUCT_METADATA_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-                  "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+                  "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+                  "AMAZON_ADS_SD_APP_LIST_FIND",
+                  "AMAZON_ADS_SD_APP_LIST_ADD",
+                  "AMAZON_ADS_SD_APP_LIST_CLEAR"
                 ]
               },
               "creator": {
@@ -13370,6 +13462,20 @@
               "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+              "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+              "AMAZON_AWD_INBOUND_ORDERS_ADD",
+              "AMAZON_AWD_INBOUND_ORDERS_GET",
+              "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+              "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+              "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+              "AMAZON_AWD_INVENTORY_FIND",
               "AMAZON_LISTINGS_UPDATE",
               "AMAZON_LISTINGS_PRICING_UPDATE",
               "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -13626,7 +13732,13 @@
               "AMAZON_ADS_PRODUCT_METADATA_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-              "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ]
           },
           {
@@ -13928,6 +14040,20 @@
                   "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
                   "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+                  "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+                  "AMAZON_AWD_INBOUND_ORDERS_ADD",
+                  "AMAZON_AWD_INBOUND_ORDERS_GET",
+                  "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+                  "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+                  "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+                  "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+                  "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+                  "AMAZON_AWD_INVENTORY_FIND",
                   "AMAZON_LISTINGS_UPDATE",
                   "AMAZON_LISTINGS_PRICING_UPDATE",
                   "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -14184,7 +14310,13 @@
                   "AMAZON_ADS_PRODUCT_METADATA_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
                   "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-                  "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+                  "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+                  "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+                  "AMAZON_ADS_SD_APP_LIST_FIND",
+                  "AMAZON_ADS_SD_APP_LIST_ADD",
+                  "AMAZON_ADS_SD_APP_LIST_CLEAR"
                 ]
               },
               "creator": {
@@ -14512,6 +14644,20 @@
               "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
               "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+              "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+              "AMAZON_AWD_INBOUND_ORDERS_ADD",
+              "AMAZON_AWD_INBOUND_ORDERS_GET",
+              "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+              "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+              "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+              "AMAZON_AWD_INVENTORY_FIND",
               "AMAZON_LISTINGS_UPDATE",
               "AMAZON_LISTINGS_PRICING_UPDATE",
               "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -14768,7 +14914,13 @@
               "AMAZON_ADS_PRODUCT_METADATA_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
               "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
-              "AMAZON_ADS_BRAND_STORE_ADS_FIND"
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ]
           },
           {
@@ -18533,6 +18685,7 @@
                         "studio.apps",
                         "studio",
                         "work.access",
+                        "work.skills.manage",
                         "work.slack"
                       ]
                     },
@@ -18949,6 +19102,7 @@
                     "studio.apps",
                     "studio",
                     "work.access",
+                    "work.skills.manage",
                     "work.slack"
                   ]
                 },

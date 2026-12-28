@@ -14,6 +14,7 @@ Products you can advertise in Amazon Ads, for sellers, vendors, and books, with 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=fe20bbfb0d5095194762ed73a18e4581fee4040414b1cd67cabda390ad4edd37
 
 ## Fetch periods

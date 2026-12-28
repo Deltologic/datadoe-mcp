@@ -14,6 +14,7 @@ Amazon DSP brand suitability: impressions per advertiser, order, line item, and 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=a03385aa42d3fd21789cdb562ad070e5562f54c7a08fed28721e26493e56f5c6
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Near real-time Amazon SP-API LISTINGS_ITEM_MFN_QUANTITY_CHANGE notifications for
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=2d4b42e19b2b969e7de568af0d7112574b74bcd72741cb147ad75fefc71c12ef
 
 ## Fetch periods

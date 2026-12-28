@@ -14,6 +14,7 @@ Near real-time Amazon SP-API ITEM_PRODUCT_TYPE_CHANGE notifications for listing 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=f92d95d23d43c861ee9fe7141c1c7a15634d44e701cfdd8664b553a82c7eabda
 
 ## Fetch periods

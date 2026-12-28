@@ -14,6 +14,7 @@ Near real-time Amazon SP-API TRANSACTION_UPDATE notifications for financial tran
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=85c2c092ad2a1fdbe670b90e4729c418de0ca89e72019a21d6fc4072d4dba3c0
 
 ## Fetch periods

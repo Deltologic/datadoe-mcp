@@ -14,13 +14,14 @@ Hourly detail-page views per ASIN (GET_VENDOR_REAL_TIME_TRAFFIC_REPORT). All cus
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=25b8d04247fe4b4c096d3f58bbb577fd41c23c4c9da93bd232134a468c2fde9d
 
 ## Fetch periods
 
-- `INITIAL` (28 days, shifted by 4 days)
-- `RECURRING_DAILY` (3 days, shifted by 4 days)
-- `RECURRING_MONTHLY` (28 days, shifted by 4 days)
+- `INITIAL` (28 days)
+- `RECURRING_DAILY` (3 days)
+- `RECURRING_MONTHLY` (28 days)
 
 ## Search aliases
 

@@ -14,6 +14,7 @@ Amazon DSP audio and video delivery (streaming TV, online video, audio) per adve
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=d2ebcf1754f977f0b40374d21137db21cb9c7771dbdd4b873f6c61420154e3a3
 
 ## Fetch periods

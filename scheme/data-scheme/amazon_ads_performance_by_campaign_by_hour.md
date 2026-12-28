@@ -14,6 +14,7 @@ Advertising performance for each campaign and each Amazon activity hour. Filter 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=e22ddcc5203b6dceecebfa06a0101e44e00bd143573dbd96479fe659db96a183
 
 ## Fetch periods

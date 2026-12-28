@@ -14,6 +14,7 @@ Amazon Marketing Stream ad group configuration events from dataset ads-campaign-
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=d8a1eb98a80f6b9cdfb3a18290e20edc811f8e84c7f144c49b97e06d5e7cce45
 
 ## Fetch periods

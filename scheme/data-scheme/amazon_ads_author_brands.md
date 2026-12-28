@@ -14,6 +14,7 @@ Sponsored Brands author brands (bookAuthor) of KDP author Ads accounts. Refreshe
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=bd8c2384f1d4a4dc5f032c5ec1c01d3b93d8d12db92c43089f7d6b2e963978ce
 
 ## Fetch periods

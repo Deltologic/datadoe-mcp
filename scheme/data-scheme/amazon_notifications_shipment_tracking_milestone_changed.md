@@ -18,6 +18,7 @@ Near real-time Amazon SP-API SHIPMENT_TRACKING_MILESTONE_CHANGED notifications f
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=7b2b86a4e0742970ee831e78341826ea29b351b91ee0ba88b2f86fbb7a9c27cf
 
 ### Fetch periods
@@ -64,6 +65,7 @@ Near real-time Amazon SP-API SHIPMENT_TRACKING_MILESTONE_CHANGED notifications f
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=7b2b86a4e0742970ee831e78341826ea29b351b91ee0ba88b2f86fbb7a9c27cf
 
 ### Fetch periods

@@ -14,6 +14,7 @@ Amazon Attribution tags (URL parameter templates) per Attribution advertiser and
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=f61edae11640cffe6b35c6c7d88ccc46476cc9980daa3aee5a4e698794a041a7
 
 ## Fetch periods
