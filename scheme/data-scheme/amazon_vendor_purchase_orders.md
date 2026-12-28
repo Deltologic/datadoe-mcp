@@ -82,7 +82,7 @@ Vendor Retail Procurement purchase order line items. One row per line item with 
 - `ordered_quantity_unit_of_measure` (`TEXT`, nullable) — Unit of measure for ordered_quantity, such as Cases or Eaches. Do not sum Cases with customer-ordered units.
 - `ordered_quantity_unit_size` (`NUMBER`, nullable) — Case size when ordered_quantity_unit_of_measure is Cases.
 - `is_back_order_allowed` (`LOGIC`, nullable) — Amazon allows the vendor to backorder this line.
-- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount.
+- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit, such as pounds or kilograms. Check net_cost_unit_of_measure. A missing historical unit cannot confirm the pricing basis. Not list_price_amount.
 - `net_cost_currency` (`TEXT`, nullable)
 - `list_price_amount` (`NUMBER`, nullable) — List price on the purchase order. Not the net cost Amazon pays.
 - `list_price_currency` (`TEXT`, nullable)

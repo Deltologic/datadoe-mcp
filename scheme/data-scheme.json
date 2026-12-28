@@ -36843,7 +36843,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit, such as pounds or kilograms. Check net_cost_unit_of_measure. A missing historical unit cannot confirm the pricing basis. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",
@@ -37018,7 +37018,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. This table does not store the price unit. Join the matching amazon_vendor_purchase_orders line on purchase_order_number and item_sequence_number and read net_cost_unit_of_measure. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit. A missing historical unit cannot confirm the pricing basis. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",

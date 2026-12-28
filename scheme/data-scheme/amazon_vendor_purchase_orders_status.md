@@ -47,7 +47,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `asin` (`TEXT`, nullable) — Buyer product identifier (ASIN).
 - `vendor_code` (`TEXT`, nullable) — Vendor code uploaded by ASIN for this Vendor connection. This table matches vendor codes by ASIN only. SKU-only uploads do not match. Uploads label existing rows and do not identify stock location. To list ASINs sold in the last 30 days without a vendor code, use GET /api/v1/vendor-codes/missing or the MCP tool vendor_codes_missing_list.
 - `vendor_product_identifier` (`TEXT`, nullable) — Vendor-selected product identifier for the line.
-- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount.
+- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. This table does not store the price unit. Join the matching amazon_vendor_purchase_orders line on purchase_order_number and item_sequence_number and read net_cost_unit_of_measure. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit. A missing historical unit cannot confirm the pricing basis. Not list_price_amount.
 - `net_cost_currency` (`TEXT`, nullable)
 - `list_price_amount` (`NUMBER`, nullable) — List price per each or weight unit. Not the net cost Amazon pays.
 - `list_price_currency` (`TEXT`, nullable)
