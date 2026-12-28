@@ -14,6 +14,7 @@ Current pages of Amazon Brand Stores. One row per store and page. A page that di
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=8c44ddef424bbbb1ac0c08d43af324cb2b42643bb9397f9d3169dc630aabc3ef
 
 ## Fetch periods

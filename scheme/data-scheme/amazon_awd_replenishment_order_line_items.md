@@ -14,6 +14,7 @@ AWD replenishment order line items by order id and line item number.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=85aeada68a63908d0ecefff13badd6dd677923b18955c53bcb9edb8d991198d3
 
 ## Fetch periods
@@ -39,7 +40,7 @@ AWD replenishment order line items by order id and line item number.
 - `failure_reasons` (`JSON`, nullable)
 - `attributes` (`JSON`, nullable, BigQuery only) — available in BigQuery only — cannot be requested in exports / MCP `exports_create`
 - `line_item_data` (`JSON`, nullable, BigQuery only) — available in BigQuery only — cannot be requested in exports / MCP `exports_create`
-- `last_seen_at` (`DATE`, required)
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 - `order_updated_at` (`DATE`, nullable) — updated_at of the parent AWD replenishment order.
 - `date` (`DATE`, required) — Date the order line item was last seen.
 

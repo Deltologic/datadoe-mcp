@@ -14,6 +14,7 @@ Vendor Direct Fulfillment customer and shipping details. One row per purchase or
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=792f66c5f986e44bdc7b530f98d1fc3ce3d7c62dcaa8f24b1c028620fdaed265
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Amazon Marketing Stream near real-time conversion metrics for Sponsored Products
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=cd12665f74972995b0c6f8bc32388b4034090d5ea560732399151f3a18b814a7
 
 ## Fetch periods

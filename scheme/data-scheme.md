@@ -6,12 +6,12 @@ DataDoe syncs Amazon Seller Central, Vendor Central and Amazon Ads data into rea
 - Have a DataDoe account? Connect the DataDoe MCP and use `exports_sources_get` / `exports_source_get` — they return the tables available for your connected accounts.
 - Interactive explorer: https://www.datadoe.com/hub/data-scheme
 
-## Seller Central (107 tables)
+## Seller Central (109 tables)
 
 ### Profit by SKU & Date
 
 - Table name: `amazon_profit_by_sku_and_date`
-- Columns: 114
+- Columns: 115
 - Markdown: data-scheme/amazon_profit_by_sku_and_date.md
 
 Daily profit and cost breakdown per SKU and child ASIN from shipped Amazon marketplace orders, settlement fees, COGS and ad spend. Off-Amazon Multi-Channel Fulfillment lines are excluded from sales, units, orders, tax, and COGS. Their order-report amounts are fulfillment or declared values, not verified external-channel revenue, and this table is not a complete MCF profit statement. Prefer this table for SKU and child-ASIN profit drill-down instead of calculating manually from other tables. Amazon Sales and Traffic provides traffic per child ASIN, not per SKU, because shoppers view product detail pages per child ASIN: sessions, page views, buy box percentage, unit session percentage and the other Sales and Traffic columns repeat on every SKU row of that child ASIN and date. For example, a child ASIN sold through an FBA SKU and an FBM SKU shows the same total_sessions on both rows; adding them doubles the sessions. To aggregate traffic, take max per seller, marketplace, child ASIN and date (keep rows with no SKU, which hold traffic without SKU activity), then add the daily values across dates; recalculate ratios from those totals instead of adding percentages. Sessions are also not additive across child ASINs or parent ASINs, because Amazon counts a shopper visit once; use amazon_profit_by_date total_sessions for account sessions. Traffic columns are empty when Amazon has not published traffic for the date yet. Guide: https://app.datadoe.com/hub/docs/datadoe-data/sat-migration-to-profit-tables. Sponsored Products and Sponsored Display use reported advertised-product spend, sales and orders. Display units include all click-attributed purchases, not just the promoted product. Sponsored Brands contributes estimated spend but no same-SKU conversions. Amazon DSP (estimated spend) contributes promoted-ASIN sales, orders and units. Sponsored Brands spend uses eligible ad-creative ASINs, with same-day ad cost rescaled to campaign cost. Remaining spend uses campaign purchased-product shares. Without purchased-product data, it uses Seller Central sales, orders and sessions, or an even split among known campaign ASINs. Sales and orders allocate campaign totals by purchased-product shares, with the same fallback signals. ASIN spend and sales are split across available SKUs by same-day order-sales shares; orders use order-count shares. A zero total uses an even split for that measure. With no SKU rows, sku is null. Campaigns without any ASIN signal remain account-only. Amazon DSP line item spend is allocated by each ASIN's share of total product sales (including brand halo) on that day. Without positive sales, it uses purchases, then an even split among reported ASINs. Spend and promoted sales use same-day SKU order-sales shares; promoted orders and units use order-count shares. A zero total uses an even split for that measure. With no SKU rows, sku is null. Line items with no ASIN conversion rows remain account-only. Sponsored Television is account-only because its campaign report has no product allocation. Missing or delayed estimates can understate SKU ad spend and overstate SKU profit. Use amazon_profit_by_date for account-level P&L; SUM of SKU profit is not the account profit number.
@@ -19,7 +19,7 @@ Daily profit and cost breakdown per SKU and child ASIN from shipped Amazon marke
 ### Profit by Date
 
 - Table name: `amazon_profit_by_date`
-- Columns: 156
+- Columns: 157
 - Markdown: data-scheme/amazon_profit_by_date.md
 
 Daily profit and cost breakdown from shipped Amazon marketplace orders, settlement fees, COGS and ads spend. Off-Amazon Multi-Channel Fulfillment lines are excluded from sales, units, orders, tax, and COGS. Their order-report amounts are fulfillment or declared values, not verified external-channel revenue, and this table is not a complete MCF profit statement. Prefer this table for account-level P&L instead of calculating manually from other tables. Amazon Sales and Traffic provides account sessions, page views, buy box percentage, and unit session percentage. Target and search-term columns are separate Amazon Ads attribution summaries; their estimated profits are not included in account profit and must not be added together. Ads include Sponsored Products, Sponsored Brands, Sponsored Display, Sponsored Television and Amazon DSP. sponsored_tv_ad_spend isolates Television spend already included once in ad_spend and profit. Television has no SKU attribution. Amazon DSP spend is DSP totalCost and DSP ad sales, orders and units include promoted ASINs plus brand halo, consistent with Sponsored Brands and Sponsored Display sales. Unallocated and account-level fees and ads spend land here, including all DSP spend, so ad_spend can exceed SUM(amazon_profit_by_sku_and_date.ad_spend). Do not expect this profit to equal SUM(amazon_profit_by_sku_and_date.profit). Columns from average_sales_per_order_item through order_item_session_percentage_b2b are Amazon daily account totals from Sales and Traffic, filled for seller accounts only, and are not sums of per-ASIN rows. total_sessions, total_page_views, avg_buybox_percentage and their B2B and B2C variants also use the daily account totals. When the day has no account total yet, page views fall back to the sum of child ASIN rows and buy box to their page-view-weighted average, while sessions stay empty because Amazon counts a session once across child ASINs. Columns starting with asin_ are per child ASIN Sales and Traffic values summed for the day. Traffic columns are empty when Amazon has not published traffic for the date yet.
@@ -38,7 +38,7 @@ Deprecated: amazon_sales_and_traffic_with_cogs will be removed on November 22, 2
 - Columns: 39
 - Markdown: data-scheme/amazon_conversion_by_asin_and_date.md
 
-Daily child ASIN conversion for Amazon seller accounts. The BigQuery view grain is organization_id, store_id, sp_connection_id, marketplace, child ASIN and purchase date in the marketplace time zone. Exports, the REST API and MCP do not return organization_id, store_id or sp_connection_id. They identify the account with seller_or_vendor_id and marketplace_seller_id. True CVR counts each valid order once per child ASIN. Automatic Subscribe and Save renewals stay in recurring_subscription_orders. Amazon Unit Session Percentage counts units, including renewals and orders with several units. Sum the count columns, then divide, when you roll up a week, a month or several ASINs. Do not average the daily percentages. Include a day in both sums, or in neither. For example, 10 customer-initiated orders and 100 sessions on one day, then 10 orders on a day whose sessions are not published, is not a 20% rate. SQL skips empty sessions, so the summed orders would include both days while the sessions include only the first. Add orders and sessions for the same published days, or leave the period rate empty. When a period includes unknown orders, leave true_cvr empty for that period, or use true_cvr_lower and true_cvr_upper. The lower bound leaves unknown orders out. The upper bound counts them as customer-initiated. maturity_status uses the current date, so it can change when the data does not. Sales and Traffic usually arrives one or two days after the purchase date, so recent days can show orders with traffic_status not_published and blank rates. methodology_version is v1. This is a premium table.
+Daily child ASIN conversion for Amazon seller accounts. The BigQuery view grain is organization_id, store_id, sp_connection_id, marketplace, child ASIN and purchase date in the marketplace time zone. Exports, the REST API and MCP do not return organization_id, store_id or sp_connection_id. They identify the account with seller_or_vendor_id and marketplace_seller_id. True CVR counts each valid order once per child ASIN. Automatic Subscribe and Save renewals stay in recurring_subscription_orders. Amazon Unit Session Percentage counts units, including renewals and orders with several units. Sum the count columns, then divide, when you roll up a week, a month or several ASINs. Do not average the daily percentages. Include a day in both sums, or in neither. For example, 10 customer-initiated orders and 100 sessions on one day, then 10 orders on a day whose sessions are not published, is not a 20% rate. SQL skips empty sessions, so the summed orders would include both days while the sessions include only the first. Add orders and sessions for the same published days, or leave the period rate empty. When a period includes unknown orders, leave true_cvr empty for that period, or use true_cvr_lower and true_cvr_upper. The lower bound leaves unknown orders out. The upper bound counts them as customer-initiated. maturity_status uses the current date, so it can change when the data does not. Sales and Traffic usually arrives one or two days after the purchase date, so recent days can show orders with traffic_status not_published and blank rates. methodology_version is v2. This is a premium table.
 
 ### Order Line Items
 
@@ -70,7 +70,7 @@ Raw listings payload per SKU and marketplace. Recommended for advanced use cases
 - Columns: 15
 - Markdown: data-scheme/amazon_listings_audience_pricing.md
 
-One row per connection, marketplace, SKU, and price audience. Audiences include ALL for every buyer, B2B for Amazon Business, and industry audiences such as B2B_EDUCATION when the seller is enrolled. unit_price is the single-unit price. quantity_discount_tiers lists quantity discounts from the listing attributes. subscribe_and_save_discount_percentage is the seller-funded subscription discount for consumer offers. Prices come from listing attributes when Amazon sends them, and from the offers summary when the attribute price is missing. This view does not change prices.
+One row per connection, marketplace, SKU, and price audience. Audiences include ALL for every buyer, B2B for Amazon Business, and industry audiences such as B2B_EDUCATION when the seller is enrolled. unit_price is the single-unit price for that audience. quantity_discount_tiers is the quantity plan Amazon returned on that same audience. In the US store, Amazon applies a quantity plan that a seller sets, updates, or deletes on ALL or B2B to both business and consumer orders. Quantity plans saved before that change still apply only to business buyers until the next update. In other stores, quantity plans apply only to Amazon Business offers. This view keeps each plan on the audience Amazon returned. subscribe_and_save_discount_percentage is the seller-funded subscription discount for consumer offers. Prices come from listing attributes when Amazon sends them, and from the offers summary when the attribute price is missing. The offers summary does not supply a quantity plan. The view omits offers scoped to another marketplace. This view does not change prices.
 
 ### Promotions
 
@@ -531,10 +531,10 @@ Near real-time Amazon SP-API ITEM_SALES_EVENT_CHANGE notifications for item sale
 ### Listings Item Issues Change Notifications
 
 - Table name: `amazon_notifications_listings_item_issues_change`
-- Columns: 11
+- Columns: 16
 - Markdown: data-scheme/amazon_notifications_listings_item_issues_change.md
 
-Near real-time Amazon SP-API LISTINGS_ITEM_ISSUES_CHANGE notifications for listing quality and issue changes.
+Near real-time Amazon SP-API LISTINGS_ITEM_ISSUES_CHANGE notifications when listing issues are created, fixed, or updated. Payload version 2023-12-13 includes the issues Amazon sent, their locale, and whether that list is complete. Each notification is one row. Notifications sent before those fields existed stay in the table, and the new columns are null. Sellers and vendors can receive this notification.
 
 ### Listings Item MFN Quantity Change Notifications
 
@@ -651,7 +651,7 @@ Seller Central finances transactions, one latest stored row per transaction id o
 ### Settlements & P&L Components
 
 - Table name: `amazon_settlements_with_cogs`
-- Columns: 227
+- Columns: 230
 - Markdown: data-scheme/amazon_settlements_with_cogs.md
 
 Financial events from Amazon Finances. date is the marketplace-local date of the winning transaction posted time (America/Los_Angeles for US and CA). Once released it matches Transaction Release Date; while still deferred it is the local date of the deferred posting, and it can be one day earlier than the UTC posted timestamp near midnight. transaction_posted_date matches the Amazon Transaction report date/time column and is earlier than date for deferred orders. transaction_release_date matches Transaction Release Date and equals date once released. shipping_promotion_rebate is the order shipping promotion, a rebate to the customer and not an Amazon fee; promotion_fee holds the same values and is kept for backward compatibility. settlement_type REFUND is a money event, not a warehouse return. ORDER rows use order-date COGS; REFUND rows use return-receipt-date COGS (0 when no return). COGS is stored negative. All columns other than "total" express a single type of cost/fee/income. Expenses are negative values (standardize this when comparing with other tables). total_non_principal_amount is total minus item_price in the payout sign. total_fees holds the same value and will be removed on 2026-10-31. marketplace_facilitator_vat / refund_marketplace_facilitator_vat are MarketplaceFacilitatorVAT-* ItemWithheldTax lines (EU/UK); US MarketplaceFacilitatorTax-* stays in item_withheld_tax / refund_item_withheld_tax. fba_inbound_transportation_fee and fba_inbound_transportation_program_fee are the base fee amounts from Amazon Finances. When Amazon reports tax on those fees separately, that tax is in item_tax. DataDoe does not estimate this tax by dividing the fee. Settlement report base fee amounts stay on the fee column, and settlement report tax on fee lines map to item_tax. There is no dedicated Lightning Deal Fee column because Finances does not distinguish Lightning from Best Deal; those amounts are in deal_participation_fee. Refund Customer Return - Not Received is not available from Finances. Merchant-fulfilled Buy Shipping label fees (LabmanLabelPurchase / LabmanLabelReturn / LabmanLabelChargeBack) attach to the order SKU when that order has a single SKU in the Amazon order report. Amazon settlement start, settlement end, and deposit timestamps are not columns on this table. They are on the raw finances transactions table when a settlement report header matches the settlement ID. The deposit timestamp is the time Amazon starts the funds transfer, not the time the money arrives at the bank.
@@ -662,7 +662,7 @@ Financial events from Amazon Finances. date is the marketplace-local date of the
 - Columns: 44
 - Markdown: data-scheme/amazon_child_product_organic_search_ranks_per_week.md
 
-Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included.
+Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included. When an ASIN is added, DataDoe downloads the six latest weeks Amazon has published; the first download often takes several hours, sometimes a day or longer. A week runs Sunday to Saturday; Amazon publishes it after Monday 12:00 UTC and DataDoe adds it within a few hours, retrying a missed week through Saturday.
 
 ### Search Query Performance (SQP) by ASIN (Monthly)
 
@@ -670,7 +670,7 @@ Weekly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND
 - Columns: 44
 - Markdown: data-scheme/amazon_child_product_organic_search_ranks_per_month.md
 
-Monthly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included. Not amazon_child_product_search_performance_per_month (catalog-level search engagement).
+Monthly Search Query Performance (SQP) per child ASIN and search query (GET_BRAND_ANALYTICS_SEARCH_QUERY_PERFORMANCE_REPORT). child_asin_* columns are this ASIN. search_query_total_* and search_query_volume are the whole query and repeat on every ASIN row. Rates follow Amazon schema examples of 0–1. Only configured SQP ASINs are included. When an ASIN is added, DataDoe downloads the six latest months Amazon has published; Amazon publishes a month on the 5th of the following month (UTC). Not amazon_child_product_search_performance_per_month (catalog-level search engagement).
 
 ### Repeat Purchase Performance
 
@@ -839,6 +839,22 @@ Customer Feedback monthly review topic trends for all products in a browse node.
 - Markdown: data-scheme/amazon_customer_feedback_browse_node_return_trends.md
 
 Customer Feedback monthly return topic trends for all products in a browse node. The percentage is the share of category return feedback that mentions the topic. It is not the share of sold units that were returned. The table has no sentiment. DataDoe fetches a new response about every 30 days. date is the UTC day of the fetch. period_start_at_utc and period_end_at_utc are the month Amazon returned.
+
+### B2B Product Opportunities (Recommended for You)
+
+- Table name: `amazon_b2b_product_opportunities_recommended_for_you`
+- Columns: 34
+- Markdown: data-scheme/amazon_b2b_product_opportunities_recommended_for_you.md
+
+Products Amazon recommends this seller offer to Amazon Business buyers. Seller Central only. The marketplaces are the US, Spain, the UK, France, Germany, Italy, India and Japan. Amazon refreshes the list about once a week and returns only the current list, up to 10,000 rows. DataDoe keeps each pull. Filter sp_connection_id, marketplace_id and report_id together before you count products. The report_date column is the marketplace day Amazon created the report, and two connections can share that day. This is not Manage Quotes.
+
+### B2B Product Opportunities (Not yet on Amazon)
+
+- Table name: `amazon_b2b_product_opportunities_not_yet_on_amazon`
+- Columns: 20
+- Markdown: data-scheme/amazon_b2b_product_opportunities_not_yet_on_amazon.md
+
+Products Amazon Business buyers are looking for that are not on Amazon yet. Seller Central only. The marketplaces are the US, Spain, the UK, France, Germany, Italy, India and Japan. Amazon refreshes the list about once a week and returns only the current list. These rows have no Amazon Standard Identification Number (ASIN). The opportunity_key column identifies a row inside one pull. Filter sp_connection_id, marketplace_id and report_id together before you count products. The report_date column is the marketplace day Amazon created the report, and two connections can share that day. This is not Manage Quotes.
 
 ### Sellers & Vendors Context
 
@@ -1117,10 +1133,10 @@ Near real-time Amazon SP-API ITEM_SALES_EVENT_CHANGE notifications for item sale
 ### Listings Item Issues Change Notifications
 
 - Table name: `amazon_notifications_listings_item_issues_change`
-- Columns: 11
+- Columns: 16
 - Markdown: data-scheme/amazon_notifications_listings_item_issues_change.md
 
-Near real-time Amazon SP-API LISTINGS_ITEM_ISSUES_CHANGE notifications for listing quality and issue changes.
+Near real-time Amazon SP-API LISTINGS_ITEM_ISSUES_CHANGE notifications when listing issues are created, fixed, or updated. Payload version 2023-12-13 includes the issues Amazon sent, their locale, and whether that list is complete. Each notification is one row. Notifications sent before those fields existed stay in the table, and the new columns are null. Sellers and vendors can receive this notification.
 
 ### Shipment Tracking Milestone Changed Notifications
 
@@ -1298,7 +1314,7 @@ WePay/collect Vendor Retail Procurement shipments (submitted or requested for ro
 
 Lookup of DataDoe Amazon accounts for Seller Central, Vendor Central, Amazon Ads, and Amazon DSP. One row per connection, plus one row per Amazon DSP advertiser mapped to a seller or vendor on a shared agency Ads account. A DSP-only agency seat is not its own seller. seller_or_vendor_id equals connection_context_id and is not unique: one context can have a Seller Central row, an Amazon Ads row, and one row per DSP advertiser. Join Seller Central and Vendor Central facts on sp_connection_id or vendor_connection_id. Attribute DSP facts on organization_id, store_id, ads_dsp_connection_id, and dsp_advertiser_id.
 
-## Amazon Ads (84 tables)
+## Amazon Ads (86 tables)
 
 ### Ad Performance by ASIN & Date
 
@@ -1707,6 +1723,22 @@ Amazon Marketing Stream near real-time traffic metrics unified across Sponsored 
 - Markdown: data-scheme/amazon_ads_ams_conversion.md
 
 Amazon Marketing Stream near real-time conversion metrics for Sponsored Products, Sponsored Brands, and Sponsored Display. Click-attributed columns are named ad_attributed_*; view-through columns start with ad_view_attributed_. Same-SKU columns exclude brand halo. Windows are 1, 7, 14, and 30 days. The daily campaign table uses 7 days for Sponsored Products and 14 days for Sponsored Brands and Sponsored Display — do not add these hourly rows to that table.
+
+### AMS Performance
+
+- Table name: `amazon_ads_ams_performance`
+- Columns: 447
+- Markdown: data-scheme/amazon_ads_ams_performance.md
+
+Hourly Amazon Ads performance from Amazon Marketing Stream v2. It covers Sponsored Products, Sponsored Brands, Sponsored Display, Review Requests and Full-Funnel campaigns. Amazon DSP is not included. Each row is one Amazon record for one hour and holds its latest totals. Amazon can update a record for up to 70 days. DataDoe keeps only the latest version, so add up the rows to get totals. The date and hour columns use the account time zone from time_zone, or UTC when Amazon sends none. Conversion columns use the advertiser's default attribution window, not fixed 1, 7, 14 or 30-day windows. Full-Funnel campaigns have geo rows with video metrics and fees, and product rows with clicks and purchases. Sponsored TV spend is in the geo rows of Full-Funnel campaigns, under different campaign IDs from the daily Ads tables. The amazon_ads_ams_traffic and amazon_ads_ams_conversion tables count the same Sponsored Products, Sponsored Brands and Sponsored Display activity, so do not add their rows to the rows of this table.
+
+### AMS Converted Products
+
+- Table name: `amazon_ads_ams_converted_products`
+- Columns: 198
+- Markdown: data-scheme/amazon_ads_ams_converted_products.md
+
+Daily Amazon Ads conversions by converted product from Amazon Marketing Stream v2. Each row is one Amazon record for one day and holds its latest totals. A record names the campaign, the advertised product and the converted product. Amazon can update a record for up to 70 days. DataDoe keeps only the latest version, so add up the rows to get totals. The date column uses the account time zone from time_zone, or UTC when Amazon sends none. Conversion columns use the advertiser's default attribution window, not fixed 1, 7, 14 or 30-day windows.
 
 ### Ads performance by campaign by hour
 

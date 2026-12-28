@@ -14,6 +14,7 @@ Vendor Retail Procurement purchase order line items. One row per line item with 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=6f9b8159d659a68c2274cdf881f4c18cdbf917e32a0b853f6b01ed7f106e4a06
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Raw listings payload per SKU and marketplace. Recommended for advanced use cases
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=6ea445cdc459f9fbb9517c5c009384da60ef31a1e70d4de9187ea3d4c28535c4
 
 ## Fetch periods
@@ -69,7 +70,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `fulfillment_availability` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `issues` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `relationships` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
-- `last_seen_at` (`DATE`, required)
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 
 ---
 

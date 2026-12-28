@@ -18,6 +18,7 @@ Customer Feedback monthly review topic trends for a child ASIN. DataDoe fetches 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=56c68b48499ae6ebd950fc47606e36bbf3b75635d3fa53503a7930122ed7cb7b
 
 ### Fetch periods
@@ -69,6 +70,7 @@ Customer Feedback monthly review topic trends for a child ASIN. DataDoe fetches 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=56c68b48499ae6ebd950fc47606e36bbf3b75635d3fa53503a7930122ed7cb7b
 
 ### Fetch periods

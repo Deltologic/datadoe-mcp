@@ -14,6 +14,7 @@ Amazon Ads invoice payments. One row per invoice and payment. date is the invoic
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=ba5bebe5f401eb22a5fc0d8abf86832289e9f7cc476b96aed896d7dc1fd8d1a1
 
 ## Fetch periods

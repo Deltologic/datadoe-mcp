@@ -14,6 +14,7 @@ Vendor codes assigned by Amazon, uploaded per ASIN or SKU. Each row has exactly 
 - User-managed: yes
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=bf46cebb6096ccea5e10bf9348a70f5fe0c9d9fb4544b7e92f2dddb4924d9645
 
 ## Search aliases

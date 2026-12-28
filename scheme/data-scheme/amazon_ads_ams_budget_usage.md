@@ -14,6 +14,7 @@ Amazon Marketing Stream budget consumption events from dataset budget-usage. A l
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=79f84d1bbf3813d11d69cc42d2719cdff0b6a1c3854682568e900e8dddbdd101
 
 ## Fetch periods

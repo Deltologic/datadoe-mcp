@@ -14,6 +14,7 @@ Daily FBA ledger summary by fulfillment center. Quantities are signed: receipts 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=829e34f54e72ade58cb032ae2db770cf70c863a5897fefda93c4dbae9bb38ad0
 
 ## Fetch periods

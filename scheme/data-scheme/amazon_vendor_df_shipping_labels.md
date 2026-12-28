@@ -14,6 +14,7 @@ Vendor Direct Fulfillment shipping label metadata. One row per package. No label
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=bcafbe27c337d3772b8c71895ffda6d99b66dbcebf3ee93aa144987653e5a2f3
 
 ## Fetch periods

@@ -14,6 +14,7 @@ AWD outbound distribution packages exploded from the order and from each shipmen
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=21f4ad2c83f8adcdeb969dd9bae51fdd1a88f7a34c474f14298d3c09a9814938
 
 ## Fetch periods

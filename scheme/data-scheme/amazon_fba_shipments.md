@@ -14,6 +14,7 @@ Amazon-fulfilled shipment line items with order, item, pricing, and shipping add
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=705516b99d12eae4bbe684c371f9408595f6325b5e52ef3ae9c4d293d0da7dad
 
 ## Fetch periods

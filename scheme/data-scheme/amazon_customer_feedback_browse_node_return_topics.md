@@ -18,6 +18,7 @@ Customer Feedback return topics for all products in a browse node. The occurrenc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=ae4696b6c71ccc9ba281a7e91c627d512a74c39853fe25c172c1d5d9b97be5c6
 
 ### Fetch periods
@@ -61,6 +62,7 @@ Customer Feedback return topics for all products in a browse node. The occurrenc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=ae4696b6c71ccc9ba281a7e91c627d512a74c39853fe25c172c1d5d9b97be5c6
 
 ### Fetch periods

@@ -14,6 +14,7 @@ Seller Central Account Health from GET_V2_SELLER_PERFORMANCE_REPORT. The latest 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=57036be081231374d01a690532d8353061bcc494ec29bae1397d55678688ef81
 
 ## Fetch periods

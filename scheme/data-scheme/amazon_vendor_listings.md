@@ -14,6 +14,7 @@ Vendor Central listings from the Listings Items API, one row per connection, mar
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=e7d9ab8919024276fa7f14e706889a59126bff5c019e21d6ff9d645ccd566de4
 
 ## Fetch periods

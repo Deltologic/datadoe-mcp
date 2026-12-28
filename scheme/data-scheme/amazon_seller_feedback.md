@@ -14,6 +14,7 @@ Negative and neutral feedback, with one to three stars, left for the seller by b
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=2610a531e0170a7857c3edbc1d5b3dd5a7abf63ba7fbbb1997fce3e9a7421438
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Deprecated: amazon_sales_and_traffic_with_cogs will be removed on November 22, 2
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=401ffcd7e50c1ea9a18cacf221ddf99858db20a0f31eff65fc22a8e8140c7e1b
 
 ## Fetch periods

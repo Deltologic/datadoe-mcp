@@ -14,6 +14,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=0da50243561a87284b103b3a527f88eed9048e306c86ed6a0114933717af9ad7
 
 ## Fetch periods

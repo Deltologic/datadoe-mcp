@@ -14,6 +14,7 @@ Recommended FBA removal quantities by SKU with sellable and unsellable inventory
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=23ed787fe0ac5ce848ae049fdcea14a0dc94d74792aa62ed49afe332ea6ed19e
 
 ## Fetch periods
