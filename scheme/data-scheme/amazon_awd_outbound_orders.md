@@ -14,6 +14,7 @@ AWD outbound orders: inventory leaving AWD for a destination channel, one row pe
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d760539058fdb2a0cb8dd5c4a0eae7f37b88740e0ee42bffa2227bd9f47b4e18
 
 ## Fetch periods

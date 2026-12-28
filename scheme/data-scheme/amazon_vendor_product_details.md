@@ -14,6 +14,7 @@ Current Vendor Central replenishment category for each child ASIN, read with the
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=7f45dd2738d0b06f5fbcc26f2e6b11fb89d127f64fbddf100062cee837c86cca
 
 ## Fetch periods

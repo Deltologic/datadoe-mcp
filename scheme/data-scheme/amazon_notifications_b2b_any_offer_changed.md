@@ -14,6 +14,7 @@ Near real-time Amazon SP-API B2B_ANY_OFFER_CHANGED notifications for B2B competi
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=1c2586c1960ba09e592efdcee52a7d7e5c6f8e70880af3d7544e79674b7bfa12
 
 ## Fetch periods

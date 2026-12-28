@@ -14,6 +14,7 @@ FBA removal shipment details linked to removal orders.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=fd04a82a3af4ab17ca4fb9fd36516f332366f26a385e7af6ecaa38adfb96a337
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Amazon DSP reach and average frequency per advertiser and report period. Amazon 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=e12169f83e0710ddfe562e55ea62c32e0aa83f1accfc31eae1ee1e84befb8747
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Amazon Ads Brand Metrics: brand-level awareness, consideration, and sales indice
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=60fb0eb8c4c040e11ee7624db6165e0ff1c4435dee09dc7d64c74dd534e1270e
 
 ## Fetch periods

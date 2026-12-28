@@ -14,6 +14,7 @@ Bid-boost audience segment performance for Sponsored Products and Sponsored Bran
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=9c93aaa5e28bbad50fcf119577554250b0d676fffae9b808eceb181c9b8c4068
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Budget rules for Sponsored Products, Sponsored Brands and Sponsored Display, inc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=52ba79185ae807f4546f56a3ef0b8b836221403fe5e364f232792dc7daf879c9
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Placement performance for SPONSORED_BRANDS and SPONSORED_PRODUCTS campaigns, inc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=3d720918e6b132db7d3b6edfb912428256b79d3cfba20f5bd2617037bf0cc5ef
 
 ## Fetch periods

@@ -14,6 +14,7 @@ WePay/collect Vendor Retail Procurement shipments (submitted or requested for ro
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=01ad15aa5f4d263147296c1eea1d99e68ea655854b60d567423d921ab2875b42
 
 ## Fetch periods

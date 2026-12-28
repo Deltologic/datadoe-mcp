@@ -14,6 +14,7 @@ Amazon Marketing Stream Sponsored Products budget recommendations. Missed sales,
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=4ab9033728531a195adb23ff56f7f75da811433beaa94a7d045d8c505394cf52
 
 ## Fetch periods

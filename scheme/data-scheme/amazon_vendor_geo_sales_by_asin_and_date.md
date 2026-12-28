@@ -14,6 +14,7 @@ Daily shipped sales by Vendor connection, view, child ASIN and customer country 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=ad00bc8aa232f64ebb758312067a28ea7343e51216b444af8be12d4553e2ffca
 
 ## Fetch periods

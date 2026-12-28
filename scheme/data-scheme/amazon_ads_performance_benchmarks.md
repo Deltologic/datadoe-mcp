@@ -14,6 +14,7 @@ Sponsored Ads category benchmarks. One row compares a brand in a browse category
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=e6921915580ae22f578b770e3b237090e05bcc48f8ac40a347932634f76eff9b
 
 ## Fetch periods

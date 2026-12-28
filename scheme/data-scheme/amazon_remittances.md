@@ -14,6 +14,7 @@ Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=ab3e362adb3ce1a6e2db23ff506738f91e2cb8073e8298dba8e4007dbba821a7
 
 ## Fetch periods

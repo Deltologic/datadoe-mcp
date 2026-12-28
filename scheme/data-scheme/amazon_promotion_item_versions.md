@@ -14,6 +14,7 @@ ASIN and SKU lists for each selection revision, from the release of this table o
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=2d74b25fdc9990be1d4594fe2ad0c1dcd7e0f9cabfce162def86e402a890713f
 
 ## Fetch periods
@@ -44,7 +45,7 @@ ASIN and SKU lists for each selection revision, from the release of this table o
 - `budget_value` (`NUMBER`, nullable)
 - `budget_currency` (`TEXT`, nullable)
 - `issues` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
-- `last_synced_at` (`DATE`, required)
+- `last_synced_at` (`DATE`, required) — When DataDoe last saved this row from Amazon. DataDoe sets it on every save, even when no other value changed.
 - `selection_id` (`TEXT`, required) — Selection this ASIN list belongs to.
 - `selection_revision_id` (`NUMBER`, required) — Revision of that selection. Several promotion versions can share one revision.
 - `list_complete` (`LOGIC`, required) — True when a confirmed Amazon fetch has every returned product in this table. Also true for a completed release copy taken from the current item rows. That copy is not a new Amazon fetch. False while the fetch or its export is unfinished. The rows already stored can already include every returned product, so false does not mean a product is missing. A returned product stays in the list when a later copy stores the same ASIN and SKU. A completed release copy can still include an ASIN that Amazon had already removed.

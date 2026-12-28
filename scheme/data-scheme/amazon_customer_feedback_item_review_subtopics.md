@@ -18,6 +18,7 @@ Customer Feedback review subtopics for a child ASIN. Subtopics stay under the to
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d3413c87b8b0b20213618c358f01c5ce3bc4fb8dae680bb7e04bbdf69986d819
 
 ### Fetch periods
@@ -65,6 +66,7 @@ Customer Feedback review subtopics for a child ASIN. Subtopics stay under the to
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=d3413c87b8b0b20213618c358f01c5ce3bc4fb8dae680bb7e04bbdf69986d819
 
 ### Fetch periods

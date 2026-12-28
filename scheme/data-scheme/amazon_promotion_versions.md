@@ -14,6 +14,7 @@ Saved promotion configurations from the release of this table onward. DataDoe ad
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=97155a2618a4ebeb1e175adde607d307a3d2972df3953847ac6462737e689164
 
 ## Fetch periods
@@ -65,7 +66,7 @@ Saved promotion configurations from the release of this table onward. DataDoe ad
 - `latest_revision_status` (`TEXT`, nullable)
 - `created_date` (`DATE`, nullable)
 - `last_updated_date` (`DATE`, nullable)
-- `last_synced_at` (`DATE`, required)
+- `last_synced_at` (`DATE`, required) — When DataDoe last saved this row from Amazon. DataDoe sets it on every save, even when no other value changed.
 - `issues` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `customer_segments` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.
 - `additional_tiers` (`JSON`, nullable) — Same as JSON payload from Amazon SP-API.

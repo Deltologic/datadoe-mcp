@@ -14,6 +14,7 @@ Amazon Ads Creative Asset Library assets and versions. Rows are identified by se
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=f5554500cded667a82762e9c8605fd548460a33f4474020f9d2959cbb8937138
 
 ## Fetch periods

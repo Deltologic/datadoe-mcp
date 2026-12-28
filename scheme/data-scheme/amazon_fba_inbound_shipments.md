@@ -14,6 +14,7 @@ FBA inbound shipment items from modern inbound plans and legacy shipment reads, 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=8bc6f4bd0931e728b80b9d18abd92bbc7dfe2aeb3c05f290c731d9fb195db3bf
 
 ## Fetch periods

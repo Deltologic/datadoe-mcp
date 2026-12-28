@@ -14,6 +14,7 @@ Deprecated. Use amazon_ads_product_catalog (Ads Product Catalog). It covers the 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=38861ef539bc54e8659217afcb3393140afbcf461724a8ca6801354b5deae55d
 
 ## Fetch periods

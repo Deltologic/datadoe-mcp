@@ -14,6 +14,7 @@ Snapshots of Amazon Ads campaign configuration and settings. Rows are identified
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=90b696e336f05b1a7f1684519cbaa63052a8e6452ede2d66aa41bfa92dfcfec3
 
 ## Fetch periods

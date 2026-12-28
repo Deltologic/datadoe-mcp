@@ -14,6 +14,7 @@ Use for reconciliation to Seller Central Business Reports by child ASIN and repo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=b5c98456cd92ae7ef31e8e7b081ccd0dd332319ca9dc99b96b186cbd6fa1b64b
 
 ## Fetch periods

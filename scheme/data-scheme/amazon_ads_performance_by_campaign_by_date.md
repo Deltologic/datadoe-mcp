@@ -14,6 +14,7 @@ Ads performance per campaign and date for Sponsored Products, Sponsored Brands, 
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=08cdc77d3dc24a7651553e2e926f598188c66172f64cd6512265900af6073a6c
 
 ## Fetch periods

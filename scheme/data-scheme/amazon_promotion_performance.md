@@ -18,6 +18,7 @@ Seller and vendor promotion performance for Best Deal, Lightning Deal, Price Dis
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=8a1c593aeb0211c8ded1c3d073639d15e6a0a88c63076d3894502f2d585a1eae
 
 ### Fetch periods
@@ -78,6 +79,7 @@ Seller and vendor promotion performance for Best Deal, Lightning Deal, Price Dis
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=8a1c593aeb0211c8ded1c3d073639d15e6a0a88c63076d3894502f2d585a1eae
 
 ### Fetch periods

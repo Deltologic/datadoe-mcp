@@ -14,6 +14,7 @@ AWD replenishment orders by order id.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=cedb25975382c4cbae7e2d8a5a58b19b12fa947bd64218476e2b6f4d530128d2
 
 ## Fetch periods
@@ -32,10 +33,10 @@ AWD replenishment orders by order id.
 - `awd_replenishment_order_status` (`TEXT`, nullable)
 - `confirmed_on` (`DATE`, nullable)
 - `created_at` (`DATE`, nullable)
-- `updated_at` (`DATE`, nullable)
+- `updated_at` (`DATE`, nullable) — Amazon's last update time for this record, as returned by the AWD API. Amazon decides when it changes.
 - `distribution_ineligible_reasons` (`JSON`, nullable)
 - `outbound_shipments` (`JSON`, nullable)
-- `last_seen_at` (`DATE`, required)
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 - `date` (`DATE`, required) — Date the order was created.
 
 ---

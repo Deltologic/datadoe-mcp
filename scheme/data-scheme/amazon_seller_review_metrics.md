@@ -14,6 +14,7 @@ Product star ratings and review counts by child ASIN, marketplace, and period fo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=cf005ac3eda90ca81af3080d6768a304e700badd171dda35c38a059a90b75bae
 
 ## Fetch periods

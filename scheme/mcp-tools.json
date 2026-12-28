@@ -109,7 +109,7 @@
     {
       "name": "sellers_and_vendors_list",
       "title": "List organization sellers and vendors",
-      "description": "Lists the sellers and vendors connected to the user's DataDoe organization. These are Amazon accounts, plus Walmart sellers when Walmart data access is enabled for the organization. Returns a paginated list of objects, each with: a unique ID (UUID; required input for exports_sources_get and exports_create, which accept Walmart accounts when Walmart data access is enabled), a user-chosen display name, its Group ID and name (null when ungrouped), accountType (SELLER, VENDOR, ADS_ONLY for Ads or DSP only, WALMART_SELLER for a Walmart seller, WALMART_ADS_ONLY for Walmart Ads only, or UNCONNECTED when no connections are attached), which distinguishes accounts (do not infer type from null connection objects), the marketplace ID (an Amazon marketplace ID, or WALMART_US) plus its country code and country name, Seller Central / Vendor Central / Amazon Ads / Amazon Ads DSP / Walmart seller / Walmart Ads connection objects when attached, and rowCount across the attached connections (DSP and Walmart connections do not contribute to rowCount, and Walmart connections have rowCount null; Regional FBA rows shared by all marketplaces of an Amazon seller account are not included; the organization row count includes them once per account.). Optional marketplaceCountryCode filters by marketplace; UK and GB both select the United Kingdom. query searches account names and Group names, and an exact Group UUID matches its members. Use groupId or groupName to filter by Group. The user enabled DataDoe Plugins to provide saved preferences and context for their conversations.",
+      "description": "Lists the sellers and vendors connected to the user's DataDoe organization. These are Amazon accounts, plus Walmart sellers when Walmart data access is enabled for the organization. Returns a paginated list of objects, each with: a unique ID (UUID; required input for exports_sources_get and exports_create, which accept Walmart accounts when Walmart data access is enabled), a user-chosen display name, its Group ID and name (null when ungrouped), accountType (SELLER, VENDOR, ADS_ONLY for Ads or DSP only, WALMART_SELLER for a Walmart seller, WALMART_ADS_ONLY for Walmart Ads only, or UNCONNECTED when no connections are attached), which distinguishes accounts (do not infer type from null connection objects), the marketplace ID (an Amazon marketplace ID, or WALMART_US) plus its country code and country name, Seller Central / Vendor Central / Amazon Ads / Amazon Ads DSP / Walmart seller / Walmart Ads connection objects when attached, and rowCount across the attached connections (DSP and Walmart connections do not contribute to rowCount, and Walmart connections have rowCount null; Regional FBA rows shared by all marketplaces of an Amazon seller account are not included; the organization row count includes them once per account.). amc is the Amazon Marketing Cloud (AMC) status of the account. Call AMC tools for an account only when amc.status is READY. Otherwise do not call them, and tell the user what to do. SETTING_UP means DataDoe is still setting up AMC and emails Organization Admins when AMC is ready. NOT_CONNECTED and ACTION_REQUIRED come with amc.requiredAction (CONNECT_AMAZON_ADS, ENABLE_AMC, ACCEPT_AMC_TERMS, RESTORE_AMC_ACCESS, REAUTHORIZE_ADS or RETRY_SETUP). amc.settingsUrl is the account's AMC page in the DataDoe app, where the Organization owner enables and manages AMC. amc is null when AMC is disabled for the Organization, and for Walmart and unconnected accounts. Optional marketplaceCountryCode filters by marketplace; UK and GB both select the United Kingdom. query searches account names and Group names, and an exact Group UUID matches its members. Use groupId or groupName to filter by Group. The user enabled DataDoe Plugins to provide saved preferences and context for their conversations.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -233,7 +233,7 @@
     {
       "name": "sellers_and_vendors_get",
       "title": "Get a seller or vendor",
-      "description": "Returns one seller or vendor in the same shape as a sellers_and_vendors_list item. Each connection includes needsReauthorization (true when Amazon or Walmart no longer accepts the stored authorization and data stops updating; for an Amazon account, create a reconnect invitation with sellers_and_vendors_invitation_create and sellerOrVendorId) and lastAuthorizedAt.",
+      "description": "Returns one seller or vendor in the same shape as a sellers_and_vendors_list item. Each connection includes needsReauthorization (true when Amazon or Walmart no longer accepts the stored authorization and data stops updating; for an Amazon account, create a reconnect invitation with sellers_and_vendors_invitation_create and sellerOrVendorId) and lastAuthorizedAt. amc shows whether AMC tools can run for the account; call them only when amc.status is READY (see sellers_and_vendors_list).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2052,6 +2052,22 @@
               "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GENERATE",
               "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GET",
               "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
+              "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
+              "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+              "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+              "AMAZON_AWD_INBOUND_ORDERS_ADD",
+              "AMAZON_AWD_INBOUND_ORDERS_GET",
+              "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+              "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+              "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+              "AMAZON_AWD_INVENTORY_FIND",
               "AMAZON_LISTINGS_UPDATE",
               "AMAZON_LISTINGS_PRICING_UPDATE",
               "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -2151,6 +2167,7 @@
               "AMAZON_ADS_ATTRIBUTION_TAGS_GENERATE",
               "AMAZON_ADS_SB_HEADLINE_RECOMMENDATIONS_FIND",
               "AMAZON_ADS_SB_INSIGHTS_FIND",
+              "AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND",
               "AMAZON_ADS_SP_BUDGET_RULES_ADD",
               "AMAZON_ADS_SP_BUDGET_RULES_UPDATE",
               "AMAZON_ADS_SB_BUDGET_RULES_ADD",
@@ -2291,7 +2308,30 @@
               "AMAZON_ADS_AUDIENCES_FIND",
               "AMAZON_ADS_AUDIENCES_ADD",
               "AMAZON_ADS_AUDIENCES_UPDATE",
-              "AMAZON_ADS_AUDIENCES_REMOVE"
+              "AMAZON_ADS_AUDIENCES_REMOVE",
+              "AMAZON_ADS_BRAND_STORES_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGES_FIND",
+              "AMAZON_ADS_BRAND_STORE_EDITIONS_FIND",
+              "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGES_UPDATE",
+              "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT",
+              "AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND",
+              "AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE",
+              "AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE",
+              "AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND",
+              "AMAZON_ADS_BRAND_STORE_QUALITY_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND",
+              "AMAZON_ADS_PRODUCT_METADATA_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ]
           }
         },
@@ -2475,7 +2515,7 @@
     {
       "name": "actions_start",
       "title": "Start an Action",
-      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND also requires PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. A request with dryRun set to true still validates a disabled Action type. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Set audienceCategory to AMAZON_BUILT on AMAZON_ADS_TARGETABLE_AUDIENCES_FIND to list audiences built by Amazon. Omit audienceCategory to list AMC audiences. Details, flows, and best practices for Actions are available in the Actions documentation.",
+      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND also requires PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. A request with dryRun set to true still validates a disabled Action type. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. A Create listing dry run or preview that rejects existing SKUs looks those SKUs up first on Seller Central. It does not call validation preview when Amazon already has a SKU or the lookup cannot be confirmed. A caller cannot turn the Organization setting off. Preview listing create allows 5 distinct SKUs. Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. When less time remains, it returns LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not look the SKUs up. A successful dry run or preview does not replace the check Create listing runs again before it submits a feed. Amazon processes that feed asynchronously, so this cannot promise that an existing listing or a live price will never change. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Set audienceCategory to AMAZON_BUILT on AMAZON_ADS_TARGETABLE_AUDIENCES_FIND to list audiences built by Amazon. Omit audienceCategory to list AMC audiences. Details, flows, and best practices for Actions are available in the Actions documentation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2545,6 +2585,22 @@
               "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GENERATE",
               "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GET",
               "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
+              "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
+              "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+              "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+              "AMAZON_AWD_INBOUND_ORDERS_ADD",
+              "AMAZON_AWD_INBOUND_ORDERS_GET",
+              "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+              "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+              "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+              "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+              "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+              "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+              "AMAZON_AWD_INVENTORY_FIND",
               "AMAZON_LISTINGS_UPDATE",
               "AMAZON_LISTINGS_PRICING_UPDATE",
               "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -2644,6 +2700,7 @@
               "AMAZON_ADS_ATTRIBUTION_TAGS_GENERATE",
               "AMAZON_ADS_SB_HEADLINE_RECOMMENDATIONS_FIND",
               "AMAZON_ADS_SB_INSIGHTS_FIND",
+              "AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND",
               "AMAZON_ADS_SP_BUDGET_RULES_ADD",
               "AMAZON_ADS_SP_BUDGET_RULES_UPDATE",
               "AMAZON_ADS_SB_BUDGET_RULES_ADD",
@@ -2784,7 +2841,30 @@
               "AMAZON_ADS_AUDIENCES_FIND",
               "AMAZON_ADS_AUDIENCES_ADD",
               "AMAZON_ADS_AUDIENCES_UPDATE",
-              "AMAZON_ADS_AUDIENCES_REMOVE"
+              "AMAZON_ADS_AUDIENCES_REMOVE",
+              "AMAZON_ADS_BRAND_STORES_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGES_FIND",
+              "AMAZON_ADS_BRAND_STORE_EDITIONS_FIND",
+              "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND",
+              "AMAZON_ADS_BRAND_STORE_PAGES_UPDATE",
+              "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT",
+              "AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND",
+              "AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE",
+              "AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE",
+              "AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND",
+              "AMAZON_ADS_BRAND_STORE_QUALITY_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND",
+              "AMAZON_ADS_PRODUCT_METADATA_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
+              "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
+              "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+              "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+              "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+              "AMAZON_ADS_SD_APP_LIST_FIND",
+              "AMAZON_ADS_SD_APP_LIST_ADD",
+              "AMAZON_ADS_SD_APP_LIST_CLEAR"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3066,6 +3146,22 @@
                 "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GENERATE",
                 "AMAZON_EXTERNAL_FULFILLMENT_INVOICES_GET",
                 "AMAZON_EXTERNAL_FULFILLMENT_SHIPPING_LABELS_GENERATE",
+                "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_FIND",
+                "AMAZON_EXTERNAL_FULFILLMENT_RETURNS_GET",
+                "AMAZON_AWD_INBOUND_ELIGIBILITY_FIND",
+                "AMAZON_AWD_INBOUND_ORDERS_ADD",
+                "AMAZON_AWD_INBOUND_ORDERS_GET",
+                "AMAZON_AWD_INBOUND_ORDERS_UPDATE",
+                "AMAZON_AWD_INBOUND_ORDERS_CONFIRM",
+                "AMAZON_AWD_INBOUND_ORDERS_CANCEL",
+                "AMAZON_AWD_INBOUND_SHIPMENTS_FIND",
+                "AMAZON_AWD_INBOUND_SHIPMENTS_GET",
+                "AMAZON_AWD_INBOUND_SHIPMENT_LABELS_GET",
+                "AMAZON_AWD_INBOUND_SHIPMENT_TRANSPORT_DETAILS_UPDATE",
+                "AMAZON_AWD_REPLENISHMENT_ORDERS_ADD",
+                "AMAZON_AWD_REPLENISHMENT_ORDERS_GET",
+                "AMAZON_AWD_REPLENISHMENT_ORDERS_CONFIRM",
+                "AMAZON_AWD_INVENTORY_FIND",
                 "AMAZON_LISTINGS_UPDATE",
                 "AMAZON_LISTINGS_PRICING_UPDATE",
                 "AMAZON_LISTINGS_DETAILS_UPDATE",
@@ -3165,6 +3261,7 @@
                 "AMAZON_ADS_ATTRIBUTION_TAGS_GENERATE",
                 "AMAZON_ADS_SB_HEADLINE_RECOMMENDATIONS_FIND",
                 "AMAZON_ADS_SB_INSIGHTS_FIND",
+                "AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND",
                 "AMAZON_ADS_SP_BUDGET_RULES_ADD",
                 "AMAZON_ADS_SP_BUDGET_RULES_UPDATE",
                 "AMAZON_ADS_SB_BUDGET_RULES_ADD",
@@ -3305,7 +3402,30 @@
                 "AMAZON_ADS_AUDIENCES_FIND",
                 "AMAZON_ADS_AUDIENCES_ADD",
                 "AMAZON_ADS_AUDIENCES_UPDATE",
-                "AMAZON_ADS_AUDIENCES_REMOVE"
+                "AMAZON_ADS_AUDIENCES_REMOVE",
+                "AMAZON_ADS_BRAND_STORES_FIND",
+                "AMAZON_ADS_BRAND_STORE_PAGES_FIND",
+                "AMAZON_ADS_BRAND_STORE_EDITIONS_FIND",
+                "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_FIND",
+                "AMAZON_ADS_BRAND_STORE_PAGE_CONTENT_FIND",
+                "AMAZON_ADS_BRAND_STORE_PAGES_UPDATE",
+                "AMAZON_ADS_BRAND_STORE_EDITION_PUBLISH_VERSIONS_SUBMIT",
+                "AMAZON_ADS_BRAND_STORE_PAGE_ASINS_FIND",
+                "AMAZON_ADS_BRAND_STORE_VERSIONS_COMPARE",
+                "AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE",
+                "AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND",
+                "AMAZON_ADS_BRAND_STORE_QUALITY_FIND",
+                "AMAZON_ADS_BRAND_STORE_ASIN_ENGAGEMENTS_FIND",
+                "AMAZON_ADS_PRODUCT_METADATA_FIND",
+                "AMAZON_ADS_BRAND_STORE_ASSETS_FIND",
+                "AMAZON_ADS_BRAND_STORE_ASSETS_ADD",
+                "AMAZON_ADS_BRAND_STORE_ADS_FIND",
+                "AMAZON_ADS_SD_DOMAIN_LIST_FIND",
+                "AMAZON_ADS_SD_DOMAIN_LIST_ADD",
+                "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
+                "AMAZON_ADS_SD_APP_LIST_FIND",
+                "AMAZON_ADS_SD_APP_LIST_ADD",
+                "AMAZON_ADS_SD_APP_LIST_CLEAR"
               ]
             }
           },
@@ -5193,7 +5313,7 @@
     {
       "name": "amc_workflows_find",
       "title": "Find AMC workflows",
-      "description": "Lists live AMC workflows for sellerOrVendorId, including AMC console workflows, nested schedules and stateHash. template is {templateId, version, isLatest} when the workflow SQL equals a released DataDoe query template version, otherwise null. workflowId and scheduleId use the Amazon id format (letters, digits, ., - and _; max 128). sql is null when Amazon stores the workflow without SQL text (e.g. AMC console tools); such workflows can be started, deleted, and get schedule updates, but not sql updates. Workflows with ids outside that format are omitted; see meta.skippedCount.",
+      "description": "Lists live AMC workflows for sellerOrVendorId, including AMC console workflows, nested schedules and stateHash. template is {templateId, version, isLatest} when the workflow SQL equals a released DataDoe query template version, otherwise null. workflowId and scheduleId use the Amazon id format (letters, digits, ., - and _; max 128). sql is null when Amazon stores the workflow without SQL text (e.g. AMC console tools); such workflows can be started, deleted, and get schedule updates, but not sql updates. Workflows with ids outside that format are omitted; see meta.skippedCount. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5453,7 +5573,7 @@
     {
       "name": "amc_workflows_create",
       "title": "Create AMC workflow",
-      "description": "Creates an AMC workflow (sql or templateId, never both, + optional nested schedules). Does not execute it. With templateId the latest template SQL is copied into the workflow (later template versions do not propagate) and the template is checked against the instance data sources first: missing ones fail with HTTP 422 AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE before anything is created. Requires Read and write access to the Seller or Vendor. workflowId and scheduleIds must match AMC_SLUG_PATTERN (lowercase alphanumeric and - only, max 64). Fails with AMC_EXTERNAL_CONFLICT when the workflowId already exists; use amc_workflows_update instead. Returns accepted operation state — poll amc_operation_get. Reuse requestId only with an identical payload.",
+      "description": "Creates an AMC workflow (sql or templateId, never both, + optional nested schedules). Does not execute it. With templateId the latest template SQL is copied into the workflow (later template versions do not propagate) and the template is checked against the instance data sources first: missing ones fail with HTTP 422 AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE before anything is created. Requires Read and write access to the Seller or Vendor. workflowId and scheduleIds must match AMC_SLUG_PATTERN (lowercase alphanumeric and - only, max 64). Fails with AMC_EXTERNAL_CONFLICT when the workflowId already exists; use amc_workflows_update instead. Returns accepted operation state — poll amc_operation_get. Reuse requestId only with an identical payload. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5634,7 +5754,7 @@
     {
       "name": "amc_workflows_update",
       "title": "Update AMC workflow",
-      "description": "Updates workflow SQL and/or nested schedules. Omitted fields stay unchanged; empty schedules removes all. Existing scheduleIds (including AMC console ids) can be kept; new schedules need AMC_SLUG_PATTERN scheduleIds. sql cannot be set on a workflow whose sql is null. Requires the latest expectedStateHash from amc_workflows_find and Read and write access. Returns accepted operation state.",
+      "description": "Updates workflow SQL and/or nested schedules. Omitted fields stay unchanged; empty schedules removes all. Existing scheduleIds (including AMC console ids) can be kept; new schedules need AMC_SLUG_PATTERN scheduleIds. sql cannot be set on a workflow whose sql is null. Requires the latest expectedStateHash from amc_workflows_find and Read and write access. Returns accepted operation state. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5813,7 +5933,7 @@
     {
       "name": "amc_workflows_delete",
       "title": "Delete AMC workflow",
-      "description": "Deletes a workflow and its nested schedules. Requires the latest expectedStateHash from amc_workflows_find and Read and write access. Returns accepted operation state.",
+      "description": "Deletes a workflow and its nested schedules. Requires the latest expectedStateHash from amc_workflows_find and Read and write access. Returns accepted operation state. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -5906,7 +6026,7 @@
     {
       "name": "amc_query_validate",
       "title": "Validate AMC query",
-      "description": "Dry-runs a workflow, raw SQL or a query template (templateId) against Amazon (provide exactly one). Synchronous, 0 tokens, no result indexed, does not count toward the Amazon daily limit. Saves a validation operation and its diagnostics in DataDoe. Requires Read and write access to the Seller or Vendor. When valid is false, diagnostics carry Amazon's error (line/column and the missing column or table). Waits up to 15 s for Amazon; AMC_UPSTREAM_UNAVAILABLE is retryable with the same requestId. A templateId whose data sources the instance lacks returns valid false with diagnostic AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE (missing sources and paid features) without an Amazon dry run. Raw SQL is never persisted. Newlines/tabs in sql collapse to spaces.",
+      "description": "Dry-runs a workflow, raw SQL or a query template (templateId) against Amazon (provide exactly one). Synchronous, 0 tokens, no result indexed, does not count toward the Amazon daily limit. Saves a validation operation and its diagnostics in DataDoe. Requires Read and write access to the Seller or Vendor. When valid is false, diagnostics carry Amazon's error (line/column and the missing column or table). Waits up to 15 s for Amazon; AMC_UPSTREAM_UNAVAILABLE is retryable with the same requestId. A templateId whose data sources the instance lacks returns valid false with diagnostic AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE (missing sources and paid features) without an Amazon dry run. Raw SQL is never persisted. Newlines/tabs in sql collapse to spaces. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6059,7 +6179,7 @@
     {
       "name": "amc_query_start",
       "title": "Start AMC query",
-      "description": "Starts an on-demand AMC query (exactly one of workflowId, sql or templateId). Prefer a templateId from amc_query_templates_find over hand-written SQL. With templateId the latest template SQL runs; a template whose data sources the instance lacks fails with HTTP 422 AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE before any execution or charge. Requires Read and write access to the Seller or Vendor. Amazon limits: 30 ad-hoc executions/day per instance, counting every on-demand start (sql and workflowId; only schedule runs are exempt; reset time undocumented), and 10 executions running in parallel per instance (further executions queue). Over the daily limit the start fails with AMC_AD_HOC_LIMIT_REACHED (retryable later). Use on-demand runs for testing and one-off reports; recurring reports belong in workflow schedules. Starting is free and never checks the AI token balance; the first amc_query_result_get that returns download URLs is charged once per execution (List price 5 AI tokens, currently promotional 0). Failed and cancelled executions are free. outcome RESULT = known result; OPERATION = poll amc_operation_get until terminal. If recoveryStatus is AWAITING_CLIENT_PAYLOAD, resubmit the identical payload and requestId — do not start a second execution. Runtime depends on SQL (Amazon documents at least 15 min as typical; COUNT/simple aggregations can finish in under a minute). EXPLICIT timeWindowStart/timeWindowEnd are UTC instants regardless of timeWindowTimeZone. Cancel while delivery is WAITING if you do not want to wait. Raw SQL is never persisted.",
+      "description": "Starts an on-demand AMC query (exactly one of workflowId, sql or templateId). Prefer a templateId from amc_query_templates_find over hand-written SQL. With templateId the latest template SQL runs; a template whose data sources the instance lacks fails with HTTP 422 AMC_TEMPLATE_DATA_SOURCES_UNAVAILABLE before any execution or charge. Requires Read and write access to the Seller or Vendor. Amazon limits: 30 ad-hoc executions/day per instance, counting every on-demand start (sql and workflowId; only schedule runs are exempt; reset time undocumented), and 10 executions running in parallel per instance (further executions queue). Over the daily limit the start fails with AMC_AD_HOC_LIMIT_REACHED (retryable later). Use on-demand runs for testing and one-off reports; recurring reports belong in workflow schedules. Starting is free and never checks the AI token balance; the first amc_query_result_get that returns download URLs is charged once per execution (List price 5 AI tokens, currently promotional 0). Failed and cancelled executions are free. outcome RESULT = known result; OPERATION = poll amc_operation_get until terminal. If recoveryStatus is AWAITING_CLIENT_PAYLOAD, resubmit the identical payload and requestId — do not start a second execution. Runtime depends on SQL (Amazon documents at least 15 min as typical; COUNT/simple aggregations can finish in under a minute). EXPLICIT timeWindowStart/timeWindowEnd are UTC instants regardless of timeWindowTimeZone. Cancel while delivery is WAITING if you do not want to wait. Raw SQL is never persisted. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6448,7 +6568,7 @@
     {
       "name": "amc_query_results_find",
       "title": "Find AMC query results",
-      "description": "Lists AMC query result history. sellerOrVendorId is optional; omit it to list every readable binding in the org. Filter by workflowId, templateId (ad-hoc runs started from a template), executionStatus, deliveryStatus (WAITING, AVAILABLE, FAILED, EXPIRED, CANCELLED), origin, createdAt range, or amazonExecutionId. Runs of schedules and AMC console runs appear within about an hour; pass sellerOrVendorId to get the freshest results (DataDoe first imports that seller or vendor's recent Amazon runs, at most every 5 minutes). rowCount may be null. failureReason explains FAILED executions (e.g. the SQL error). templateId and templateVersion are set for ad-hoc runs started from a template, otherwise null. Does not include file URLs.",
+      "description": "Lists AMC query result history. sellerOrVendorId is optional; omit it to list every readable binding in the org. Filter by workflowId, templateId (ad-hoc runs started from a template), executionStatus, deliveryStatus (WAITING, AVAILABLE, FAILED, EXPIRED, CANCELLED), origin, createdAt range, or amazonExecutionId. Runs of schedules and AMC console runs appear within about an hour; pass sellerOrVendorId to get the freshest results (DataDoe first imports that seller or vendor's recent Amazon runs, at most every 5 minutes). rowCount may be null. failureReason explains FAILED executions (e.g. the SQL error). templateId and templateVersion are set for ad-hoc runs started from a template, otherwise null. Does not include file URLs. Pass sellerOrVendorId only for an account whose amc.status from sellers_and_vendors_list or sellers_and_vendors_get is READY.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6998,7 +7118,7 @@
     {
       "name": "amc_schema_find",
       "title": "Find AMC schema",
-      "description": "Reads the live AMC schema for the bound AMC instance. Default: compact table index with fieldCount and no fields. Pass dataSourceId for paginated fields (pageSize default 50, max 100). Some sources require Amazon Ads Console Paid Features.",
+      "description": "Reads the live AMC schema for the bound AMC instance. Default: compact table index with fieldCount and no fields. Pass dataSourceId for paginated fields (pageSize default 50, max 100). Some sources require Amazon Ads Console Paid Features. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7487,7 +7607,7 @@
     {
       "name": "amc_query_templates_find",
       "title": "Find AMC query templates",
-      "description": "Lists DataDoe AMC query templates: ready-made reports (new-to-brand, keywords and search terms, ad product overlap, path to conversion, customer value, cross-sell). Start here before writing SQL. Filter by category or requiresPaidFeatures; returns metadata without SQL. Pass sellerOrVendorId to get availability for that AMC instance (AVAILABLE or MISSING_DATA_SOURCES with the missing sources and paid features); without it availability is NOT_CHECKED. Then run a template with amc_query_start or amc_workflows_create using templateId. Templates are free; query result pricing is unchanged.",
+      "description": "Lists DataDoe AMC query templates: ready-made reports (new-to-brand, keywords and search terms, ad product overlap, path to conversion, customer value, cross-sell). Start here before writing SQL. Filter by category or requiresPaidFeatures; returns metadata without SQL. Pass sellerOrVendorId to get availability for that AMC instance (AVAILABLE or MISSING_DATA_SOURCES with the missing sources and paid features); without it availability is NOT_CHECKED. Then run a template with amc_query_start or amc_workflows_create using templateId. Templates are free; query result pricing is unchanged. Pass sellerOrVendorId only for an account whose amc.status from sellers_and_vendors_list or sellers_and_vendors_get is READY.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7789,7 +7909,7 @@
     {
       "name": "amc_query_template_get",
       "title": "Get AMC query template",
-      "description": "Gets one DataDoe AMC query template with full metadata and its sql (output columns, how to interpret the result, caveats, recommended time window and cadence). Pass sellerOrVendorId to check availability for that AMC instance. Run it unchanged with templateId, or copy and edit the sql (for example to filter campaigns or ASINs) and send it as sql.",
+      "description": "Gets one DataDoe AMC query template with full metadata and its sql (output columns, how to interpret the result, caveats, recommended time window and cadence). Pass sellerOrVendorId to check availability for that AMC instance. Run it unchanged with templateId, or copy and edit the sql (for example to filter campaigns or ASINs) and send it as sql. Pass sellerOrVendorId only for an account whose amc.status from sellers_and_vendors_list or sellers_and_vendors_get is READY.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8235,7 +8355,7 @@
     {
       "name": "studio_solutions_create",
       "title": "Create Studio solution",
-      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins build and manage Studio solutions. Asks DataDoe Studio to build a new solution from your brief. It returns a job straight away. Building takes several minutes. Call studio_jobs_get with jobId until the status is SUCCEEDED, FAILED or CANCELED. For an App, specify type APP, omit the trigger and optionally pass existing Flow IDs in flows. Use result.solution.url to open it. An HTTP_REQUEST trigger enables both the REST endpoint and studio_solutions_execute for a Flow. A SCHEDULE trigger runs it on a UTC cron schedule. Send a requestId to make the request safe to retry.",
+      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins build and manage Studio solutions. Asks DataDoe Studio to build a new solution from your brief. It returns a job straight away. Building takes several minutes. Call studio_jobs_get with jobId until the status is SUCCEEDED, FAILED or CANCELED. For an App, specify type APP, omit the trigger and optionally pass existing Flow IDs in flows. Use result.solution.url to open it. An HTTP_REQUEST trigger enables both the REST endpoint and studio_solutions_execute for a Flow. A SCHEDULE trigger runs it on a UTC cron schedule. For a scheduled Flow, specify trigger.inputVariant and describe that path in the brief. The path must accept empty input. Send a requestId to make the request safe to retry.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8298,6 +8418,10 @@
                     "maxLength": 120,
                     "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                     "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                  },
+                  "inputVariant": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                   }
                 },
                 "required": [
@@ -8378,6 +8502,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -8452,6 +8577,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -8654,6 +8829,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -8667,6 +8843,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -8685,6 +8862,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -8715,6 +8903,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt",
                   "solutionId"
@@ -8748,7 +8937,7 @@
     {
       "name": "studio_solutions_list",
       "title": "List Studio solutions",
-      "description": "Lists the DataDoe Studio solutions of this Organization, with their type, status and enabled triggers. Apps include their URL and linked Flows. Use studio_solutions_get for the input and output schema of a solution.",
+      "description": "Lists the DataDoe Studio solutions of this Organization, with their type, status and enabled triggers. Apps include their URL and linked Flows. Use studio_solutions_get for a Flow’s paths and their schemas or an Agent’s input and output schemas.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -8868,6 +9057,10 @@
                                       "maxLength": 120,
                                       "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                       "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                                    },
+                                    "inputVariant": {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                     }
                                   },
                                   "required": [
@@ -8904,6 +9097,17 @@
                                       "maxLength": 120,
                                       "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                       "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "scheduleInputVariant": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                                     },
                                     {
                                       "type": "null"
@@ -9054,7 +9258,7 @@
     {
       "name": "studio_solutions_get",
       "title": "Get Studio solution",
-      "description": "Gets one DataDoe Studio solution by solutionId: name, type, status, enabled triggers, input and output JSON Schema, execution endpoint and service account. For a Flow, flowDiagram contains Mermaid with step and connection notes for currentVersionId.",
+      "description": "Gets one DataDoe Studio solution by solutionId: name, type, status, enabled triggers, execution endpoint and service account. For a Flow, paths lists input variants, their fixed output variants, media types, input and output schemas, and which paths accept empty input. flowDiagram contains Mermaid with step and connection notes for currentVersionId.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9178,6 +9382,10 @@
                                 "maxLength": 120,
                                 "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                 "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                              },
+                              "inputVariant": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               }
                             },
                             "required": [
@@ -9214,6 +9422,17 @@
                                 "maxLength": 120,
                                 "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                 "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduleInputVariant": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               },
                               {
                                 "type": "null"
@@ -9340,6 +9559,56 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "paths": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "inputSchema": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "outputVariant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "contentType": {
+                          "type": "string",
+                          "enum": [
+                            "application/json",
+                            "text/csv",
+                            "text/md"
+                          ]
+                        },
+                        "outputSchema": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "inputVariant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "acceptsEmptyInput": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "inputSchema",
+                        "outputVariant",
+                        "contentType",
+                        "outputSchema",
+                        "inputVariant",
+                        "acceptsEmptyInput"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "endpoint": {
                     "anyOf": [
@@ -9464,7 +9733,7 @@
     {
       "name": "studio_solutions_configure",
       "title": "Configure Studio solution",
-      "description": "Pauses or resumes an active DataDoe Studio solution with enabled. To change triggers independently, send triggers with endpoint or mcp set to true or false, or cron set to a UTC cron expression or null. A cron schedule requires the solution to accept {} as input.",
+      "description": "Pauses or resumes an active DataDoe Studio solution with enabled. To change triggers independently, send triggers with endpoint or mcp set to true or false, or cron set to a UTC cron expression. When setting a Flow cron, set scheduleInputVariant to a path that accepts {}. To remove the schedule, set cron to null.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -9506,6 +9775,10 @@
                     "maxLength": 120,
                     "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                     "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                  },
+                  "inputVariant": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                   }
                 },
                 "required": [
@@ -9534,6 +9807,17 @@
                     "maxLength": 120,
                     "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                     "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scheduleInputVariant": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                   },
                   {
                     "type": "null"
@@ -9658,6 +9942,10 @@
                                 "maxLength": 120,
                                 "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                 "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                              },
+                              "inputVariant": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               }
                             },
                             "required": [
@@ -9694,6 +9982,17 @@
                                 "maxLength": 120,
                                 "pattern": "^[0-9A-Za-z*/,-]+( [0-9A-Za-z*/,-]+){4}$",
                                 "description": "Schedule as a 5-field cron expression in UTC: minute, hour, day of month, month and day of week, separated by single spaces. For example \"0 6 * * 1\" runs every Monday at 06:00 UTC. It can run at most every 15 minutes."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scheduleInputVariant": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
                               },
                               {
                                 "type": "null"
@@ -9820,6 +10119,56 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "paths": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "inputSchema": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "outputVariant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "contentType": {
+                          "type": "string",
+                          "enum": [
+                            "application/json",
+                            "text/csv",
+                            "text/md"
+                          ]
+                        },
+                        "outputSchema": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        },
+                        "inputVariant": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "acceptsEmptyInput": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "inputSchema",
+                        "outputVariant",
+                        "contentType",
+                        "outputSchema",
+                        "inputVariant",
+                        "acceptsEmptyInput"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "endpoint": {
                     "anyOf": [
@@ -10060,6 +10409,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -10134,6 +10484,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -10336,6 +10736,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -10349,6 +10750,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -10367,6 +10769,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -10392,6 +10805,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -10498,6 +10912,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -10572,6 +10987,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -10774,6 +11239,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -10787,6 +11253,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -10805,6 +11272,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -10830,6 +11308,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -10862,7 +11341,7 @@
     {
       "name": "studio_jobs_get",
       "title": "Get Studio job",
-      "description": "Gets a DataDoe Studio job by jobId: its status, phase, result and error. Jobs build, change and remove solutions in the background. When a build succeeds, result.solution includes its ID and schemas or its App URL. result.changes lists the solutions that changed. When status is WAITING_FOR_ANSWER, read questions and answer with the pending question ID through the write-enabled MCP endpoint. While the status is PENDING or RUNNING, check again in 15 seconds.",
+      "description": "Gets a DataDoe Studio job by jobId: its status, phase, result and error. Jobs build, change and remove solutions in the background. When a build succeeds, result.solution includes its ID, with path schemas for a Flow with named paths, input and output schemas for a single-schema solution, or an App URL. result.changes lists the solutions that changed. When status is WAITING_FOR_ANSWER, read questions and answer with the pending question ID through the write-enabled MCP endpoint. While the status is PENDING or RUNNING, check again in 15 seconds.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -10930,6 +11409,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -11004,6 +11484,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -11206,6 +11736,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -11219,6 +11750,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -11237,6 +11769,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -11262,6 +11805,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -11398,6 +11942,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -11472,6 +12017,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -11674,6 +12269,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -11687,6 +12283,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -11705,6 +12302,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -11730,6 +12338,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -11830,6 +12439,7 @@
                       "BUILDING",
                       "VALIDATING",
                       "TESTING",
+                      "REVIEWING",
                       "PUBLISH",
                       "COMMIT",
                       "SNAPSHOT",
@@ -11904,6 +12514,56 @@
                                         "type": "null"
                                       }
                                     ]
+                                  },
+                                  "paths": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "inputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "outputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "contentType": {
+                                          "type": "string",
+                                          "enum": [
+                                            "application/json",
+                                            "text/csv",
+                                            "text/md"
+                                          ]
+                                        },
+                                        "outputSchema": {
+                                          "type": "object",
+                                          "propertyNames": {
+                                            "type": "string"
+                                          },
+                                          "additionalProperties": {}
+                                        },
+                                        "inputVariant": {
+                                          "type": "string",
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                                        },
+                                        "acceptsEmptyInput": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "inputSchema",
+                                        "outputVariant",
+                                        "contentType",
+                                        "outputSchema",
+                                        "inputVariant",
+                                        "acceptsEmptyInput"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "url": {
                                     "type": "string",
@@ -12106,6 +12766,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -12119,6 +12780,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -12137,6 +12799,17 @@
                           "retryable"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aiTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
                       },
                       {
                         "type": "null"
@@ -12162,6 +12835,7 @@
                   "resourceId",
                   "result",
                   "error",
+                  "aiTokens",
                   "createdAt",
                   "updatedAt"
                 ],
@@ -12194,14 +12868,14 @@
     {
       "name": "studio_solutions_execute",
       "title": "Run Studio solution",
-      "description": "Runs an active, enabled DataDoe Studio Flow that has its MCP trigger enabled. Agents cannot be run yet. Send input as a JSON object that matches the solution input schema, at most 256 KB. It returns executionId straight away. Call studio_executions_get until the status is COMPLETED, FAILED, TIMED_OUT or CANCELED.",
+      "description": "Runs an active, enabled DataDoe Studio Flow that has its MCP trigger enabled. Agents cannot be run yet. Send inputVariant and its matching JSON input object, at most 256 KB. It returns executionId straight away. Poll studio_executions_get until the status is COMPLETED, FAILED, TIMED_OUT or CANCELED. When COMPLETED, read the output with studio_executions_output_get.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "solutionId": {
+          "inputVariant": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
+            "description": "The input variant from the solution paths. Call studio_solutions_get to see the variants and their schemas. Use default for a single-schema Flow."
           },
           "input": {
             "type": "object",
@@ -12209,12 +12883,18 @@
               "type": "string"
             },
             "additionalProperties": {},
-            "description": "Input of the solution as a JSON object. It must match the solution input schema. Use {} when the solution takes no input."
+            "description": "A JSON object matching the selected path’s input schema. Use {} when the path takes no input."
+          },
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
-          "solutionId",
-          "input"
+          "inputVariant",
+          "input",
+          "solutionId"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false
@@ -12287,7 +12967,7 @@
     {
       "name": "studio_executions_get",
       "title": "Get Studio execution",
-      "description": "Gets a DataDoe Studio execution of a Flow or Agent by executionId: its status, trigger, version, input, output, error, attempts, queue wait and execution time. For Flows, it also returns the time limit, memory use and limit, and the last export request outcome when recorded. Use the input to reproduce a run and studio_executions_logs_get to see what happened step by step. While the status is PENDING or RUNNING, check again in 5 seconds.",
+      "description": "Gets a DataDoe Studio execution of a Flow or Agent by executionId: its status, trigger, version, input, error, attempts, queue wait and execution time. For Flows, it also returns the time limit, memory use and limit, and the last export request outcome when recorded. Use the input to reproduce a run and studio_executions_logs_get to see what happened step by step. While the status is PENDING or RUNNING, check again in 5 seconds. When the status is COMPLETED, read the output with studio_executions_output_get.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -12352,7 +13032,8 @@
                       "HTTP_REQUEST",
                       "MCP",
                       "SCHEDULE",
-                      "APP"
+                      "APP",
+                      "WEBHOOK"
                     ]
                   },
                   "status": {
@@ -12425,18 +13106,20 @@
                     "additionalProperties": {},
                     "description": "Input of the solution as a JSON object. It must match the solution input schema. Use {} when the solution takes no input."
                   },
-                  "output": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string"
-                        },
-                        "additionalProperties": {}
-                      },
-                      {
-                        "type": "null"
-                      }
+                  "inputVariant": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "outputVariant": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "outputContentType": {
+                    "type": "string",
+                    "enum": [
+                      "application/json",
+                      "text/csv",
+                      "text/md"
                     ]
                   },
                   "error": {
@@ -12456,6 +13139,7 @@
                               "SUBMISSION_INVALID",
                               "CI_FAILED",
                               "BUILD_FAILED",
+                              "REVIEW_FAILED",
                               "APP_UPDATE_REQUIRED",
                               "TOKEN_LIMIT_REACHED",
                               "MICROVM_LOST",
@@ -12469,6 +13153,7 @@
                               "BUNDLE_LOAD_FAILED",
                               "MCP_HANDSHAKE_FAILED",
                               "SOLUTION_DELETED",
+                              "INSUFFICIENT_AI_TOKENS",
                               "INTERNAL_ERROR"
                             ]
                           },
@@ -12615,7 +13300,6 @@
                   "completedAt",
                   "versionId",
                   "input",
-                  "output",
                   "error",
                   "attempts",
                   "durationMs",
@@ -12649,9 +13333,118 @@
       }
     },
     {
+      "name": "studio_executions_output_get",
+      "title": "Get Studio Flow output",
+      "description": "Reads a completed Flow result as text in bounded chunks. Start at offset 0 and use nextOffset until it is null. The response includes the output variant, content type, and totalLength in UTF-16 code units.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "executionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Start at 0, then pass nextOffset from the previous result. Offsets count UTF-16 code units.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "executionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "outputVariant": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string",
+                    "enum": [
+                      "application/json",
+                      "text/csv",
+                      "text/md"
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "totalLength": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "nextOffset": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "nextOffset"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Studio Flow output",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "studio_executions_list",
       "title": "List Studio executions",
-      "description": "Lists DataDoe Studio executions of this Organization's Flows and Agents, newest first. Filter by solutionId, solutionType (FLOW or AGENT), status (for example FAILED and TIMED_OUT to find failed runs), trigger (HTTP_REQUEST, MCP, SCHEDULE or APP) and queue time (queuedFrom, queuedTo in UTC ISO 8601). Filters combine with AND. Use page and pageSize. pageSize is 25 by default and at most 100.",
+      "description": "Lists DataDoe Studio executions of this Organization's Flows and Agents, newest first. Filter by solutionId, solutionType (FLOW or AGENT), status (for example FAILED and TIMED_OUT to find failed runs), trigger (HTTP_REQUEST, MCP, SCHEDULE, APP or WEBHOOK) and queue time (queuedFrom, queuedTo in UTC ISO 8601). Filters combine with AND. Use page and pageSize. pageSize is 25 by default and at most 100.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -12688,7 +13481,7 @@
             }
           },
           "trigger": {
-            "description": "Only these triggers: HTTP_REQUEST, MCP or SCHEDULE.",
+            "description": "Only these triggers: HTTP_REQUEST, MCP, SCHEDULE, APP, WEBHOOK.",
             "minItems": 1,
             "maxItems": 10,
             "type": "array",
@@ -12698,7 +13491,8 @@
                 "HTTP_REQUEST",
                 "MCP",
                 "SCHEDULE",
-                "APP"
+                "APP",
+                "WEBHOOK"
               ]
             }
           },
@@ -12784,7 +13578,8 @@
                             "HTTP_REQUEST",
                             "MCP",
                             "SCHEDULE",
-                            "APP"
+                            "APP",
+                            "WEBHOOK"
                           ]
                         },
                         "status": {
@@ -13074,6 +13869,1126 @@
       },
       "annotations": {
         "title": "Get Studio execution logs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_list",
+      "title": "List Flow webhooks",
+      "description": "Lists the webhooks of a DataDoe Studio Flow by solutionId: name, URL, which executions they report (triggers), status and the last delivery. A webhook sends a POST with the result, a details URL and the Flow output when an execution finishes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "solutionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "triggers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "HTTP_REQUEST",
+                              "MCP",
+                              "SCHEDULE",
+                              "APP",
+                              "WEBHOOK"
+                            ]
+                          }
+                        },
+                        "secretHeaderName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hasSecret": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE",
+                            "PAUSED"
+                          ]
+                        },
+                        "pauseReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "MANUAL",
+                                "NO_TOKENS",
+                                "DELIVERY_FAILED",
+                                "ACCESS_REVOKED"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                        },
+                        "heldUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                        },
+                        "lastDelivery": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "deliveredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "result": {
+                                  "type": "string",
+                                  "enum": [
+                                    "SUCCESS",
+                                    "FAILURE",
+                                    "CANCELED",
+                                    "BLOCKED_NO_TOKENS"
+                                  ]
+                                },
+                                "httpStatusCode": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "deliveredAt",
+                                "result",
+                                "httpStatusCode"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "solutionId",
+                        "name",
+                        "url",
+                        "triggers",
+                        "secretHeaderName",
+                        "hasSecret",
+                        "status",
+                        "pauseReason",
+                        "heldUntil",
+                        "lastDelivery",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "maxWebhooks": {
+                        "type": "number",
+                        "const": 5
+                      },
+                      "tokenCostPerDelivery": {
+                        "type": "number",
+                        "description": "AI Tokens charged per delivered request."
+                      }
+                    },
+                    "required": [
+                      "maxWebhooks",
+                      "tokenCostPerDelivery"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Flow webhooks",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_create",
+      "title": "Create Flow webhook",
+      "description": "Adds a webhook to an active DataDoe Studio Flow. When an execution finishes, DataDoe sends a POST with a JSON body to url: result (COMPLETED, FAILED, TIMED_OUT or CANCELED), detailsUrl, output and error. Set triggers to the ways of starting the Flow to report: HTTP_REQUEST, MCP, SCHEDULE, APP and WEBHOOK, in any combination. Leave it out to report all executions. The URL must use HTTPS and a public domain name. Add secretHeader so the receiver can check requests. Each delivered request costs 0.05 AI Token. A Flow can have up to 5 webhooks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS URL with a public domain name. Localhost and IP addresses are refused."
+          },
+          "triggers": {
+            "default": [
+              "HTTP_REQUEST",
+              "MCP",
+              "SCHEDULE",
+              "APP",
+              "WEBHOOK"
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HTTP_REQUEST",
+                "MCP",
+                "SCHEDULE",
+                "APP",
+                "WEBHOOK"
+              ]
+            },
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule, a Studio App or a webhook trigger (WEBHOOK). Combine any of them."
+          },
+          "secretHeader": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false,
+            "description": "A header sent with every request, so the receiver can check it came from DataDoe."
+          },
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "solutionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "triggers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "HTTP_REQUEST",
+                        "MCP",
+                        "SCHEDULE",
+                        "APP",
+                        "WEBHOOK"
+                      ]
+                    }
+                  },
+                  "secretHeaderName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "hasSecret": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED"
+                    ]
+                  },
+                  "pauseReason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "MANUAL",
+                          "NO_TOKENS",
+                          "DELIVERY_FAILED",
+                          "ACCESS_REVOKED"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                  },
+                  "heldUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                  },
+                  "lastDelivery": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "deliveredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                          },
+                          "result": {
+                            "type": "string",
+                            "enum": [
+                              "SUCCESS",
+                              "FAILURE",
+                              "CANCELED",
+                              "BLOCKED_NO_TOKENS"
+                            ]
+                          },
+                          "httpStatusCode": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "deliveredAt",
+                          "result",
+                          "httpStatusCode"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "solutionId",
+                  "name",
+                  "url",
+                  "triggers",
+                  "secretHeaderName",
+                  "hasSecret",
+                  "status",
+                  "pauseReason",
+                  "heldUntil",
+                  "lastDelivery",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_update",
+      "title": "Update Flow webhook",
+      "description": "Changes a webhook of a DataDoe Studio Flow: name, url, triggers or secretHeader (null removes it). Set status to PAUSED to stop deliveries, or ACTIVE to resume and resend results held while it was paused. When changing url of a webhook with a secret header, send secretHeader again or null.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "webhookId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "HTTPS URL with a public domain name. Localhost and IP addresses are refused."
+          },
+          "triggers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "HTTP_REQUEST",
+                "MCP",
+                "SCHEDULE",
+                "APP",
+                "WEBHOOK"
+              ]
+            },
+            "description": "The executions the webhook reports, by what started them: the API endpoint (HTTP_REQUEST), MCP, the schedule, a Studio App or a webhook trigger (WEBHOOK). Combine any of them."
+          },
+          "secretHeader": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "name",
+                  "value"
+                ],
+                "additionalProperties": false,
+                "description": "A header sent with every request, so the receiver can check it came from DataDoe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED"
+            ]
+          }
+        },
+        "required": [
+          "solutionId",
+          "webhookId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "solutionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "triggers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "HTTP_REQUEST",
+                        "MCP",
+                        "SCHEDULE",
+                        "APP",
+                        "WEBHOOK"
+                      ]
+                    }
+                  },
+                  "secretHeaderName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "hasSecret": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED"
+                    ]
+                  },
+                  "pauseReason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "MANUAL",
+                          "NO_TOKENS",
+                          "DELIVERY_FAILED",
+                          "ACCESS_REVOKED"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why the webhook is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered results until heldUntil."
+                  },
+                  "heldUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Until when a paused webhook keeps undelivered results and resends them when resumed. Later, they are deleted and the webhook is turned off."
+                  },
+                  "lastDelivery": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "deliveredAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                          },
+                          "result": {
+                            "type": "string",
+                            "enum": [
+                              "SUCCESS",
+                              "FAILURE",
+                              "CANCELED",
+                              "BLOCKED_NO_TOKENS"
+                            ]
+                          },
+                          "httpStatusCode": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "deliveredAt",
+                          "result",
+                          "httpStatusCode"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "solutionId",
+                  "name",
+                  "url",
+                  "triggers",
+                  "secretHeaderName",
+                  "hasSecret",
+                  "status",
+                  "pauseReason",
+                  "heldUntil",
+                  "lastDelivery",
+                  "createdAt",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhooks_delete",
+      "title": "Delete Flow webhook",
+      "description": "Deletes a webhook of a DataDoe Studio Flow. You cannot undo this. Results not yet delivered are dropped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "webhookId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId",
+          "webhookId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "deleted": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "deleted"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete Flow webhook",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "studio_webhook_triggers_list",
+      "title": "List Flow webhook triggers",
+      "description": "Lists the webhook triggers of a DataDoe Studio Flow by solutionId: key, name, Business message types, filters, sellers and vendors, status and the last delivery. Each trigger starts the Flow's webhook path with up to 100 messages and costs 0.05 AI Token per message. The Flow's code declares its triggers, so change them by updating the Flow. Pause or resume them in DataDoe Studio.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "solutionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "solutionId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "solutionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "The trigger key in the Flow code. The webhook path input names it."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "messageTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "filters": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "messageType": {
+                                "type": "string"
+                              },
+                              "filters": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "messageType",
+                              "filters"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "sellersAndVendors": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "ALL"
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            }
+                          ],
+                          "description": "The sellers and vendors whose messages start the Flow."
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ACTIVE",
+                            "PAUSED"
+                          ]
+                        },
+                        "pauseReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "MANUAL",
+                                "NO_TOKENS",
+                                "DELIVERY_FAILED",
+                                "ACCESS_REVOKED"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why the trigger is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered messages until heldUntil."
+                        },
+                        "heldUntil": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastDelivery": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "deliveredAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                },
+                                "result": {
+                                  "type": "string",
+                                  "enum": [
+                                    "SUCCESS",
+                                    "FAILURE",
+                                    "CANCELED",
+                                    "BLOCKED_NO_TOKENS"
+                                  ]
+                                },
+                                "httpStatusCode": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "deliveredAt",
+                                "result",
+                                "httpStatusCode"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "solutionId",
+                        "key",
+                        "name",
+                        "messageTypes",
+                        "filters",
+                        "sellersAndVendors",
+                        "status",
+                        "pauseReason",
+                        "heldUntil",
+                        "lastDelivery",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "maxTriggers": {
+                        "type": "number",
+                        "const": 5
+                      },
+                      "tokenCostPerMessage": {
+                        "type": "number",
+                        "description": "AI Tokens charged per message that starts the Flow."
+                      }
+                    },
+                    "required": [
+                      "maxTriggers",
+                      "tokenCostPerMessage"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Flow webhook triggers",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,

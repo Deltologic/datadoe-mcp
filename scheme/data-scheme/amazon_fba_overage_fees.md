@@ -14,6 +14,7 @@ Daily overage fee charges based on FBA storage usage limits.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d7716dee8fd10ff00f94a9d7fd4a0b0f74d6b6759e29a4ffca6ef4a0cb4816d9
 
 ## Fetch periods

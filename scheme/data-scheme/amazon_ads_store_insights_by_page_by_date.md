@@ -14,6 +14,7 @@ Daily page performance for Amazon Brand Stores. One row per store, date and page
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=da3a5f41fe6bbd444793cd6687ab884193a61597ec702c5dc1b71925c75cf5d9
 
 ## Fetch periods

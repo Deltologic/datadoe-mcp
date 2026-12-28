@@ -14,6 +14,7 @@ Near real-time Amazon SP-API ACCOUNT_STATUS_CHANGED notifications for seller acc
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=fdde8da48f90ec8317748b3c026903f1c5dc6c00af91e10c953822dd3c51e424
 
 ## Fetch periods

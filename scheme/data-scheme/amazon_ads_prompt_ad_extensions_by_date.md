@@ -14,6 +14,7 @@ Performance for Sponsored Products and Sponsored Brands prompt ad extensions per
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=3d78ce25ee8eb3ce544ad7fb85c36382b52a88e89b49c61dc95b17c8dc332605
 
 ## Fetch periods

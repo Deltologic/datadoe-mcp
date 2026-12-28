@@ -14,6 +14,7 @@ Monthly Search Catalog Performance per child ASIN (GET_BRAND_ANALYTICS_SEARCH_CA
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=8772614caff9e14bdbe33f4631877f4ac921e84eecbc49a38497840122ae1ab5
 
 ## Fetch periods
