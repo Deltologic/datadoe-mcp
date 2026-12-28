@@ -38,7 +38,7 @@ Deprecated. Use Profit by SKU & Date or Profit by Date for daily sales, traffic 
 - Columns: 64
 - Markdown: data-scheme/amazon_sat_report.md
 
-Use for reconciliation to Seller Central Business Reports by child ASIN and report date. Values follow Amazon’s publication and revisions. Use Profit by SKU & Date or Profit by Date for general sales, traffic and profitability.
+Use this table to reconcile Seller Central Business Reports by child ASIN and report date. Each seller and marketplace has one row per child ASIN, parent ASIN and date. If a child appears under several parents, sum sales and sessions across those rows. Amazon can revise these values. Use Profit by SKU & Date or Profit by Date for general sales, traffic and profitability.
 
 ### Conversion by ASIN & Date
 

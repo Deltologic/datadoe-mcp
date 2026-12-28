@@ -41,3 +41,16 @@ test('should find Amazon SAT Report by identity or an explicit reconciliation re
         assert.equal(search(query)[0], satReport, query);
     }
 });
+
+test('should explain how to count sales and sessions for a child ASIN with multiple parents', () => {
+    // given
+    const sourceId = 'b5c98456cd';
+
+    // when
+    const result = callTool('exports_source_get', { sourceId });
+
+    // then
+    assert.equal(result.isError, undefined);
+    const { data } = result.structuredContent as { data: { source: { description: string } } };
+    assert.match(data.source.description, /sum sales and sessions across those rows/);
+});
