@@ -39,7 +39,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `date` (`DATE`, nullable) — Calendar day of purchase_order_date. Use for date filtering.
 - `purchase_order_number` (`TEXT`, required) — Amazon Retail Procurement purchase order number. Join amazon_vendor_purchase_orders on purchase_order_number and item_sequence_number.
 - `item_sequence_number` (`TEXT`, required) — Line number within the purchase order. The first line is 1. Grain key with purchase_order_number.
-- `purchase_order_status` (`TEXT`, nullable) — Amazon purchaseOrderStatus: OPEN (Amazon has not received every unit) or CLOSED (Amazon has received every unit). Not purchase_order_state on amazon_vendor_purchase_orders.
+- `purchase_order_status` (`TEXT`, nullable) — Amazon purchaseOrderStatus. OPEN means Amazon still expects fulfillment. CLOSED means Amazon expects nothing more. A closed purchase order can be fully rejected or received short. Not purchase_order_state on amazon_vendor_purchase_orders.
 - `purchase_order_date` (`DATE`, nullable) — When Amazon placed the purchase order.
 - `last_updated_date` (`DATE`, nullable) — When Amazon last updated this purchase order status.
 - `selling_party_id` (`TEXT`, nullable) — Vendor party id.
@@ -47,7 +47,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `asin` (`TEXT`, nullable) — Buyer product identifier (ASIN).
 - `vendor_code` (`TEXT`, nullable) — Vendor code uploaded by ASIN for this Vendor connection. This table matches vendor codes by ASIN only. SKU-only uploads do not match. Uploads label existing rows and do not identify stock location. To list ASINs sold in the last 30 days without a vendor code, use GET /api/v1/vendor-codes/missing or the MCP tool vendor_codes_missing_list.
 - `vendor_product_identifier` (`TEXT`, nullable) — Vendor-selected product identifier for the line.
-- `net_cost_amount` (`NUMBER`, nullable) — Net cost Amazon pays the vendor per each or weight unit. Not list_price_amount.
+- `net_cost_amount` (`NUMBER`, nullable) — Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount.
 - `net_cost_currency` (`TEXT`, nullable)
 - `list_price_amount` (`NUMBER`, nullable) — List price per each or weight unit. Not the net cost Amazon pays.
 - `list_price_currency` (`TEXT`, nullable)

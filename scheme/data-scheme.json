@@ -36555,7 +36555,7 @@
           "name": "net_cost_unit_of_measure",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon-reported price unit. EACH means a confirmed per-item price. Historical NULL or weight units cannot be treated as a per-item price."
+          "description": "Amazon price unit for net_cost_amount. EACH means the price is not a weight unit. It does not mean the amount is for one retail item. NULL is expected on rows stored before DataDoe kept this unit. Weight units such as POUNDS or KILOGRAMS are prices by weight."
         },
         {
           "name": "uploaded_cogs_unit_item_value",
@@ -36843,7 +36843,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Cost Amazon pays the vendor per unit. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",
@@ -36970,7 +36970,7 @@
           "name": "purchase_order_status",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon purchaseOrderStatus: OPEN (Amazon has not received every unit) or CLOSED (Amazon has received every unit). Not purchase_order_state on amazon_vendor_purchase_orders."
+          "description": "Amazon purchaseOrderStatus. OPEN means Amazon still expects fulfillment. CLOSED means Amazon expects nothing more. A closed purchase order can be fully rejected or received short. Not purchase_order_state on amazon_vendor_purchase_orders."
         },
         {
           "name": "purchase_order_date",
@@ -37018,7 +37018,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Net cost Amazon pays the vendor per each or weight unit. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. When the line is ordered in cases, this is the price of one case, not one retail item. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",

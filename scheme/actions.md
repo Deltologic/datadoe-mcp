@@ -296,7 +296,7 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 5 (MCP)
-- Description: Associate or update ASIN relations for an A+ Content document.
+- Description: Replaces every ASIN linked to an A+ Content document with the list in the request. Include every ASIN that should keep this content. An ASIN left out of the list loses the content. If Amazon has already approved the document, Amazon sets it back to draft. Submit the document again with Publish A+ content before the content shows on the new ASINs.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_APLUS_CONTENT_ASINS_FIND`: Find A+ content ASINs
@@ -370,6 +370,12 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Max items: 10 (API) / 5 (MCP)
 - Description: Update the title or the accessibility descriptions of A+ media assets.
 - Result: Updated media metadata per asset.
+
+#### Guide: Replace A+ Content ASINs
+
+`AMAZON_APLUS_CONTENT_ASINS_UPDATE` replaces the full ASIN list on a document. Read the current list with `AMAZON_APLUS_CONTENT_ASINS_FIND`, then send every ASIN that should stay linked. An ASIN left out of the request loses this content.
+
+If the document is approved, Amazon sets it back to draft when the ASIN list changes. Submit it again with `AMAZON_APLUS_CONTENT_PUBLISH` before the content shows on the new ASINs. An ASIN can be on a document list without that document being published on the product page. Check `AMAZON_APLUS_CONTENT_PUBLISH_RECORDS_FIND` for the ASIN.
 
 #### Guide: A+ Content images and videos
 

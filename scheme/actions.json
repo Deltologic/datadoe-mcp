@@ -62,6 +62,11 @@
       "description": null,
       "guides": [
         {
+          "id": "replace-aplus-content-asins",
+          "title": "Replace A+ Content ASINs",
+          "markdown": "`AMAZON_APLUS_CONTENT_ASINS_UPDATE` replaces the full ASIN list on a document. Read the current list with `AMAZON_APLUS_CONTENT_ASINS_FIND`, then send every ASIN that should stay linked. An ASIN left out of the request loses this content.\n\nIf the document is approved, Amazon sets it back to draft when the ASIN list changes. Submit it again with `AMAZON_APLUS_CONTENT_PUBLISH` before the content shows on the new ASINs. An ASIN can be on a document list without that document being published on the product page. Check `AMAZON_APLUS_CONTENT_PUBLISH_RECORDS_FIND` for the ASIN."
+        },
+        {
           "id": "a-content-images",
           "title": "A+ Content images and videos",
           "markdown": "To include images in A+ Content documents, upload files to the `APLUS_IMAGES` group first, then reference file UUIDs in image components inside `AMAZON_APLUS_CONTENT_ADD`, `AMAZON_APLUS_CONTENT_UPDATE`, or `AMAZON_APLUS_CONTENT_VALIDATE`.\n\nTo add a Premium A+ video, upload an MP4 file of up to 200 MB to the `APLUS_VIDEOS` group and register it with `AMAZON_APLUS_MEDIA_ADD`. One Action uploads up to 3 videos. Use `uploadMode: UPLOAD_URL` in MCP `files_create` for videos."
@@ -8710,7 +8715,7 @@
         "api": 10,
         "mcp": 5
       },
-      "description": "Associate or update ASIN relations for an A+ Content document.",
+      "description": "Replaces every ASIN linked to an A+ Content document with the list in the request. Include every ASIN that should keep this content. An ASIN left out of the list loses the content. If Amazon has already approved the document, Amazon sets it back to draft. Submit the document again with Publish A+ content before the content shows on the new ASINs.",
       "result": "Confirmation that Amazon accepted the Action.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -8730,13 +8735,15 @@
                   "description": "A+ content document reference key returned by Amazon."
                 },
                 "asins": {
+                  "minItems": 1,
                   "maxItems": 100,
                   "type": "array",
                   "items": {
                     "type": "string",
                     "pattern": "^[A-Z0-9]{10}$",
                     "description": "Amazon ASIN (10 alphanumeric characters)."
-                  }
+                  },
+                  "description": "Every ASIN that should stay linked to the document. Send at least one ASIN. An ASIN that is linked today and missing from this list loses the content."
                 }
               },
               "required": [
