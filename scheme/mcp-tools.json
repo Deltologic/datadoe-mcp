@@ -352,7 +352,7 @@
     {
       "name": "sellers_and_vendors_invitation_create",
       "title": "Create a seller or vendor invitation",
-      "description": "Creates a one-time invitation link. Without sellerOrVendorId it adds a new Seller Central or Vendor Central account (name, tenantType, and accessLevel required); Amazon Ads is an optional second step for the invitee. With sellerOrVendorId it reconnects that seller or vendor, for example when a connection shows needsReauthorization: the invitee reauthorizes Seller Central or Vendor Central, then optionally Amazon Ads, and Ads-only accounts reauthorize Amazon Ads only. A reconnect keeps the ID, data, settings, and access level, and a failed attempt does not use up the link. Share invitationUrl with the Amazon account owner. They do not need a DataDoe login. The link is single-use and valid for 7 days. Track it with sellers_and_vendors_invitations_get.",
+      "description": "Creates a one-time invitation link. Without sellerOrVendorId it adds a new Seller Central, Vendor Central, or Walmart seller account (name, tenantType, and accessLevel required); Amazon Ads or Walmart Ads is an optional second step for the invitee. With sellerOrVendorId it reconnects that Amazon seller or vendor (Walmart accounts cannot be reconnected by invitation), for example when a connection shows needsReauthorization: the invitee reauthorizes Seller Central or Vendor Central, then optionally Amazon Ads, and Ads-only accounts reauthorize Amazon Ads only. A reconnect keeps the ID, data, settings, and access level, and a failed attempt does not use up the link. Share invitationUrl with the account owner. They do not need a DataDoe login. The link is single-use and valid for 7 days. Track it with sellers_and_vendors_invitations_get.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -371,17 +371,18 @@
             "maxLength": 36
           },
           "name": {
-            "description": "Name for a new seller or vendor. DataDoe keeps this name and adds the Amazon account name in parentheses. Required for a new seller or vendor. A reconnect name only labels the invitation and does not rename the account. It defaults to \"Reconnect\" and the seller or vendor name.",
+            "description": "Name for a new seller or vendor. DataDoe keeps this name and adds the Amazon or Walmart account name in parentheses. Required for a new seller or vendor. A reconnect name only labels the invitation and does not rename the account. It defaults to \"Reconnect\" and the seller or vendor name.",
             "type": "string",
             "minLength": 1,
             "maxLength": 255
           },
           "tenantType": {
-            "description": "Amazon account type. Required for a new seller or vendor only.",
+            "description": "Account type. Required for a new seller or vendor only. WALMART_SELLER needs Walmart Seller invitations enabled for the Organization.",
             "type": "string",
             "enum": [
               "SELLER",
-              "VENDOR"
+              "VENDOR",
+              "WALMART_SELLER"
             ]
           },
           "accessLevel": {
