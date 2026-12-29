@@ -447,7 +447,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. If DataDoe cannot confirm the outcome, the Action ends with `CANCELLATION_UNCONFIRMED`. Check that order in Seller Central before starting another cancellation. This Action does not require PII access.
+- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. If DataDoe cannot find out whether Amazon received the cancellation, the Action ends with `CANCELLATION_UNCONFIRMED`. Check that order in Seller Central before starting another cancellation. This Action does not require PII access.
 - Result: Pending until Amazon shows the order as cancelled. The result records the fulfillment status and whether a cancellation was sent. It does not include the order.
 
 #### `AMAZON_ORDERS_GET_METRICS`: Get order metrics
