@@ -26,6 +26,12 @@ Seller Central finances transactions, one latest stored row per transaction id o
 
 - `INTRADAY` — The daily fetch starts at 2am and rereads 8 days. Fetches also start at 10am and 4pm, including weekends, and reread 2 days, including the current day. US and Canada use Pacific time (America/Los_Angeles) for the 10am and 4pm fetches, including daylight saving. Other marketplaces use their local time zone. Amazon may leave out orders from the last 48 hours. These times are when the fetch starts. Rows appear after Amazon publishes them and after DataDoe finishes processing and export. Refresh: 2am, 10am, 4pm.
 
+## Related actions
+
+- `AMAZON_ORDERS_REFUND` — writes: writes rows to this table
+
+actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
+
 ## Search aliases
 
 - deferred
