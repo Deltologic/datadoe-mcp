@@ -59153,7 +59153,7 @@
           "name": "failure_code",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon error code or HTTP_<status>. Null on SUCCESS."
+          "description": "Amazon error code or HTTP_<status>. NO_RESPONSE when Amazon sent no response. Null on SUCCESS."
         },
         {
           "name": "observed_at_utc",

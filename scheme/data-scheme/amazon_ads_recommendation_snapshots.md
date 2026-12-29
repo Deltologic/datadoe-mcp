@@ -51,7 +51,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `recommendation_payload` (`JSON`, nullable) — Same as the JSON payload from Amazon Ads API. For product readiness and product segment, unnest recommendations, then recommendedObjects, and keep objects whose recommendedObjectType is ASIN. The ASIN is recommendedObjectId. Read segmentSignal, description and proofPoint from recommendationInsight.insightTexts by matching each key to its value. Do not join every insight text to every object. recommendedAction.href, linkText and method are optional. Do not follow href.
 - `response_status` (`TEXT`, required) — SUCCESS / PARTIAL (some items failed) / ERROR.
 - `http_status` (`NUMBER`, nullable)
-- `failure_code` (`TEXT`, nullable) — Amazon error code or HTTP_<status>. Null on SUCCESS.
+- `failure_code` (`TEXT`, nullable) — Amazon error code or HTTP_<status>. NO_RESPONSE when Amazon sent no response. Null on SUCCESS.
 - `observed_at_utc` (`DATE`, required) — Time DataDoe called Amazon Ads API.
 - `expires_at_utc` (`DATE`, nullable) — Recommendation expiry. DataDoe leaves this empty. Product readiness and product segment expiry stays on recommendations[].expiryDateTime in recommendation_payload.
 - `is_latest_snapshot` (`LOGIC`, required) — True for the newest day of each request_fingerprint.
