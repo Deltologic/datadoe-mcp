@@ -28372,7 +28372,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes, disputes, and co-op agreements are not included. date is the UTC day of payment_date.",
+      "description": "Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes and disputes are not included. Co-op agreement identifiers appear in amazon_remittance_items.description, not as a separate field. date is the UTC day of payment_date.",
       "requiresDatePeriod": true,
       "issues": [],
       "prerequisites": "Vendor Central only. Amazon does not offer the Finance Remittance API to Seller Central accounts, so sellers get no rows. The API needs the Finance and Accounting role, the same role as the Invoices API. If your Vendor Central account was added to DataDoe before October 1, 2026, this table has no data until you re-authorize the connection on the Sellers & Vendors page.",
@@ -28474,7 +28474,7 @@
           "name": "invoice_type",
           "type": "TEXT",
           "nullable": true,
-          "description": "Invoice type as Amazon reports it, such as Standard."
+          "description": "Invoice type as Amazon reports it, such as Inventory, Contra Cogs, Chargebacks, Amazon Marketing Services, Distributor returns, or Others."
         },
         {
           "name": "description",
@@ -28486,13 +28486,13 @@
           "name": "payment_terms",
           "type": "TEXT",
           "nullable": true,
-          "description": "Payment terms, such as 1% 30, NET 60."
+          "description": "Payment terms as Amazon reports them. Vendor remittances often use numeric codes such as 10021, 10800, or 15106 instead of text such as 1% 30, NET 60."
         },
         {
           "name": "total_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Invoiced amount of the line: invoice_amount plus tax_amount."
+          "description": "Invoiced amount of the line: invoice_amount plus tax_amount. This value repeats on every partial settlement of the same document. Sum amount_paid to total the money moved."
         },
         {
           "name": "currency",
@@ -28573,7 +28573,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Invoice-level lines of Vendor Central payments. One row per line of a payment: invoice payments, deductions, vendor returns, and advertising. A deduction shows only through description, invoice_type, and a negative amount; there is no reason code, dispute, or purchase order field. One invoice can be paid across several payments, so amount_paid is the part paid by this payment. Join amazon_remittances on unique_payment_id and amazon_invoices on invoice_number. date is the UTC day of the parent payment date.",
+      "description": "Invoice-level lines of Vendor Central payments. One row per line of a payment: invoice payments, deductions, vendor returns, and advertising. Inventory lines also include shortage claims (invoice number plus SC), claim reversals (SCR), price claims (PC), payments ahead of matching (PAM), and PAM reversals (PAMR). Amazon reverses a claim in full and then raises a smaller one, so summing claim lines overstates the amount still open. A deduction shows through description, invoice_type, and a negative amount. There is no reason code or dispute field. Purchase order and co-op agreement identifiers are in description, such as a purchase order and warehouse (<PO>/<warehouse>/) or a Co-op- or SPA- prefix. Deduction amounts can include value-added tax (VAT) even when tax_amount is 0. Compare the matching invoice before converting a deduction to a tax-exclusive amount. total_amount repeats on every partial settlement of the same document, so sum amount_paid instead of total_amount. One invoice can be paid across several payments, so amount_paid is the part paid by this payment. Join amazon_remittances on unique_payment_id and amazon_invoices on invoice_number. date is the UTC day of the parent payment date.",
       "requiresDatePeriod": true,
       "issues": [],
       "prerequisites": "Vendor Central only. Amazon does not offer the Finance Remittance API to Seller Central accounts, so sellers get no rows. The API needs the Finance and Accounting role, the same role as the Invoices API. If your Vendor Central account was added to DataDoe before October 1, 2026, this table has no data until you re-authorize the connection on the Sellers & Vendors page.",
@@ -29065,97 +29065,97 @@
           "name": "settlement_vendor_code",
           "type": "TEXT",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_payee_code",
           "type": "TEXT",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_net_receipts_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_tax_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_terms_discount_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_withholding_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_outstanding_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_payment_count",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_payment_ids",
           "type": "JSON",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "final_payment_id",
           "type": "TEXT",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "final_settlement_date",
           "type": "DATE",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_complete",
           "type": "LOGIC",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_missing_reason",
           "type": "TEXT",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "uploaded_cogs_settled_invoice_total_value",
@@ -29170,7 +29170,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "DataDoe invoice product costs and reconciled settlement margins. One row per scoped invoice. date remains the invoice issue date; final_settlement_date attributes the complete settlement history once. Partial payments show cash immediately but have no final margin. Costs use the invoice issue date. Unmatched identities, history or tax leave settlement margin unavailable. Nonzero deductions linked to the same invoice number or purchase order also withhold that invoice margin. Other payment-level deductions remain visible without blocking individual invoice margins. Backdated edits and reopening recompute this current view. Not complete net profit.",
+      "description": "DataDoe invoice product costs and reconciled settlement margins. One row per scoped invoice. date remains the invoice issue date; final_settlement_date attributes the complete settlement history once. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Partial payments show cash immediately but have no final margin. Costs use the invoice issue date. Unmatched identities, history or tax leave settlement margin unavailable. Nonzero deductions linked to the same invoice number or purchase order also withhold that invoice margin. Other payment-level deductions remain visible without blocking individual invoice margins. Backdated edits and reopening recompute this current view. Not complete net profit.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -29341,49 +29341,49 @@
           "name": "cash_net_receipts_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_inventory_net_receipts_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_other_net_receipts_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_terms_discount_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_withholding_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_line_count",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_complete",
           "type": "LOGIC",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "cash_missing_reason",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon-reported cash activity by payment date. Net receipts retain signed deductions; discount and withholding components are shown for reconciliation and are not subtracted twice."
+          "description": "Amazon-reported cash activity by payment date. Cash receipts are the signed amount transferred, including deductions. The terms discount and withholding are shown separately and are not added back into cash."
         },
         {
           "name": "invoice_allocations",
@@ -29395,7 +29395,7 @@
           "name": "settled_invoice_count",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "partial_invoice_count",
@@ -29419,37 +29419,37 @@
           "name": "settled_invoice_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_complete",
           "type": "LOGIC",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settlement_missing_reason",
           "type": "TEXT",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "settled_invoice_ids",
           "type": "JSON",
           "nullable": true,
-          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
+          "description": "DataDoe calculation. Current invoice settlement state across its complete payment history. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Final margin is available only after identity, balance, tax and history reconciliation. Attributed once to the final event; reopening recomputes it. This differs from cash received during the period."
         },
         {
           "name": "invoice_coverage",
@@ -29464,7 +29464,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Amazon-reported payment-date cash activity and separate DataDoe settled-invoice margins. One row per scoped payment. Net receipts already include signed deductions; never subtract them twice. Invoice costs are inherited from the invoice date and counted once at its final settlement, never proportionally per payment. A period of settled-invoice margin includes those invoices complete payment histories and differs from cash received in that period. Invoice allocations, partial states and unresolved adjustments remain visible. Not complete net profit.",
+      "description": "Amazon-reported payment-date cash activity and separate DataDoe settled-invoice margins. One row per scoped payment. Cash receipts are the signed amount transferred and already include deductions. The terms discount stays separate and is not added back into cash. Settled-invoice revenue and margin use receipts after the discount. Invoice costs are inherited from the invoice date and counted once at its final settlement, never proportionally per payment. A period of settled-invoice margin includes the complete payment history of those invoices and differs from cash received in that period. Invoice allocations, partial states and unresolved adjustments remain visible. Not complete net profit.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -37042,7 +37042,7 @@
           "name": "ordered_quantity",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Quantity Amazon ordered from the vendor on this line. Not customer retail demand; that is manufacturing_retail_ordered_units. Read with ordered_quantity_unit_of_measure (often Cases) and ordered_quantity_unit_size. Not received_quantity."
+          "description": "Quantity Amazon currently reports as ordered on this line. Amazon can return a negative value when cancelled quantity is higher than the original ordered quantity. Read ordered_quantity_details for the ordered and cancelled history. Not customer retail demand; that is manufacturing_retail_ordered_units. Read with ordered_quantity_unit_of_measure (often Cases) and ordered_quantity_unit_size. Not received_quantity."
         },
         {
           "name": "ordered_quantity_unit_of_measure",
@@ -37138,7 +37138,7 @@
           "name": "last_receive_date",
           "type": "DATE",
           "nullable": true,
-          "description": "When the Amazon fulfillment center last received units for this line."
+          "description": "When the Amazon fulfillment center last received units for this line. Amazon can omit this date even when received_quantity is greater than zero."
         },
         {
           "name": "last_seen_at",
@@ -57061,7 +57061,7 @@
           "name": "invoice_amount_due",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Amount due of the whole invoice, repeated on each of its rows."
+          "description": "Amount due of the whole invoice before tax, repeated on each of its rows. Add invoice_tax_amount_due to get the tax-inclusive amount."
         },
         {
           "name": "invoice_tax_amount_due",
@@ -57229,7 +57229,7 @@
           "name": "tax_rate",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Tax rate as returned by Amazon. A rate, not money."
+          "description": "Tax rate as returned by Amazon. A rate, not money. Amazon can return 19 or 1900 for a 19% rate."
         },
         {
           "name": "tax_amount",

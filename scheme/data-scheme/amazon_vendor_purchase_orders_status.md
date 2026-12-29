@@ -51,7 +51,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `net_cost_currency` (`TEXT`, nullable)
 - `list_price_amount` (`NUMBER`, nullable) — List price per each or weight unit. Not the net cost Amazon pays.
 - `list_price_currency` (`TEXT`, nullable)
-- `ordered_quantity` (`NUMBER`, nullable) — Quantity Amazon ordered from the vendor on this line. Not customer retail demand; that is manufacturing_retail_ordered_units. Read with ordered_quantity_unit_of_measure (often Cases) and ordered_quantity_unit_size. Not received_quantity.
+- `ordered_quantity` (`NUMBER`, nullable) — Quantity Amazon currently reports as ordered on this line. Amazon can return a negative value when cancelled quantity is higher than the original ordered quantity. Read ordered_quantity_details for the ordered and cancelled history. Not customer retail demand; that is manufacturing_retail_ordered_units. Read with ordered_quantity_unit_of_measure (often Cases) and ordered_quantity_unit_size. Not received_quantity.
 - `ordered_quantity_unit_of_measure` (`TEXT`, nullable) — Unit of measure for ordered_quantity, such as Cases or Eaches. Do not sum Cases with customer-ordered units.
 - `ordered_quantity_unit_size` (`NUMBER`, nullable) — Case size when ordered_quantity_unit_of_measure is Cases.
 - `ordered_quantity_details` (`JSON`, nullable) — History of ordered and cancelled quantity for this line. Nested JSON, not the current ordered_quantity.
@@ -67,7 +67,7 @@ Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). 
 - `received_quantity` (`NUMBER`, nullable) — Total quantity the Amazon fulfillment center has received so far. Read with received_quantity_unit_of_measure. Not ordered_quantity, accepted_quantity, or Retail Analytics net_received_inventory_units.
 - `received_quantity_unit_of_measure` (`TEXT`, nullable) — Unit of measure for received_quantity, such as Cases or Eaches.
 - `received_quantity_unit_size` (`NUMBER`, nullable) — Case size when received_quantity_unit_of_measure is Cases.
-- `last_receive_date` (`DATE`, nullable) — When the Amazon fulfillment center last received units for this line.
+- `last_receive_date` (`DATE`, nullable) — When the Amazon fulfillment center last received units for this line. Amazon can omit this date even when received_quantity is greater than zero.
 - `last_seen_at` (`DATE`, required) — Timestamp when DataDoe last received this row from the Vendor API.
 
 ---
