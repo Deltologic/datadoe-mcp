@@ -2681,7 +2681,7 @@
           "name": "parent_asin",
           "type": "TEXT",
           "nullable": true,
-          "description": "Parent ASIN from Sales and Traffic. Empty when this child ASIN has no traffic row."
+          "description": "The most recently updated parent ASIN from Sales and Traffic. If updates tie, the last ASIN in alphabetical order appears here. This field is empty when the child ASIN has no traffic row. Daily totals include all parents in the latest import, even when you filter by parent_asin."
         },
         {
           "name": "product_name",
