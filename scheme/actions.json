@@ -12088,10 +12088,10 @@
       "accountAvailability": "SELLERS_ONLY",
       "marketplaceNote": null,
       "maxItems": {
-        "api": 5000,
+        "api": 200,
         "mcp": 50
       },
-      "description": "Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run cannot confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
+      "description": "Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
       "result": "The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -12099,7 +12099,7 @@
         "properties": {
           "refunds": {
             "minItems": 1,
-            "maxItems": 5000,
+            "maxItems": 200,
             "type": "array",
             "items": {
               "$ref": "#/$defs/ActionRequestOrderRefund"

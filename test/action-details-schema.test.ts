@@ -240,6 +240,24 @@ test('should publish the seller-fulfilled refund Action with US dollar totals', 
     assert.match(String(data.description), /US seller-fulfilled/);
     assert.match(String(data.description), /totals for the refunded quantity/);
     assert.equal(schema.$defs?.ActionRequestOrderRefund?.properties?.currency?.const, 'USD');
+    const refunds = (
+        data.jsonSchema as {
+            properties?: { refunds?: { maxItems?: number } };
+        }
+    ).properties?.refunds;
+    assert.equal(refunds?.maxItems, 50);
+    const stored = JSON.parse(
+        readFileSync(new URL('../scheme/actions.json', import.meta.url), 'utf8')
+    ) as {
+        actions: readonly {
+            type: string;
+            maxItems?: { api?: number; mcp?: number };
+            detailsJsonSchema?: { properties?: { refunds?: { maxItems?: number } } };
+        }[];
+    };
+    const storedRefund = stored.actions.find(action => action.type === 'AMAZON_ORDERS_REFUND');
+    assert.equal(storedRefund?.maxItems?.api, 200);
+    assert.equal(storedRefund?.detailsJsonSchema?.properties?.refunds?.maxItems, 200);
 });
 
 test('should publish the DSP queries and separate proposed deal removal limits', () => {

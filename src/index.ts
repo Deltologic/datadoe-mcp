@@ -415,6 +415,27 @@ function resolveMcpItemLimit(maxItems: ActionSchemeMaxItems | null): number | nu
     return maxItems.mcp;
 }
 
+function applyMcpDetailsJsonSchema(action: ActionSchemeEntry): unknown {
+    const mcpLimit = resolveMcpItemLimit(action.maxItems);
+    if (action.type !== 'AMAZON_ORDERS_REFUND' || mcpLimit === null) {
+        return action.detailsJsonSchema;
+    }
+    const schema = structuredClone(action.detailsJsonSchema);
+    if (typeof schema !== 'object' || schema === null || !('properties' in schema)) {
+        return schema;
+    }
+    const properties = (schema as { properties?: unknown }).properties;
+    if (typeof properties !== 'object' || properties === null || !('refunds' in properties)) {
+        return schema;
+    }
+    const refunds = (properties as { refunds?: unknown }).refunds;
+    if (typeof refunds !== 'object' || refunds === null) {
+        return schema;
+    }
+    (refunds as { maxItems?: number }).maxItems = mcpLimit;
+    return schema;
+}
+
 function getActionDetailsSchema(input: unknown): CallToolResult {
     const type = requireString(asRecord(input), 'type').toUpperCase();
     const scheme = getActionScheme();
@@ -462,7 +483,7 @@ function getActionDetailsSchema(input: unknown): CallToolResult {
         startTool: 'actions_start',
         enabled: false,
         ...documentation,
-        jsonSchema: action.detailsJsonSchema
+        jsonSchema: applyMcpDetailsJsonSchema(action)
     };
     return toSuccessResult(
         `Returned the details schema of ${action.type} (${action.label}, ${action.access}), including its description, result, group, item limit and group guides. An Organization owner enables each Action type in the DataDoe app under Settings > Actions.`,

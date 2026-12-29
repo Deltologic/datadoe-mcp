@@ -410,8 +410,8 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Access: Write
 - Accounts: Sellers only
 - Requires PII access: no
-- Max items: 5000 (API) / 50 (MCP)
-- Description: Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run cannot confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.
+- Max items: 200 (API) / 50 (MCP)
+- Description: Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.
 - Result: The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.
 
 #### `AMAZON_ORDERS_CONFIRM_SHIPMENT`: Confirm shipment
