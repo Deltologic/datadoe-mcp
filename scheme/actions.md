@@ -3954,7 +3954,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. The SQL must read from AMC tables that end in _for_audiences. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.
-- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_REMOVE`: Delete an AMC ML input channel
 
@@ -3963,7 +3963,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.
-- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_TRAINED_MODELS_FIND`: Find AMC trained models
 
@@ -3981,7 +3981,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.
-- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_TRAINED_MODELS_REMOVE`: Delete an AMC trained model
 
@@ -3990,7 +3990,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.
-- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_INFERENCE_JOBS_FIND`: Find AMC inference jobs
 
@@ -4008,7 +4008,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.
-- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_INFERENCE_JOBS_REMOVE`: Delete an AMC inference job
 
@@ -4017,7 +4017,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.
-- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_MODELED_DATASETS_FIND`: Find AMC modeled datasets
 
@@ -4035,7 +4035,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Create one modeled dataset. The name starts with a lowercase letter and has only lowercase letters, digits and underscores. Send schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.
-- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE`: Delete an AMC modeled dataset
 
@@ -4044,7 +4044,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.
-- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### `AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND`: Find AMC modeled dataset upload jobs
 
@@ -4062,7 +4062,7 @@ Prepare training data, train a model, score data, and load the output into an AM
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
 - Description: Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.
-- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
 
 #### Guide: AMC custom models
 
@@ -4073,8 +4073,9 @@ These Actions prepare training data, train a model, score data, and load the out
 - Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.
 - A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.
 - A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.
-- A dry run of a write returns `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.
-- If Amazon does not confirm a write, the Action stays IN_PROGRESS. DataDoe keeps checking for the result and does not send the write again. After 24 hours without a clear match, the Action ends with ERROR. Use FIND before you start it again.
+- Every create and delete needs a dry run first. The dry run returns `confirmationKey`, `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.
+- To run the write, check the dry run, then send the same request with `dryRun` false and the `confirmationKey` as `idempotencyKey`. One key runs one write. If the request, the AMC instance or the Amazon Ads connection changes, do the dry run again.
+- If Amazon does not confirm a write, the Action stays IN_PROGRESS. DataDoe keeps checking for the result and does not send the write again. The result must be a new resource that no other Action could have created. After 24 hours without a clear match, the Action ends with ERROR. Use FIND before you start it again.
 - Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.
 
 The SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:

@@ -441,7 +441,7 @@
         {
           "id": "amc-custom-models",
           "title": "AMC custom models",
-          "markdown": "These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.\n\n- They need AMC enabled for the Seller or Vendor, and the connected AMC instance must be a completed North American instance that uses AWS Clean Rooms. A READY binding alone is not enough. DataDoe never uses another instance of the same AMC account.\n- AMC must be connected with the Amazon Ads connection that the Seller or Vendor uses now. If either changes before the Action runs, the Action stops and sends no write.\n- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.\n- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.\n- A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.\n- A dry run of a write returns `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.\n- If Amazon does not confirm a write, the Action stays IN_PROGRESS. DataDoe keeps checking for the result and does not send the write again. After 24 hours without a clear match, the Action ends with ERROR. Use FIND before you start it again.\n- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.\n\nThe SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:\n\n```json\n{\n  \"name\": \"training-channel\",\n  \"configuredModelAlgorithmAssociationArn\": \"<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>\",\n  \"enforceUserLevelTargeting\": false,\n  \"query\": {\n    \"sql\": \"SELECT user_id FROM conversions_for_audiences\",\n    \"timeWindowStart\": \"2026-01-01T00:00:00Z\",\n    \"timeWindowEnd\": \"2026-01-02T00:00:00Z\"\n  }\n}\n```\n\nReplace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your configured model algorithm association in AWS Clean Rooms ML.\n\nA pending create result looks like `{\"success\":[{\"index\":0,\"mlInputChannelId\":\"channel-1\",\"status\":\"CREATE_IN_PROGRESS\",\"statusReason\":null,\"pending\":true}],\"error\":[]}`. After FIND returns `status: \"ACTIVE\"`, send that `mlInputChannelId` to training.\n\nSee [AMC custom models](/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models)."
+          "markdown": "These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.\n\n- They need AMC enabled for the Seller or Vendor, and the connected AMC instance must be a completed North American instance that uses AWS Clean Rooms. A READY binding alone is not enough. DataDoe never uses another instance of the same AMC account.\n- AMC must be connected with the Amazon Ads connection that the Seller or Vendor uses now. If either changes before the Action runs, the Action stops and sends no write.\n- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.\n- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.\n- A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.\n- Every create and delete needs a dry run first. The dry run returns `confirmationKey`, `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.\n- To run the write, check the dry run, then send the same request with `dryRun` false and the `confirmationKey` as `idempotencyKey`. One key runs one write. If the request, the AMC instance or the Amazon Ads connection changes, do the dry run again.\n- If Amazon does not confirm a write, the Action stays IN_PROGRESS. DataDoe keeps checking for the result and does not send the write again. The result must be a new resource that no other Action could have created. After 24 hours without a clear match, the Action ends with ERROR. Use FIND before you start it again.\n- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.\n\nThe SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:\n\n```json\n{\n  \"name\": \"training-channel\",\n  \"configuredModelAlgorithmAssociationArn\": \"<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>\",\n  \"enforceUserLevelTargeting\": false,\n  \"query\": {\n    \"sql\": \"SELECT user_id FROM conversions_for_audiences\",\n    \"timeWindowStart\": \"2026-01-01T00:00:00Z\",\n    \"timeWindowEnd\": \"2026-01-02T00:00:00Z\"\n  }\n}\n```\n\nReplace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your configured model algorithm association in AWS Clean Rooms ML.\n\nA pending create result looks like `{\"success\":[{\"index\":0,\"mlInputChannelId\":\"channel-1\",\"status\":\"CREATE_IN_PROGRESS\",\"statusReason\":null,\"pending\":true}],\"error\":[]}`. After FIND returns `status: \"ACTIVE\"`, send that `mlInputChannelId` to training.\n\nSee [AMC custom models](/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models)."
         }
       ]
     }
@@ -53476,6 +53476,214 @@
           }
         },
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mlInputChannels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mlInputChannelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to training, inference or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "enforceUserLevelTargeting": {
+                      "type": "boolean"
+                    },
+                    "outputFormat": {
+                      "type": "string",
+                      "enum": [
+                        "CSV",
+                        "PARQUET"
+                      ]
+                    },
+                    "approximateRecordCountRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "approximateSizeBytesRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "fileCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExpirationDateTime": {
+                      "description": "When the channel data can no longer be used for training or inference.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the channel can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "mlInputChannelId",
+                    "status",
+                    "statusReason",
+                    "pending"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "nextToken": {
+                "description": "Send this value to get the next page. Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "mlInputChannels",
+              "nextToken"
+            ],
+            "additionalProperties": {},
+            "description": "One page of resources, or the one resource you asked for."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -53492,7 +53700,7 @@
         "mcp": 1
       },
       "description": "Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. The SQL must read from AMC tables that end in _for_audiences. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -53868,6 +54076,290 @@
           "query"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "ML_INPUT_CHANNELS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "ADD"
+              },
+              "queryWindow": {
+                "type": "object",
+                "properties": {
+                  "timeWindowStart": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "timeWindowEnd": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "timeWindowStart",
+                  "timeWindowEnd"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "queryWindow"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mlInputChannelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to training, inference or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "enforceUserLevelTargeting": {
+                      "type": "boolean"
+                    },
+                    "outputFormat": {
+                      "type": "string",
+                      "enum": [
+                        "CSV",
+                        "PARQUET"
+                      ]
+                    },
+                    "approximateRecordCountRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "approximateSizeBytesRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "fileCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExpirationDateTime": {
+                      "description": "When the channel data can no longer be used for training or inference.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the channel can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "mlInputChannelId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -53884,7 +54376,7 @@
         "mcp": 1
       },
       "description": "Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -53898,6 +54390,298 @@
           "mlInputChannelId"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "ML_INPUT_CHANNELS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "REMOVE"
+              },
+              "deletion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The one resource the Action deletes."
+                  },
+                  "cascade": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "Resources that use this one are not deleted."
+                  },
+                  "cancelsTraining": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "True for a trained model, because deletion also cancels unfinished training."
+                  }
+                },
+                "required": [
+                  "id",
+                  "cascade",
+                  "cancelsTraining"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "deletion"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mlInputChannelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to training, inference or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "enforceUserLevelTargeting": {
+                      "type": "boolean"
+                    },
+                    "outputFormat": {
+                      "type": "string",
+                      "enum": [
+                        "CSV",
+                        "PARQUET"
+                      ]
+                    },
+                    "approximateRecordCountRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "approximateSizeBytesRange": {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Lowest value, inclusive."
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Highest value, inclusive."
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "fileCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExpirationDateTime": {
+                      "description": "When the channel data can no longer be used for training or inference.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the channel can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "mlInputChannelId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -53936,6 +54720,235 @@
           }
         },
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "trainedModels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to inference, upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mlInputChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "mlInputChannelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "mlInputChannelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "incrementalTrainingDataChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "trainedModelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "trainedModelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the model can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "trainedModelId",
+                    "status",
+                    "statusReason",
+                    "pending"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "nextToken": {
+                "description": "Send this value to get the next page. Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "trainedModels",
+              "nextToken"
+            ],
+            "additionalProperties": {},
+            "description": "One page of resources, or the one resource you asked for."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -53952,7 +54965,7 @@
         "mcp": 1
       },
       "description": "Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54112,6 +55125,368 @@
           "mlInputChannels"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "TRAINED_MODELS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "ADD"
+              },
+              "compute": {
+                "type": "object",
+                "properties": {
+                  "instanceType": {
+                    "type": "string"
+                  },
+                  "instanceCount": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "volumeSizeInGB": {
+                    "description": "Training only.",
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "instanceType"
+                ],
+                "additionalProperties": {},
+                "description": "Compute that the training uses."
+              },
+              "dependencies": {
+                "type": "object",
+                "properties": {
+                  "mlInputChannels": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "channelName": {
+                          "type": "string"
+                        },
+                        "mlInputChannelId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "channelName",
+                        "mlInputChannelId"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "incrementalTrainingDataChannels": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "channelName": {
+                          "type": "string"
+                        },
+                        "trainedModelId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "channelName",
+                        "trainedModelId"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  }
+                },
+                "required": [
+                  "mlInputChannels",
+                  "incrementalTrainingDataChannels"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "compute",
+              "dependencies"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to inference, upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mlInputChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "mlInputChannelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "mlInputChannelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "incrementalTrainingDataChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "trainedModelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "trainedModelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the model can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "trainedModelId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54128,7 +55503,7 @@
         "mcp": 1
       },
       "description": "Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54142,6 +55517,319 @@
           "trainedModelId"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "TRAINED_MODELS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "REMOVE"
+              },
+              "deletion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The one resource the Action deletes."
+                  },
+                  "cascade": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "Resources that use this one are not deleted."
+                  },
+                  "cancelsTraining": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "True for a trained model, because deletion also cancels unfinished training."
+                  }
+                },
+                "required": [
+                  "id",
+                  "cascade",
+                  "cancelsTraining"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "deletion"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to inference, upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mlInputChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "mlInputChannelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "mlInputChannelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "incrementalTrainingDataChannels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "channelName": {
+                            "type": "string"
+                          },
+                          "trainedModelId": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "channelName",
+                          "trainedModelId"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the model can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "trainedModelId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54180,6 +55868,201 @@
           }
         },
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "trainedModelInferenceJobs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelInferenceJobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "trainedModelId": {
+                      "type": "string"
+                    },
+                    "mlInputChannelId": {
+                      "type": "string"
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the job can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "trainedModelInferenceJobId",
+                    "status",
+                    "statusReason",
+                    "pending"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "nextToken": {
+                "description": "Send this value to get the next page. Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "trainedModelInferenceJobs",
+              "nextToken"
+            ],
+            "additionalProperties": {},
+            "description": "One page of resources, or the one resource you asked for."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54196,7 +56079,7 @@
         "mcp": 1
       },
       "description": "Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54305,6 +56188,302 @@
           "resourceConfig"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "INFERENCE_JOBS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "ADD"
+              },
+              "compute": {
+                "type": "object",
+                "properties": {
+                  "instanceType": {
+                    "type": "string"
+                  },
+                  "instanceCount": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "volumeSizeInGB": {
+                    "description": "Training only.",
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "instanceType"
+                ],
+                "additionalProperties": {},
+                "description": "Compute that the inference job uses."
+              },
+              "dependencies": {
+                "type": "object",
+                "properties": {
+                  "trainedModelId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mlInputChannelId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "trainedModelId",
+                  "mlInputChannelId"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "compute",
+              "dependencies"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelInferenceJobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "trainedModelId": {
+                      "type": "string"
+                    },
+                    "mlInputChannelId": {
+                      "type": "string"
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the job can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "trainedModelInferenceJobId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54321,7 +56500,7 @@
         "mcp": 1
       },
       "description": "Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54335,6 +56514,285 @@
           "trainedModelInferenceJobId"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "INFERENCE_JOBS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "REMOVE"
+              },
+              "deletion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The one resource the Action deletes."
+                  },
+                  "cascade": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "Resources that use this one are not deleted."
+                  },
+                  "cancelsTraining": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "True for a trained model, because deletion also cancels unfinished training."
+                  }
+                },
+                "required": [
+                  "id",
+                  "cascade",
+                  "cancelsTraining"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "deletion"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "trainedModelInferenceJobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "trainedModelId": {
+                      "type": "string"
+                    },
+                    "mlInputChannelId": {
+                      "type": "string"
+                    },
+                    "resourceConfig": {
+                      "type": "object",
+                      "properties": {
+                        "instanceType": {
+                          "type": "string"
+                        },
+                        "instanceCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "volumeSizeInGB": {
+                          "description": "Training only.",
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "instanceType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "audienceEligible": {
+                      "type": "boolean"
+                    },
+                    "dataExportEligible": {
+                      "type": "boolean"
+                    },
+                    "metricLogStatus": {
+                      "type": "object",
+                      "properties": {
+                        "metricsStatus": {
+                          "type": "string"
+                        },
+                        "metricsStatusReason": {
+                          "type": "string"
+                        },
+                        "logsStatus": {
+                          "type": "string"
+                        },
+                        "logsStatusReason": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {},
+                      "description": "Whether Amazon published the metrics and logs."
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "Until when data derived from the job can stay in a modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "trainedModelInferenceJobId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54373,6 +56831,192 @@
           }
         },
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "modeledDatasets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modeledDatasetId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "tableColumns": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "columnName": {
+                                "type": "string"
+                              },
+                              "dataType": {
+                                "type": "string",
+                                "enum": [
+                                  "BINARY",
+                                  "BOOLEAN",
+                                  "BYTE",
+                                  "CALENDAR_INTERVAL",
+                                  "DATE",
+                                  "DECIMAL",
+                                  "DOUBLE",
+                                  "FLOAT",
+                                  "INTEGER",
+                                  "LONG",
+                                  "SHORT",
+                                  "STRING",
+                                  "TIMESTAMP"
+                                ]
+                              },
+                              "description": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "columnName",
+                              "dataType"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        },
+                        "userIdColumnName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tableColumns",
+                        "userIdColumnName"
+                      ],
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "modeledDatasetId",
+                    "status",
+                    "statusReason",
+                    "pending"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "nextToken": {
+                "description": "Send this value to get the next page. Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "modeledDatasets",
+              "nextToken"
+            ],
+            "additionalProperties": {},
+            "description": "One page of resources, or the one resource you asked for."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54389,7 +57033,7 @@
         "mcp": 1
       },
       "description": "Create one modeled dataset. The name starts with a lowercase letter and has only lowercase letters, digits and underscores. Send schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54461,6 +57105,249 @@
           "schema"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "MODELED_DATASETS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "ADD"
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modeledDatasetId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "tableColumns": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "columnName": {
+                                "type": "string"
+                              },
+                              "dataType": {
+                                "type": "string",
+                                "enum": [
+                                  "BINARY",
+                                  "BOOLEAN",
+                                  "BYTE",
+                                  "CALENDAR_INTERVAL",
+                                  "DATE",
+                                  "DECIMAL",
+                                  "DOUBLE",
+                                  "FLOAT",
+                                  "INTEGER",
+                                  "LONG",
+                                  "SHORT",
+                                  "STRING",
+                                  "TIMESTAMP"
+                                ]
+                              },
+                              "description": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "columnName",
+                              "dataType"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        },
+                        "userIdColumnName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tableColumns",
+                        "userIdColumnName"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "modeledDatasetId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54477,7 +57364,7 @@
         "mcp": 1
       },
       "description": "Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54491,6 +57378,276 @@
           "modeledDatasetId"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "MODELED_DATASETS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "REMOVE"
+              },
+              "deletion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The one resource the Action deletes."
+                  },
+                  "cascade": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "Resources that use this one are not deleted."
+                  },
+                  "cancelsTraining": {
+                    "type": "boolean",
+                    "const": false,
+                    "description": "True for a trained model, because deletion also cancels unfinished training."
+                  }
+                },
+                "required": [
+                  "id",
+                  "cascade",
+                  "cancelsTraining"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "deletion"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modeledDatasetId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to upload or FIND."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "tableColumns": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "columnName": {
+                                "type": "string"
+                              },
+                              "dataType": {
+                                "type": "string",
+                                "enum": [
+                                  "BINARY",
+                                  "BOOLEAN",
+                                  "BYTE",
+                                  "CALENDAR_INTERVAL",
+                                  "DATE",
+                                  "DECIMAL",
+                                  "DOUBLE",
+                                  "FLOAT",
+                                  "INTEGER",
+                                  "LONG",
+                                  "SHORT",
+                                  "STRING",
+                                  "TIMESTAMP"
+                                ]
+                              },
+                              "description": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "columnName",
+                              "dataType"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        },
+                        "userIdColumnName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tableColumns",
+                        "userIdColumnName"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "modeledDatasetId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54529,6 +57686,205 @@
           }
         },
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "modeledDatasetUploadJobs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modeledDatasetUploadJobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to FIND."
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "modeledDatasetId": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "trainedModelDataSource": {
+                              "type": "object",
+                              "properties": {
+                                "trainedModelId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "trainedModelId"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          },
+                          "required": [
+                            "trainedModelDataSource"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "inferenceJobDataSource": {
+                              "type": "object",
+                              "properties": {
+                                "trainedModelInferenceJobId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "trainedModelInferenceJobId"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          },
+                          "required": [
+                            "inferenceJobDataSource"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      ],
+                      "description": "The trained model or the inference job whose output is uploaded."
+                    },
+                    "updateStrategy": {
+                      "type": "string",
+                      "enum": [
+                        "APPEND_TO_EXISTING_DATA",
+                        "OVERWRITE_EXISTING_DATA"
+                      ]
+                    },
+                    "estimatedRowCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "When Amazon deletes the uploaded rows from the modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "modeledDatasetUploadJobId",
+                    "status",
+                    "statusReason",
+                    "pending"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "nextToken": {
+                "description": "Send this value to get the next page. Null on the last page.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "modeledDatasetUploadJobs",
+              "nextToken"
+            ],
+            "additionalProperties": {},
+            "description": "One page of resources, or the one resource you asked for."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     },
     {
@@ -54545,7 +57901,7 @@
         "mcp": 1
       },
       "description": "Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54621,6 +57977,339 @@
           "updateStrategy"
         ],
         "additionalProperties": false
+      },
+      "resultJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dryRun": {
+                "type": "boolean",
+                "const": true
+              },
+              "submitted": {
+                "type": "boolean",
+                "const": false
+              },
+              "confirmationKey": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Send the same request with dryRun false and this value as idempotencyKey to run the write. It works for one write, and only while the request, AMC instance and Amazon Ads connection stay the same."
+              },
+              "cleanRoomId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The connected AMC instance. The live Action uses this instance only."
+              },
+              "cleanRoomEligibility": {
+                "type": "string",
+                "const": "CHECKED_AT_EXECUTION",
+                "description": "A dry run does not ask Amazon whether the instance uses AWS Clean Rooms. The live Action checks this before it sends the write."
+              },
+              "resource": {
+                "type": "string",
+                "const": "MODELED_DATASET_UPLOAD_JOBS"
+              },
+              "operation": {
+                "type": "string",
+                "const": "ADD"
+              },
+              "overwrite": {
+                "type": "boolean",
+                "description": "True when the upload replaces all data in the modeled dataset."
+              },
+              "updateStrategy": {
+                "type": "string",
+                "enum": [
+                  "APPEND_TO_EXISTING_DATA",
+                  "OVERWRITE_EXISTING_DATA"
+                ]
+              },
+              "dependencies": {
+                "type": "object",
+                "properties": {
+                  "modeledDatasetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "trainedModelDataSource": {
+                            "type": "object",
+                            "properties": {
+                              "trainedModelId": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "trainedModelId"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        },
+                        "required": [
+                          "trainedModelDataSource"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "inferenceJobDataSource": {
+                            "type": "object",
+                            "properties": {
+                              "trainedModelInferenceJobId": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "trainedModelInferenceJobId"
+                            ],
+                            "additionalProperties": {}
+                          }
+                        },
+                        "required": [
+                          "inferenceJobDataSource"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    ],
+                    "description": "The trained model or the inference job whose output is uploaded."
+                  }
+                },
+                "required": [
+                  "modeledDatasetId",
+                  "source"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "dryRun",
+              "submitted",
+              "confirmationKey",
+              "cleanRoomId",
+              "cleanRoomEligibility",
+              "resource",
+              "operation",
+              "overwrite",
+              "updateStrategy",
+              "dependencies"
+            ],
+            "additionalProperties": {},
+            "description": "Dry run of the write. DataDoe builds it locally and sends nothing to Amazon."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "minItems": 1,
+                "maxItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modeledDatasetUploadJobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Send this ID to FIND."
+                    },
+                    "status": {
+                      "description": "Amazon status: QUEUED, CREATE_IN_PROGRESS, DELETE_IN_PROGRESS, CANCEL_IN_PROGRESS, ACTIVE, INACTIVE, CREATE_SUCCEEDED, CREATE_FAILED, DELETE_FAILED, CANCEL_FAILED. Null after a confirmed removal.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "statusReason": {
+                      "description": "Why the resource is in this status, if known.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean",
+                      "description": "True while Amazon still creates, cancels or deletes the resource."
+                    },
+                    "creationDateTime": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "modeledDatasetId": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "trainedModelDataSource": {
+                              "type": "object",
+                              "properties": {
+                                "trainedModelId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "trainedModelId"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          },
+                          "required": [
+                            "trainedModelDataSource"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "inferenceJobDataSource": {
+                              "type": "object",
+                              "properties": {
+                                "trainedModelInferenceJobId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "trainedModelInferenceJobId"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          },
+                          "required": [
+                            "inferenceJobDataSource"
+                          ],
+                          "additionalProperties": {}
+                        }
+                      ],
+                      "description": "The trained model or the inference job whose output is uploaded."
+                    },
+                    "updateStrategy": {
+                      "type": "string",
+                      "enum": [
+                        "APPEND_TO_EXISTING_DATA",
+                        "OVERWRITE_EXISTING_DATA"
+                      ]
+                    },
+                    "estimatedRowCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "sourceDataExpirationDateTime": {
+                      "description": "When Amazon deletes the uploaded rows from the modeled dataset.",
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    }
+                  },
+                  "required": [
+                    "modeledDatasetUploadJobId",
+                    "status",
+                    "statusReason",
+                    "pending",
+                    "index"
+                  ],
+                  "additionalProperties": {}
+                }
+              },
+              "error": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                },
+                "description": "Empty when the write succeeded."
+              }
+            },
+            "required": [
+              "success",
+              "error"
+            ],
+            "additionalProperties": {},
+            "description": "Completed write. success[0] has the resource ID for the next Action. Amazon accepts the work first, so use FIND until pending is false."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "ERROR"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "success": {
+                "maxItems": 0,
+                "type": "array",
+                "items": {
+                  "not": {}
+                }
+              },
+              "error": {
+                "description": "The item error Amazon returned, if any.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Position of the item in the request."
+                    },
+                    "code": {
+                      "description": "Amazon error code.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "status",
+              "code",
+              "message"
+            ],
+            "additionalProperties": {},
+            "description": "Failed Action."
+          },
+          {
+            "type": "null",
+            "description": "No result yet."
+          }
+        ],
+        "description": "The result field that actions_start and actions_get return."
       }
     }
   ]

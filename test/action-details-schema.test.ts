@@ -373,3 +373,121 @@ test('should publish the DSP queries and separate proposed deal removal limits',
         }
     }
 });
+
+/** The JSON Schema keywords the result schemas use. An unknown keyword fails the test. */
+function matchesSchema(schema: unknown, value: unknown): boolean {
+    const node = schema as Readonly<Record<string, unknown>>;
+    const isObject = typeof value === 'object' && value !== null && !Array.isArray(value);
+    const record = (isObject ? value : {}) as Readonly<Record<string, unknown>>;
+    const typeOf = (item: unknown): string => {
+        if (item === null) return 'null';
+        if (Array.isArray(item)) return 'array';
+        return Number.isInteger(item) ? 'integer' : typeof item;
+    };
+    const rules: Readonly<Record<string, (rule: never) => boolean>> = {
+        anyOf: (rule: readonly unknown[]) => rule.some(branch => matchesSchema(branch, value)),
+        not: (rule: unknown) => !matchesSchema(rule, value),
+        const: (rule: unknown) => value === rule,
+        enum: (rule: readonly unknown[]) => rule.includes(value),
+        type: (rule: string | readonly string[]) =>
+            [rule].flat().some(type => type === typeOf(value) || (type === 'number' && typeof value === 'number')),
+        required: (rule: readonly string[]) => !isObject || rule.every(key => key in record),
+        properties: (rule: Readonly<Record<string, unknown>>) =>
+            Object.entries(rule).every(([key, nested]) => !(key in record) || matchesSchema(nested, record[key])),
+        items: (rule: unknown) => !Array.isArray(value) || value.every(item => matchesSchema(rule, item)),
+        minItems: (rule: number) => !Array.isArray(value) || value.length >= rule,
+        maxItems: (rule: number) => !Array.isArray(value) || value.length <= rule,
+        minLength: (rule: number) => typeof value !== 'string' || value.length >= rule,
+        minimum: (rule: number) => typeof value !== 'number' || value >= rule,
+        maximum: (rule: number) => typeof value !== 'number' || value <= rule,
+        additionalProperties: (rule: unknown) => {
+            assert.deepEqual(rule, {});
+            return true;
+        },
+        $schema: () => true,
+        description: () => true,
+        format: () => true
+    };
+    return Object.entries(node).every(([keyword, rule]) => {
+        const check = rules[keyword];
+        assert.ok(check, `Unsupported keyword: ${keyword}`);
+        return check(rule as never);
+    });
+}
+
+test('should publish result schemas that check previews, pages and writes of AMC custom models', () => {
+    // given
+    const resources = {
+        ML_INPUT_CHANNELS: ['mlInputChannels', 'mlInputChannelId'],
+        TRAINED_MODELS: ['trainedModels', 'trainedModelId'],
+        INFERENCE_JOBS: ['trainedModelInferenceJobs', 'trainedModelInferenceJobId'],
+        MODELED_DATASETS: ['modeledDatasets', 'modeledDatasetId'],
+        MODELED_DATASET_UPLOAD_JOBS: ['modeledDatasetUploadJobs', 'modeledDatasetUploadJobId']
+    } as const;
+    const state = { status: 'CREATE_IN_PROGRESS', statusReason: null, pending: true };
+    const failure = {
+        status: 'ERROR',
+        code: 'EXECUTION_FAILED',
+        message: 'In use',
+        success: [],
+        error: [{ index: 0, code: 'CONFLICT', message: 'In use' }]
+    };
+    const accepts = (type: string, value: unknown): boolean => {
+        const { resultJsonSchema } = dataOf(type) as { resultJsonSchema?: unknown };
+        assert.ok(resultJsonSchema, type);
+        return matchesSchema(resultJsonSchema, value);
+    };
+
+    // when / then
+    for (const [resource, [listKey, idField]] of Object.entries(resources)) {
+        const find = `AMAZON_ADS_AMC_${resource}_FIND`;
+        const item = { ...state, [idField]: 'id-1' };
+        assert.equal(accepts(find, { [listKey]: [item], nextToken: 'page-2' }), true, find);
+        assert.equal(accepts(find, { [listKey]: [], nextToken: null }), true, find);
+        assert.equal(accepts(find, { [listKey]: [] }), false, find);
+        assert.equal(accepts(find, { [listKey]: [state], nextToken: null }), false, find);
+        const operations = resource === 'MODELED_DATASET_UPLOAD_JOBS' ? ['ADD'] : ['ADD', 'REMOVE'];
+        for (const type of operations.map(operation => `AMAZON_ADS_AMC_${resource}_${operation}`)) {
+            assert.equal(accepts(type, { success: [{ index: 0, ...item }], error: [] }), true, type);
+            assert.equal(accepts(type, failure), true, type);
+            assert.equal(accepts(type, null), true, type);
+            assert.equal(accepts(type, { success: [{}], error: [] }), false, type);
+            assert.equal(accepts(type, { success: [{ index: 0, ...state }], error: [] }), false, type);
+            assert.equal(accepts(type, { dryRun: true, submitted: false }), false, type);
+        }
+    }
+    const upload = 'AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD';
+    const preview = {
+        dryRun: true,
+        submitted: false,
+        confirmationKey: 'amc.key',
+        cleanRoomId: 'room-1',
+        cleanRoomEligibility: 'CHECKED_AT_EXECUTION',
+        resource: 'MODELED_DATASET_UPLOAD_JOBS',
+        operation: 'ADD',
+        overwrite: true,
+        updateStrategy: 'OVERWRITE_EXISTING_DATA',
+        dependencies: {
+            modeledDatasetId: 'dataset-1',
+            source: { trainedModelDataSource: { trainedModelId: 'model-1' } }
+        }
+    };
+    assert.equal(accepts(upload, preview), true);
+    for (const key of Object.keys(preview)) {
+        const malformed = Object.fromEntries(Object.entries(preview).filter(([name]) => name !== key));
+        assert.equal(accepts(upload, malformed), false, key);
+    }
+});
+
+test('should declare resultJsonSchema only for Actions that publish a result schema', () => {
+    // given
+    const inventory = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
+        tools: readonly { name: string; description: string; outputSchema?: unknown }[];
+    };
+    const tool = (name: string) => inventory.tools.find(candidate => candidate.name === name);
+
+    // when / then
+    assert.equal('resultJsonSchema' in dataOf('AMAZON_LISTINGS_UPDATE'), false);
+    assert.ok(JSON.stringify(tool('actions_details_schema_get')?.outputSchema).includes('resultJsonSchema'));
+    assert.ok(tool('actions_start')?.description.includes('AMC custom models ADD and REMOVE Actions also need a dry run'));
+});
