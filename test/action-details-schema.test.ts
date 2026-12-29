@@ -122,6 +122,57 @@ test('should advertise the 14 AMC custom models Actions', () => {
     }
 });
 
+test('should publish the v1 input limits of the AMC custom models Actions', () => {
+    // given
+    interface InputSchema {
+        readonly pattern?: string;
+        readonly maxItems?: number;
+        readonly maxLength?: number;
+        readonly enum?: readonly string[];
+        readonly items?: InputSchema;
+        readonly properties?: Readonly<Record<string, InputSchema>>;
+    }
+    const inputs = (type: string): Readonly<Record<string, InputSchema>> => {
+        const schema = dataOf(type).jsonSchema as InputSchema | undefined;
+        assert.ok(schema?.properties, type);
+        return schema.properties;
+    };
+
+    // when
+    const dataset = inputs('AMAZON_ADS_AMC_MODELED_DATASETS_ADD');
+    const model = inputs('AMAZON_ADS_AMC_TRAINED_MODELS_ADD');
+    const job = inputs('AMAZON_ADS_AMC_INFERENCE_JOBS_ADD');
+
+    // then
+    const datasetName = new RegExp(dataset.name?.pattern ?? '');
+    assert.equal(datasetName.test('conversion_scores_1'), true);
+    assert.equal(datasetName.test('Bad-Name'), false);
+    assert.equal(model.environment?.maxItems, 100);
+    assert.equal(model.hyperParameters?.maxItems, 100);
+    assert.equal(model.name?.maxLength, 63);
+    assert.equal(job.environment?.maxItems, 100);
+    assert.deepEqual(job.containerExecutionParameters?.items?.properties?.key?.enum, ['maxPayloadInMB']);
+});
+
+test('should publish an AMC input channel example that reads an audience table', () => {
+    // given
+    const markdown = readFileSync(new URL('../scheme/actions.md', import.meta.url), 'utf8');
+    const json = readFileSync(new URL('../scheme/actions.json', import.meta.url), 'utf8');
+    const guide = markdown.slice(markdown.indexOf('#### Guide: AMC custom models'));
+
+    // when
+    const example = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(guide)?.[1] ?? '{}') as {
+        configuredModelAlgorithmAssociationArn?: string;
+        query?: { sql?: string };
+    };
+
+    // then
+    assert.equal(example.query?.sql, 'SELECT user_id FROM conversions_for_audiences');
+    assert.equal(example.configuredModelAlgorithmAssociationArn, '<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>');
+    assert.ok(json.includes('SELECT user_id FROM conversions_for_audiences'));
+    assert.equal(json.includes('SELECT user_id FROM conversions\\"'), false);
+});
+
 test('should return schemas for both advertised External Fulfillment return Actions', () => {
     const inventory = JSON.parse(
         readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
@@ -249,6 +300,53 @@ test('should describe the first blocked account on a live write', () => {
         /A dry run of a write Action still validates and returns a warning for each Read only account the caller can access/
     );
     assert.doesNotMatch(actionsStart.description, /The rejection names each account/);
+});
+
+test('should publish the seller-fulfilled refund Action with US dollar totals', () => {
+    // given
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+
+    // when
+    const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
+    const data = dataOf('AMAZON_ORDERS_REFUND');
+    const schema = data.jsonSchema as {
+        $defs?: { ActionRequestOrderRefund?: { properties?: { currency?: { const?: string } } } };
+    };
+
+    // then
+    assert.ok(advertised.includes('AMAZON_ORDERS_REFUND'));
+    assert.equal(data.type, 'AMAZON_ORDERS_REFUND');
+    assert.equal(data.maxItems, 50);
+    assert.deepEqual(data.group, { id: 'orders', label: 'Orders' });
+    assert.match(String(data.description), /US seller-fulfilled/);
+    assert.match(String(data.description), /totals for the refunded quantity/);
+    assert.equal(schema.$defs?.ActionRequestOrderRefund?.properties?.currency?.const, 'USD');
+    const refunds = (
+        data.jsonSchema as {
+            properties?: { refunds?: { maxItems?: number } };
+        }
+    ).properties?.refunds;
+    assert.equal(refunds?.maxItems, 50);
+    const stored = JSON.parse(
+        readFileSync(new URL('../scheme/actions.json', import.meta.url), 'utf8')
+    ) as {
+        actions: readonly {
+            type: string;
+            maxItems?: { api?: number; mcp?: number };
+            detailsJsonSchema?: { properties?: { refunds?: { maxItems?: number } } };
+        }[];
+    };
+    const storedRefund = stored.actions.find(action => action.type === 'AMAZON_ORDERS_REFUND');
+    assert.equal(storedRefund?.maxItems?.api, 200);
+    assert.equal(storedRefund?.detailsJsonSchema?.properties?.refunds?.maxItems, 200);
 });
 
 test('should publish the DSP queries and separate proposed deal removal limits', () => {

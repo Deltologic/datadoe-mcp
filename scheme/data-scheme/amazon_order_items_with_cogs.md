@@ -29,6 +29,7 @@ Order line items from Amazon order reports and recent ORDER_CHANGE updates, one 
 ## Related actions
 
 - `AMAZON_ORDERS_CANCEL` — writes: writes rows to this table
+- `AMAZON_ORDERS_REFUND` — writes: writes rows to this table
 - `AMAZON_ORDERS_CONFIRM_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CREATE_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CANCEL_SHIPMENT` — writes: writes rows to this table

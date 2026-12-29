@@ -441,7 +441,7 @@
         {
           "id": "amc-custom-models",
           "title": "AMC custom models",
-          "markdown": "These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.\n\n- They need AMC enabled for the Seller or Vendor and a completed North American AWS Clean Rooms collaboration instance on that AMC account. A READY binding alone is not enough.\n- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.\n- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.\n- A delete returns the same resource id. Use FIND to confirm the resource is gone. Do not wait for ACTIVE after a delete.\n- A dry run of a write previews scope, dependencies, compute, overwrite, and deletion. It does not send the request to Amazon.\n- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.\n\nExample create details for an ML input channel:\n\n```json\n{\n  \"name\": \"training-channel\",\n  \"configuredModelAlgorithmAssociationArn\": \"arn:aws:cleanrooms:us-east-1:123456789012:membership/example\",\n  \"enforceUserLevelTargeting\": true,\n  \"query\": {\n    \"sql\": \"SELECT user_id FROM conversions\",\n    \"timeWindowStart\": \"2026-01-01T00:00:00Z\",\n    \"timeWindowEnd\": \"2026-01-02T00:00:00Z\"\n  }\n}\n```\n\nA pending create result looks like `{\"success\":[{\"mlInputChannelId\":\"channel-1\",\"status\":\"QUEUED\",\"pending\":true}],\"error\":[]}`. After FIND returns `status: \"ACTIVE\"`, send that `mlInputChannelId` to training.\n\nSee [AMC custom models](/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models)."
+          "markdown": "These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.\n\n- They need AMC enabled for the Seller or Vendor, and the connected AMC instance must be a completed North American instance that uses AWS Clean Rooms. A READY binding alone is not enough. DataDoe never uses another instance of the same AMC account.\n- AMC must be connected with the Amazon Ads connection that the Seller or Vendor uses now. If either changes before the Action runs, the Action stops and sends no write.\n- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.\n- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.\n- A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.\n- A dry run of a write returns `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.\n- If Amazon does not confirm a write, the Action stays IN_PROGRESS. DataDoe keeps checking for the result and does not send the write again. After 24 hours without a clear match, the Action ends with ERROR. Use FIND before you start it again.\n- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.\n\nThe SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:\n\n```json\n{\n  \"name\": \"training-channel\",\n  \"configuredModelAlgorithmAssociationArn\": \"<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>\",\n  \"enforceUserLevelTargeting\": false,\n  \"query\": {\n    \"sql\": \"SELECT user_id FROM conversions_for_audiences\",\n    \"timeWindowStart\": \"2026-01-01T00:00:00Z\",\n    \"timeWindowEnd\": \"2026-01-02T00:00:00Z\"\n  }\n}\n```\n\nReplace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your configured model algorithm association in AWS Clean Rooms ML.\n\nA pending create result looks like `{\"success\":[{\"index\":0,\"mlInputChannelId\":\"channel-1\",\"status\":\"CREATE_IN_PROGRESS\",\"statusReason\":null,\"pending\":true}],\"error\":[]}`. After FIND returns `status: \"ACTIVE\"`, send that `mlInputChannelId` to training.\n\nSee [AMC custom models](/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models)."
         }
       ]
     }
@@ -12086,6 +12086,124 @@
               "orderItemId",
               "cancellationReasonCode"
             ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "type": "AMAZON_ORDERS_REFUND",
+      "label": "Refund order",
+      "group": "orders",
+      "entity": "Orders",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_ONLY",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 200,
+        "mcp": 50
+      },
+      "description": "Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
+      "result": "The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "refunds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ActionRequestOrderRefund"
+            }
+          }
+        },
+        "required": [
+          "refunds"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "ActionRequestOrderRefund": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string",
+                "pattern": "^\\w{3}-\\w{7}-\\w{7}$"
+              },
+              "orderItemId": {
+                "type": "string",
+                "pattern": "^\\d{1,64}$"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "NoInventory",
+                  "CustomerReturn",
+                  "GeneralAdjustment",
+                  "CouldNotShip",
+                  "DifferentItem",
+                  "Abandoned",
+                  "CustomerCancel",
+                  "PriceError"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "const": "USD"
+              },
+              "amounts": {
+                "$ref": "#/$defs/ActionRequestOrderRefundAmounts"
+              }
+            },
+            "required": [
+              "orderId",
+              "orderItemId",
+              "reason",
+              "currency",
+              "amounts"
+            ],
+            "additionalProperties": false
+          },
+          "ActionRequestOrderRefundAmounts": {
+            "type": "object",
+            "properties": {
+              "principal": {
+                "description": "Item price total for the refunded quantity, not a unit price. Maps to item-price-adj after any restocking fee is subtracted.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "tax": {
+                "description": "Item tax total for the refunded quantity, not a unit price. Maps to item-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shipping": {
+                "description": "Shipping price total for the refunded quantity, not a unit price. Maps to shipping-price-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shippingTax": {
+                "description": "Shipping tax total for the refunded quantity, not a unit price. Maps to shipping-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "giftWrap": {
+                "description": "Gift wrap price total for the refunded quantity, not a unit price. Maps to gift-wrap-price-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "giftWrapTax": {
+                "description": "Gift wrap tax total for the refunded quantity, not a unit price. Maps to gift-wrap-tax-adj.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "restockingFee": {
+                "description": "Restocking fee subtracted from principal. Requires principal and cannot be larger than principal.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
             "additionalProperties": false
           }
         }
@@ -53373,15 +53491,16 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure.",
+      "description": "Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. The SQL must read from AMC tables that end in _for_audiences. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 63
           },
           "configuredModelAlgorithmAssociationArn": {
             "type": "string",
@@ -53738,7 +53857,8 @@
           },
           "clientToken": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -53764,7 +53884,7 @@
         "mcp": 1
       },
       "description": "Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. A missing resource confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -53793,7 +53913,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Read trained models for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelId to retrieve one model, including channel references, compute, audience and export eligibility, and expiry when Amazon supplies them.",
+      "description": "Read trained models for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelId to retrieve one model, including channel references, compute, audience and export eligibility, metric and log status, and expiry when Amazon supplies them.",
       "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -53832,14 +53952,15 @@
         "mcp": 1
       },
       "description": "Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 63
           },
           "configuredModelAlgorithmAssociationArn": {
             "type": "string",
@@ -53882,7 +54003,7 @@
               "properties": {
                 "channelName": {
                   "type": "string",
-                  "minLength": 1
+                  "pattern": "^[A-Za-z0-9.\\-_]{1,64}$"
                 },
                 "mlInputChannelId": {
                   "type": "string",
@@ -53897,14 +54018,14 @@
             }
           },
           "incrementalTrainingDataChannels": {
-            "maxItems": 20,
+            "maxItems": 19,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "channelName": {
                   "type": "string",
-                  "minLength": 1
+                  "pattern": "^[A-Za-z0-9.\\-_]{1,64}$"
                 },
                 "trainedModelId": {
                   "type": "string",
@@ -53919,6 +54040,7 @@
             }
           },
           "hyperParameters": {
+            "maxItems": 100,
             "type": "array",
             "items": {
               "type": "object",
@@ -53939,6 +54061,7 @@
             }
           },
           "environment": {
+            "maxItems": 100,
             "type": "array",
             "items": {
               "type": "object",
@@ -53977,7 +54100,8 @@
           },
           "clientToken": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -54004,7 +54128,7 @@
         "mcp": 1
       },
       "description": "Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. A missing resource confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54033,7 +54157,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Read inference jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelInferenceJobId to retrieve one job, including model, channel, status, eligibility, and expiry.",
+      "description": "Read inference jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelInferenceJobId to retrieve one job, including model, channel, status, eligibility, metric and log status, and expiry when Amazon supplies them.",
       "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -54072,14 +54196,15 @@
         "mcp": 1
       },
       "description": "Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 63
           },
           "trainedModelId": {
             "type": "string",
@@ -54116,6 +54241,7 @@
             "minLength": 1
           },
           "environment": {
+            "maxItems": 100,
             "type": "array",
             "items": {
               "type": "object",
@@ -54136,16 +54262,20 @@
             }
           },
           "containerExecutionParameters": {
+            "maxItems": 1,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "key": {
                   "type": "string",
-                  "minLength": 1
+                  "enum": [
+                    "maxPayloadInMB"
+                  ]
                 },
                 "value": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [
@@ -54163,7 +54293,8 @@
           },
           "clientToken": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -54190,7 +54321,7 @@
         "mcp": 1
       },
       "description": "Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. A missing resource confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54219,7 +54350,7 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Read modeled datasets for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetId to retrieve one dataset, including schema, name, description, and state.",
+      "description": "Read modeled datasets for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetId to retrieve one dataset, including schema, name, description, and status.",
       "result": "Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -54257,15 +54388,15 @@
         "api": 1,
         "mcp": 1
       },
-      "description": "Create one modeled dataset. Send name and schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure.",
+      "description": "Create one modeled dataset. The name starts with a lowercase letter and has only lowercase letters, digits and underscores. Send schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-z][_a-z0-9]{0,254}$"
           },
           "schema": {
             "type": "object",
@@ -54346,7 +54477,7 @@
         "mcp": 1
       },
       "description": "Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.",
-      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. A missing resource confirms deletion. Do not wait for ACTIVE after a delete.",
+      "result": "The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54414,7 +54545,7 @@
         "mcp": 1
       },
       "description": "Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.",
-      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure.",
+      "result": "The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -54480,7 +54611,8 @@
           },
           "clientToken": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
