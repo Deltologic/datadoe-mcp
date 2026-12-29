@@ -1874,7 +1874,7 @@ Campaigns attached to budget rules from the latest fetch. One row per ad product
 - Columns: 24
 - Markdown: data-scheme/amazon_ads_recommendation_snapshots.md
 
-Daily snapshots of Amazon Ads budget, bid, keyword, product-target and budget-rule-event recommendations for Sponsored Products and Sponsored Brands. One row per request and UTC day; is_latest_snapshot = TRUE is the current answer of a request. Errors are stored as snapshots too.
+Daily snapshots of Amazon Ads recommendations. Sponsored Products and Sponsored Brands rows cover budget, bid, keyword, product-target and budget-rule-event recommendations. Sponsored Products and Sponsored Display rows also cover product readiness. Sponsored Products rows also cover product segment. One row is one request on one UTC day. is_latest_snapshot = TRUE is the current answer for that request. DataDoe collects product readiness and product segment even when the account has no ads. A successful call with an empty list is SUCCESS. A failed call is a separate ERROR row. History starts at the first successful collection. Each product readiness or product segment request asks for at most 300 results. Amazon does not document a next page, so the stored list can be incomplete.
 
 ### Ad Creative Versions
 
