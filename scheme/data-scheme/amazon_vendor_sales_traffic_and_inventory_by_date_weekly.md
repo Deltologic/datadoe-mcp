@@ -14,6 +14,7 @@ Weekly catalog totals for one Vendor connection and marketplace. Weeks start on 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=bf4b048ab457d9109bf001ed1698f57fc831ee3359370d68b57ee61a46af4809
 
 ## Fetch periods

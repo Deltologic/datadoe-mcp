@@ -4,14 +4,21 @@ import test from 'node:test';
 
 import { callTool } from '../src/index.ts';
 
+interface ToolSchema {
+    readonly description?: string;
+    readonly maximum?: number;
+    readonly properties?: Readonly<Record<string, ToolSchema>>;
+    readonly items?: ToolSchema;
+    readonly anyOf?: readonly ToolSchema[];
+    readonly required?: readonly string[];
+}
+
 const tools = JSON.parse(readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')) as {
     tools: readonly {
         name: string;
         description?: string;
-        inputSchema?: {
-            properties?: Record<string, { maximum?: number }>;
-            required?: readonly string[];
-        };
+        inputSchema?: ToolSchema;
+        outputSchema?: ToolSchema;
         annotations?: { openWorldHint?: boolean; readOnlyHint?: boolean };
     }[];
 };
@@ -129,7 +136,7 @@ test('should return schemas for every advertised Amazon AWD Action', () => {
 
 test('should list every Studio tool in the public inventory', () => {
     const studioTools = tools.tools.filter(tool => tool.name.startsWith('studio_'));
-    assert.equal(studioTools.length, 18);
+    assert.equal(studioTools.length, 20);
     for (const tool of studioTools) {
         assert.match(readme, new RegExp(`\`${tool.name}\``));
     }
@@ -148,6 +155,38 @@ test('should mark the Flow webhook tools that send results to external URLs', ()
         assert.equal(tool.annotations?.openWorldHint, sendsOut, tool.name);
         assert.equal(tool.annotations?.readOnlyHint, tool.name === 'studio_webhooks_list', tool.name);
     }
+});
+
+test('should publish the webhook triggers of a Flow as read-only', () => {
+    const tool = tools.tools.find(listed => listed.name === 'studio_webhook_triggers_list');
+    assert.ok(tool);
+    assert.equal(tool.annotations?.readOnlyHint, true);
+    assert.equal(tool.annotations?.openWorldHint, false);
+    assert.match(tool.description ?? '', /updating the Flow/);
+});
+
+test('should publish path schemas and explain how to execute and read a Flow', () => {
+    // given
+    const solution = tools.tools.find(tool => tool.name === 'studio_solutions_get');
+    const execute = tools.tools.find(tool => tool.name === 'studio_solutions_execute');
+    const status = tools.tools.find(tool => tool.name === 'studio_executions_get');
+    const output = tools.tools.find(tool => tool.name === 'studio_executions_output_get');
+
+    // when
+    const solutionSchema = solution?.outputSchema?.properties?.data?.anyOf?.[0];
+    const pathFields = solutionSchema?.properties?.paths?.items?.required;
+
+    // then
+    assert.ok(pathFields?.includes('inputSchema'));
+    assert.ok(pathFields?.includes('outputSchema'));
+    assert.ok(execute?.inputSchema?.required?.includes('inputVariant'));
+    assert.ok(execute?.inputSchema?.required?.includes('input'));
+    assert.match(execute?.inputSchema?.properties?.inputVariant?.description ?? '', /studio_solutions_get/);
+    assert.match(execute?.inputSchema?.properties?.input?.description ?? '', /input schema/);
+    assert.match(execute?.description ?? '', /studio_executions_output_get/);
+    assert.match(status?.description ?? '', /studio_executions_output_get/);
+    assert.deepEqual(output?.inputSchema?.required, ['executionId']);
+    assert.ok(output?.inputSchema?.properties?.offset);
 });
 
 test('should describe Studio log pagination and Organization-wide execution filters', () => {
@@ -172,4 +211,29 @@ test('should describe the first blocked account on a live write', () => {
         /A dry run of a write Action still validates and returns a warning for each Read only account the caller can access/
     );
     assert.doesNotMatch(actionsStart.description, /The rejection names each account/);
+});
+
+test('should publish the DSP queries and separate proposed deal removal limits', () => {
+    // given
+    const entries = [
+        ['PROPOSAL_DESTINATIONS_FIND', null],
+        ['PROPOSALS_FIND', null],
+        ['PROPOSED_DEALS_FIND', null],
+        ['PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND', null],
+        ['PROPOSED_DEALS_REMOVE', 10],
+        ['PROPOSED_DEAL_REVISIONS_REMOVE', 15]
+    ] as const;
+
+    // when / then
+    for (const [suffix, limit] of entries) {
+        const type = `AMAZON_ADS_DSP_SUPPLIER_${suffix}`;
+        const data = dataOf(type);
+        assert.equal(data.type, type);
+        assert.equal(data.maxItems, limit);
+        assert.deepEqual(data.group, { id: 'ads-dsp-proposals', label: 'DSP supplier proposals' });
+        for (const name of ['actions_details_schema_get', 'actions_start']) {
+            const tool = tools.tools.find(candidate => candidate.name === name);
+            assert.ok(JSON.stringify(tool?.inputSchema).includes(type), type);
+        }
+    }
 });

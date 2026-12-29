@@ -14,6 +14,7 @@ Every product row from the newest complete Pan-European report whose rows have a
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=ab2fda00c7e681429fdece6530e3e1a1dff79d0f680739a918585f3eef789b65
 
 ## Fetch periods

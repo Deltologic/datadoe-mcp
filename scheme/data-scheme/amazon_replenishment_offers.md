@@ -14,6 +14,7 @@ Current Amazon Subscribe & Save offer snapshot by SKU (eligibility, configuratio
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=7290b1c5846a68e57a8841eb300452dd1902c591770b99f8164af5de3fa70dfc
 
 ## Fetch periods

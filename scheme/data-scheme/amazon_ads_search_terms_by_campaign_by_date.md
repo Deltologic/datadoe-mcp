@@ -14,6 +14,7 @@ Customer search queries that matched an advertised keyword or product target, fo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=e94e9671989ce4aa2814ac729807c7ddcc1cc47a71ebcd75d9fe661ed80335be
 
 ## Fetch periods

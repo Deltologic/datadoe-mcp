@@ -14,6 +14,7 @@ Campaigns attached to budget rules from the latest fetch. One row per ad product
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=1f6073ce44c732a7674a445d9890ae07f032c1484149181f527488b8fef25543
 
 ## Fetch periods

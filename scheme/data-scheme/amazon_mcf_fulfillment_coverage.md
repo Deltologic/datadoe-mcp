@@ -14,6 +14,7 @@ Confirmed Multi-Channel Fulfillment (MCF) units Amazon reported as shipped. One 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=be0983f979d7657c00f5b0b9d8db6c152625cb89eeba95578ad2b11edcead596
 
 ## Fetch periods

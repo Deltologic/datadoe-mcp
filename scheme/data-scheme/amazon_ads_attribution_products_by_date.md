@@ -14,6 +14,7 @@ Amazon Attribution Products: off-Amazon traffic measured by Amazon Attribution t
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=a9d3ab27839f888bac306295dad8c65ea2c95491d72738a8d5e512e26a510b70
 
 ## Fetch periods

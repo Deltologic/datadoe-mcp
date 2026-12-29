@@ -14,6 +14,7 @@ AWD outbound shipments for an amazon_awd_outbound_orders row, with origin and de
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=a0dfe9c7223026550b6aac49db39f93a611f80ec787cc738558ffc991195b0a5
 
 ## Fetch periods

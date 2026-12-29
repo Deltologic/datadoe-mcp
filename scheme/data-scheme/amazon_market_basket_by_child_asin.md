@@ -18,6 +18,7 @@ Monthly Brand Analytics market basket report of products frequently bought toget
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=21aa739348f0c2d2dcebd1215736d082e346ef9cdd69b6ef509464f1cd249b0b
 
 ### Fetch periods
@@ -57,6 +58,7 @@ Monthly Brand Analytics market basket report of products frequently bought toget
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=21aa739348f0c2d2dcebd1215736d082e346ef9cdd69b6ef509464f1cd249b0b
 
 ### Fetch periods

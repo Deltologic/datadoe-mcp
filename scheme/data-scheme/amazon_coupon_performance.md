@@ -18,6 +18,7 @@ Seller and vendor coupon performance, one row per coupon and ASIN. Includes clip
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=7076aeafd23f0805afb91c4ecef994d7a0d2e796e06852391bc28de680e71aaa
 
 ### Fetch periods
@@ -80,6 +81,7 @@ Seller and vendor coupon performance, one row per coupon and ASIN. Includes clip
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=7076aeafd23f0805afb91c4ecef994d7a0d2e796e06852391bc28de680e71aaa
 
 ### Fetch periods

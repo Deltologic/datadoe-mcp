@@ -14,6 +14,7 @@ Change history events for Sponsored Products and Sponsored Brands campaigns, ad 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=26910458f6f12c38e9d2b3ac869902401d161a3892139879aa2f477219bdf0a3
 
 ## Fetch periods

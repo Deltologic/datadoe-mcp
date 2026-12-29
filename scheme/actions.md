@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 292 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 298 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -62,7 +62,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 5000 (API) / 50 (MCP)
-- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set Amazon Business quantity-discount tiers. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
+- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set quantity-discount tiers when the product type allows that plan. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_LISTINGS_DETAILS_UPDATE`: Update listing details
@@ -429,7 +429,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Live preview of one current order through Amazon `getOrder` version 2026-01-01. One order per Action. Amazon allows about one request every 2 seconds. The order must belong to a marketplace connected as a Seller in this Organization for the same selling partner. DataDoe uses the Seller Central connection to choose the Amazon region. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access.
+- Description: Live preview of one current order through Amazon `getOrder` version 2026-01-01. One order per Action. Amazon allows about one request every 2 seconds. The order must belong to the marketplace of the selected Seller Central account. DataDoe uses the Seller Central connection to choose the Amazon region. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access. Gift messages, buyer customization files, vehicle identifiers, trade-ins, and payment applicants are returned only when `includedData` has one of those sets.
 - Result: The Amazon `getOrder` payload for that order, including its items. Optional sections appear only when Amazon returns them.
 
 #### `AMAZON_ORDERS_CANCEL_FULL`: Cancel whole order
@@ -438,7 +438,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 1 (API) / 1 (MCP)
-- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. This Action does not require PII access.
+- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. If DataDoe cannot confirm the outcome, the Action ends with `CANCELLATION_UNCONFIRMED`. Check that order in Seller Central before starting another cancellation. This Action does not require PII access.
 - Result: Pending until Amazon shows the order as cancelled. The result records the fulfillment status and whether a cancellation was sent. It does not include the order.
 
 #### `AMAZON_ORDERS_GET_METRICS`: Get order metrics
@@ -2301,7 +2301,7 @@ Set the bid optimization of a Sponsored Display ad group with `optimization.goal
 
 #### Guide: Mixed ad products in add, update, and remove actions
 
-Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, if an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item.
+Amazon does not accept campaigns, ad groups, ads, or targets from different ad products in one write request. Add, update, and remove actions can still mix them: DataDoe splits the items by `adProduct` and sends one request per product. If one of these requests fails, only its items fail. Add items always carry `adProduct`. On update and remove, `adProduct` is optional. If an item has no `adProduct`, DataDoe looks it up by ID; an ID that is not found for the Ads profile fails only that item. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, DataDoe checks a supplied `adProduct` against the campaign before writing. If they differ, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. Update and remove results list each item with its index in the request, in request order. Amazon confirmed only the items in `success` and, for items in `partialSuccess`, the changes listed there. Any other item may still have changed, whatever its error code, unless its message says that nothing was sent. For example, `EXECUTION_ERROR` means that DataDoe has no result from Amazon for that item, often after throttling or a timeout. A failed result can also have only the action error `code` and `message`, without item lists. Then DataDoe has no result for any item, and any of them may have changed. Before you retry an item that Amazon did not confirm, check it with the matching find action, such as `AMAZON_ADS_CAMPAIGNS_FIND`.
 
 #### Guide: Review Requests campaigns
 
@@ -2334,17 +2334,89 @@ In a manual Sponsored Products campaign, keep positive keyword targets and posit
 
 To add ASIN targets to a campaign that has a keyword ad group, create another ad group with `AMAZON_ADS_AD_GROUPS_ADD` and add its product ads. Then send only product targets for that ad group in `AMAZON_ADS_TARGETS_ADD`.
 
+#### Guide: Campaign updates
+
+Every item of `AMAZON_ADS_CAMPAIGNS_UPDATE` needs `campaignId`. Send only the fields you want to change, such as `state`, `name`, `budgets`, or bid settings.
+
+`adProduct` is optional. When you leave it out, DataDoe looks up the campaign's ad product by `campaignId`. When you send it, it must be the campaign's current ad product. DataDoe uses it to route the update and checks it against the campaign before writing. If it differs, only that item fails with `AD_PRODUCT_CONFLICT`. If Amazon does not answer the lookup or the check, with or without `adProduct`, only that item fails with `AD_PRODUCT_VERIFICATION_UNAVAILABLE` and nothing is sent for it; retry it later. A campaign's ad product cannot change.
+
+You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `marketplaceScope`, and `salesChannel` when you create a campaign. An update cannot change them. To change them, create a new campaign.
+
+Some update fields have conditions:
+
+- `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
+- `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands. For the number of boosts a campaign can have, see Campaigns with several audience bid boosts
+- a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal
+- `endDateTime: null` removes the end date
+
+You cannot set or change `ENGAGEMENT`. On a US Review Requests campaign, a goal change fails only that item with `REVIEW_REQUESTS_RESTRICTED`, and the other campaigns are still updated. An item can list more than one error, such as `AD_PRODUCT_CONFLICT` and `REVIEW_REQUESTS_RESTRICTED`. Amazon confirmed only the campaigns in `success` and the changes listed in `partialSuccess`. Any other campaign may still have changed, whatever its error code, unless its message says that nothing was sent. For example, a timeout can return `EXECUTION_ERROR` or `CAMPAIGN_UPDATE_FAILED`. An update can also fail with only the action error `code` and `message`, and then any of its campaigns may have changed. Check every unconfirmed campaign with `AMAZON_ADS_CAMPAIGNS_FIND` before you retry it. For ROAS targets, see Sponsored Products ROAS targets.
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGNS_UPDATE",
+    "sellerOrVendorId": "11111111-1111-4111-8111-111111111111",
+    "dryRun": true,
+    "details": {
+        "campaigns": [
+            {
+                "campaignId": "123456789012345",
+                "adProduct": "SPONSORED_PRODUCTS",
+                "state": "PAUSED"
+            },
+            {
+                "campaignId": "234567890123456",
+                "name": "Brand defense"
+            }
+        ]
+    }
+}
+```
+
 #### Guide: Campaigns with several audience bid boosts
 
-A US Sponsored Products campaign can have several audience bid boosts, for example boosts added in the Amazon Ads console. `AMAZON_ADS_CAMPAIGNS_UPDATE` sets one boost per campaign. An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from such a campaign.
+Set the audience bid boosts of a campaign with `audienceBidAdjustments`. A Sponsored Products campaign that runs in the US marketplace alone can have up to 10 boosts. Any other Sponsored Products campaign can have one. A Sponsored Brands campaign can also have one, and you set it with `AMAZON_ADS_CAMPAIGNS_UPDATE` after the campaign exists.
 
-Before DataDoe sends one of these updates, it reads the campaign's current boosts. If the campaign has two or more and the update does not keep every one, DataDoe does not send that item. The item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`, and the error lists the current boosts. Make that change in the Amazon Ads console. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
+To send more than one boost, use a US Ads connection and list each audience once. On `AMAZON_ADS_CAMPAIGNS_ADD`, also set `marketplaceScope: "SINGLE_MARKETPLACE"` and `marketplaces: ["US"]`. On `AMAZON_ADS_CAMPAIGNS_UPDATE`, DataDoe checks the marketplace of the campaign before it sends the item. If the campaign cannot have several boosts, the item fails with `MULTIPLE_AUDIENCE_BOOSTS_UNSUPPORTED` and DataDoe sends nothing for it.
+
+An update that sets `bidStrategy`, `placementBidAdjustments`, `audienceBidAdjustments`, or `creativeBidAdjustments` can remove all but one boost from a campaign with two or more boosts. Before you change one of these fields on such a campaign, read it with `AMAZON_ADS_CAMPAIGNS_FIND`. Then send every current boost in `audienceBidAdjustments`, together with any boost you add. The current boosts are in `optimizations.bidSettings.bidAdjustments.audienceBidAdjustments`.
+
+DataDoe also reads the current boosts before it sends one of these updates. If the campaign has two or more and the update leaves one out, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK` and DataDoe sends nothing for it. The error lists the current boosts. DataDoe sends updates without these fields, such as budget, name, or state changes, as usual. The same applies to a `roasTarget` item whose only bid setting is `bidStrategy: "RULE_BASED"` when the campaign already uses rule-based bidding, because DataDoe does not send that strategy again.
+
+Amazon has not turned on several boosts for every Amazon Ads account. When the account does not have them, Amazon rejects an item that sends more than one boost with `FEATURE_NOT_AVAILABLE`. A rejected update leaves the campaign as it was. Send one boost, or make the change in the Amazon Ads console. A campaign on such an account can still have two or more boosts that were set outside DataDoe. Change `bidStrategy` and the bid adjustments of that campaign in the Amazon Ads console, because Amazon rejects an update that lists every boost and DataDoe does not send one that leaves a boost out.
+
+To turn a boost off, send it with `percentage: 0`. It still counts as a boost, so keep it in later updates. To remove a boost from a campaign with two or more, use the Amazon Ads console.
 
 Put all changes to these fields for one campaign in one item. If an earlier item in the same Action sets them for that campaign, DataDoe does not send the later item, and it fails with `CAMPAIGN_AUDIENCE_BOOSTS_AT_RISK`. A `roasTarget` item with `bidStrategy: "RULE_BASED"` counts, even when the campaign already uses rule-based bidding.
 
-If DataDoe cannot read the campaign or its current boosts, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
+If DataDoe cannot read the campaign, its current boosts, or the marketplace it needs to check, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_UNVERIFIED` and DataDoe sends nothing for it. Try the Action again later.
 
-After an update, DataDoe checks Amazon's response for the boosts that the campaign had before the update and should keep. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. If a boost is missing, the item fails with `CAMPAIGN_AUDIENCE_BOOSTS_LOST`, even though Amazon applied all or part of the update. The error lists the missing boosts, so you can add them again in the Amazon Ads console. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
+DataDoe checks the boosts again in Amazon's response. If the response does not include the campaign's bid settings, DataDoe reads the campaign again. Two errors tell you that Amazon applied all or part of the change, but the campaign does not have the boosts it should:
+
+- `CAMPAIGN_AUDIENCE_BOOSTS_LOST` means that a boost the campaign had before the update is gone
+- `CAMPAIGN_AUDIENCE_BOOSTS_NOT_SAVED` means that a boost you sent is missing or has a different percentage, and DataDoe checks this on add and update for items with more than one boost
+
+Each error lists the boosts, so you can set them in the Amazon Ads console. After `CAMPAIGN_AUDIENCE_BOOSTS_NOT_SAVED` on `AMAZON_ADS_CAMPAIGNS_ADD`, do not add the campaign again, because Amazon created it. The error has the campaign ID. If DataDoe cannot read the campaign again, the item keeps the result that Amazon returned. When an Action has several errors, the summary lists these errors first.
+
+This update changes a placement, keeps one boost, and adds another:
+
+```json
+{
+    "type": "AMAZON_ADS_CAMPAIGNS_UPDATE",
+    "sellerOrVendorId": "11111111-1111-4111-8111-111111111111",
+    "details": {
+        "campaigns": [
+            {
+                "campaignId": "123456789012345",
+                "placementBidAdjustments": [{ "placement": "TOP_OF_SEARCH", "percentage": 50 }],
+                "audienceBidAdjustments": [
+                    { "audienceId": "current-audience-id", "percentage": 35 },
+                    { "audienceId": "new-audience-id", "percentage": 20 }
+                ]
+            }
+        ]
+    }
+}
+```
 
 #### Guide: Sponsored Products ROAS targets
 
@@ -2352,7 +2424,7 @@ Use `roasTarget` on `AMAZON_ADS_CAMPAIGNS_UPDATE` to set the return on ad spend 
 
 Leave `roasTarget` out to keep the current target. DataDoe rejects null, zero, negative, and non-numeric values. You cannot clear a target.
 
-Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. Send `adProduct: "SPONSORED_PRODUCTS"` only together with `roasTarget`. An update without `roasTarget` still rejects `adProduct`.
+Send `bidStrategy: "RULE_BASED"` with the target, or leave `bidStrategy` out when the campaign already uses rule-based bidding. DataDoe rejects a target sent with a different bid strategy. `roasTarget` applies to Sponsored Products only. `adProduct` is optional. DataDoe rejects a target when `adProduct` names another ad product or when the campaign is not a Sponsored Products campaign.
 
 If Amazon reports that the campaign is not eligible, the Action returns Amazon's reason and leaves the bid strategy unchanged. `dryRun: true` does not call Amazon.
 
@@ -3442,7 +3514,7 @@ Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_
 
 These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.
 
-`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones outside that list are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
+`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Lisbon` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
 
 `AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).
 
@@ -3736,6 +3808,71 @@ Keep these limits in mind:
 The default source is Stores Analytics and needs `brandEntityId`. `adsApiBeta` needs `storeId`. Ads product metadata does not show whether a product can be placed on a store page.
 
 When more rows remain, narrow the date range or filters and request that metric again.
+
+### DSP supplier proposals
+
+Inspect proposals, proposed deals and history. Cancel an eligible Amazon Media draft or discard its pending revision.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND`: Find DSP proposal destinations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: List manager destinations. This list cannot establish advertiser ownership. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposalDestinations with IDs, names, descriptions, countries and totalResults, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND`: Find DSP supplier proposals
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: List only proposals assigned to the mapped advertiser. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposals with IDs, status, state, versions, dates, notes and deal IDs, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND`: Find DSP proposed deals
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Find current deal terms for the mapped advertiser, including cancelled deals. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposedDeals including cancelled rows, dealStatus, state, pricing, terms, targeting and forecast, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND`: Find DSP proposed deal history
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Select one proposed deal and one destination to inspect its versions. Requires inventory_view. Keep filters unchanged with nextToken.
+- Result: supplierProposedDealHistoricalVersions with parent, deal, approvals, terms and current pending draft indicator, plus a signed nextToken when more rows exist.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE`: Cancel DSP proposed deals
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Cancel up to 10 DRAFT or CANCELLED Amazon Media deals without a publisher deal. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.
+- Result: Ordered outcomes with supplierProposedDeal and refreshed parent proposal dates.
+
+#### `AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE`: Discard DSP draft revisions
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 15 (API) / 15 (MCP)
+- Description: Discard up to 15 Amazon Media DRAFT_REVISION changes with prior approval. Requires inventory_view and inventory_edit. Preview with dryRun and use confirmationKey as idempotencyKey after confirmation.
+- Result: Ordered outcomes with supplierProposedDealRevision and refreshed parent proposal dates.
+
+#### Guide: Review and remove DSP drafts
+
+An admin must confirm the regional manager in account settings. Reads require inventory_view. Changes also require inventory_edit.
+Start with AMAZON_ADS_DSP_SUPPLIER_PROPOSAL_DESTINATIONS_FIND using {}. Use AMAZON_ADS_DSP_SUPPLIER_PROPOSALS_FIND with {"statusFilter":{"include":["DRAFT"]}} or AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_FIND with {"supplierProposalIdFilter":{"include":["123"]}}. Keep filters and sort unchanged when paging.
+For AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND send {"supplierProposalDestinationIdFilter":{"include":["1"]},"supplierProposedDealIdFilter":{"include":["42"]}}. History supports Amazon Media, Publisher Cloud and Publisher Direct.
+AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE cancels up to 10 unpublished drafts. AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE discards up to 15 pending revisions and restores approved terms. Both are Amazon Media only. Send {"supplierProposedDealIds":["42"]} with dryRun true in the envelope. Show every deal, parent, version, status and effect to the user. After explicit confirmation, send the same details with dryRun false and the returned confirmationKey as idempotencyKey. Check each outcome and refreshed parent dates. Never resubmit an uncertain change.
 
 ### Sponsored Display brand safety
 

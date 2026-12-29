@@ -14,6 +14,7 @@ Amazon Subscribe & Save PERFORMANCE metrics by SKU and calendar day. Date is the
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=e00006360d84f9b881db981cb543cef7226448931a82d9641d88562edeafb214
 
 ## Fetch periods

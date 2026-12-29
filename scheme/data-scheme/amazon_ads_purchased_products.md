@@ -14,6 +14,7 @@ ASINs purchased after an ad click or view, including brand-halo ASINs that diffe
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=7dca257b8f728ceacaed3bb4d4830dd530858d073392455fb43a3ec579b0f947
 
 ## Fetch periods

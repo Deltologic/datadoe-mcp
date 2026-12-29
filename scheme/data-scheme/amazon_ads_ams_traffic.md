@@ -14,6 +14,7 @@ Amazon Marketing Stream near real-time traffic metrics unified across Sponsored 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: yes
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=962eb4a222e8c922ece909931ec5912a2a8a74374c115e151ff89e80ec5164ab
 
 ## Fetch periods

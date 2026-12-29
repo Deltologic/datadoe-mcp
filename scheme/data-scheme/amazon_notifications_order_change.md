@@ -14,6 +14,7 @@ Near real-time Amazon order change notifications. Includes order status changes,
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=3119e997a14f1392c5e02cec402d98c45ed7c053f27db737bf97cf3f841e19fe
 
 ## Fetch periods

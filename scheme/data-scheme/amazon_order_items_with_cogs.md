@@ -14,12 +14,13 @@ Order line items from Amazon order reports and recent ORDER_CHANGE updates, one 
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=89b27535d27c2a94db5ae39af4717f542624ff4df7802fd633e16c78674a1778
 
 ## Fetch periods
 
 - `INITIAL` (730 days)
-- `RECURRING_DAILY` (28 days)
+- `RECURRING_DAILY` (8 days)
 
 ## Data availability
 
@@ -32,9 +33,14 @@ Order line items from Amazon order reports and recent ORDER_CHANGE updates, one 
 - `AMAZON_ORDERS_CONFIRM_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CREATE_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_CANCEL_SHIPMENT` — writes: writes rows to this table
+- `AMAZON_ORDERS_MFN_CREATE_SHIPMENT` — writes: writes rows to this table
+- `AMAZON_ORDERS_MFN_CANCEL_SHIPMENT` — writes: writes rows to this table
 - `AMAZON_ORDERS_GET_SHIPPING_RATES` — live: reads a fresher live value
 - `AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS` — live: reads a fresher live value
 - `AMAZON_ORDERS_GET_SHIPMENT_DOCS` — live: reads a fresher live value
+- `AMAZON_ORDERS_MFN_GET_SHIPPING_SERVICES` — live: reads a fresher live value
+- `AMAZON_ORDERS_MFN_GET_ADDITIONAL_INPUTS` — live: reads a fresher live value
+- `AMAZON_ORDERS_MFN_GET_SHIPMENT` — live: reads a fresher live value
 - `AMAZON_ORDERS_FIND` — live: reads a fresher live value. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.
 - `AMAZON_ORDERS_GET` — live: reads a fresher live value
 - `AMAZON_ORDERS_GET_METRICS` — live: reads a fresher live value
@@ -92,13 +98,13 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `address_country` (`TEXT`, nullable) — May be null for orders placed in the last 4h.
 - `address_postal_code` (`TEXT`, required)
 - `order_is_business` (`LOGIC`, required) — When TRUE, the order is a B2B order. When FALSE, the order is a B2C order.
+- `order_is_replacement` (`LOGIC`, nullable) — TRUE when Amazon marks the order as a replacement order. FALSE when Amazon sends the flag without marking the order as a replacement. Blank when Amazon did not send the flag, so it is unknown. DataDoe reads the flag from Amazon's order report and order change notifications. Amazon marks replacement orders in the US, Mexico, Brazil, India, Australia, the United Arab Emirates and Saudi Arabia. In the UK, other European marketplaces, Canada and Japan, Amazon does not mark replacement orders in this data, so an order with FALSE there can still be a replacement. Sales, units and orders include replacement lines.
+- `replaced_amazon_order_id` (`TEXT`, nullable) — Amazon order ID of the original order that this replacement order replaces. Amazon includes it in the order report only in the US, Mexico, Brazil and India, and not for every replacement order there. Blank for other orders.
 - `purchase_order_number` (`TEXT`, nullable) — May be null for orders placed in the last 4h.
 - `cogs_item_value` (`NUMBER`, nullable) — Item COGS for this order line: unit item cost from amazon_cogs as of the order date, times quantity. — definition: `(amazon_cogs.cost_item_value ?? 0) * (amazon_order_items_with_cogs.quantity ?? 0)`
 - `cogs_shipping_value` (`NUMBER`, nullable) — Shipping COGS for this order line: unit shipping cost from amazon_cogs as of the order date, times quantity. — definition: `(amazon_cogs.cost_item_shipping_value ?? 0) * (amazon_order_items_with_cogs.quantity ?? 0)`
 - `cogs_total_value` (`NUMBER`, nullable) — Sum of cogs_item_value and cogs_shipping_value. — definition: `((amazon_cogs.cost_item_value ?? 0) + (amazon_cogs.cost_item_shipping_value ?? 0)) * (amazon_order_items_with_cogs.quantity ?? 0)`
 - `cogs_present` (`LOGIC`, required) — True when an uploaded COGS record applies to this row. Zero cost can still be valid. To list SKUs sold in the last 30 days without COGS, use GET /api/v1/cogs/missing or the MCP tool cogs_missing_list.
-- `order_is_replacement` (`LOGIC`, nullable) — TRUE when Amazon marks the order as a replacement order. FALSE when Amazon sends the flag without marking the order as a replacement. Blank when Amazon did not send the flag, so it is unknown. DataDoe reads the flag from Amazon's order report and order change notifications. Amazon marks replacement orders in the US, Mexico, Brazil, India, Australia, the United Arab Emirates and Saudi Arabia. In the UK, other European marketplaces, Canada and Japan, Amazon does not mark replacement orders in this data, so an order with FALSE there can still be a replacement. Sales, units and orders include replacement lines.
-- `replaced_amazon_order_id` (`TEXT`, nullable) — Amazon order ID of the original order that this replacement order replaces. Amazon includes it in the order report only in the US, Mexico, Brazil and India, and not for every replacement order there. Blank for other orders.
 - `cogs_currency` (`TEXT`, nullable) — Currency code for COGS.
 - `is_transparency` (`LOGIC`, nullable) — True when Amazon reports the Transparency program on this order line. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable.
 - `serial_number_required` (`LOGIC`, nullable) — True when Amazon requires a serial number for this order line. This is the requirement flag, not the serial value. Contact DataDoe Support to enable Amazon Transparency data for your organization. Blank means the value is unavailable.

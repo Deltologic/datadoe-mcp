@@ -18,6 +18,7 @@ Catalog Items snapshot per child ASIN and marketplace: title, brand, bullets, de
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=68d2de238e8d1a47bc56a981a99d54558507b0bafb1e09f1b3e95fb7750a17a8
 
 ### Fetch periods
@@ -73,6 +74,7 @@ Catalog Items snapshot per child ASIN and marketplace: title, brand, bullets, de
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=68d2de238e8d1a47bc56a981a99d54558507b0bafb1e09f1b3e95fb7750a17a8
 
 ### Fetch periods

@@ -14,6 +14,7 @@ FBA removal order line items with quantities, fees, and status.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=5a6dd198558a83b086709f9416ec8c7c0b3696bb5eddee008f53ab322c8082c1
 
 ## Fetch periods

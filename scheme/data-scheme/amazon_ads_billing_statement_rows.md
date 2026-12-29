@@ -14,6 +14,7 @@ Rows from an Amazon Ads billing statement. One row per statement and source row.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=553217419730fcbb2eba3adc64300ed34a0f3ce88a1c4c47e8c223ee33f763a5
 
 ## Fetch periods

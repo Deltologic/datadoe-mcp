@@ -18,6 +18,7 @@ Near real-time Amazon SP-API ITEM_INVENTORY_EVENT_CHANGE notifications for item 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=396c89528b23c903698c416c307e557466179399f927e1634c2b1b4fcad395dd
 
 ### Fetch periods
@@ -54,6 +55,7 @@ Near real-time Amazon SP-API ITEM_INVENTORY_EVENT_CHANGE notifications for item 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=396c89528b23c903698c416c307e557466179399f927e1634c2b1b4fcad395dd
 
 ### Fetch periods

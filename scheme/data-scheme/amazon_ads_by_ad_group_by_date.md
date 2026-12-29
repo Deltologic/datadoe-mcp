@@ -14,6 +14,7 @@ Performance for ad groups in SPONSORED_PRODUCTS, SPONSORED_BRANDS and SPONSORED_
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=7c1ba29e52b0e7b23d559d1e4647e65a05147374fe70d27b32dcc88177593b66
 
 ## Fetch periods

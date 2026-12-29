@@ -14,6 +14,7 @@ Daily catalog totals for one Vendor connection and marketplace. Amazon returns o
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=4eaa8147bc12eb0c5dee6ae7d296991ad612366c4b687cfc9698f2222da0a376
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Competitive offers (Buy Box, seller offers, listing/shipping/landed price) by AS
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=6b7ef5513e5d6b0a846b8f1fad328fbc9b6f6b36c64ce1ae33ce4abad6171fe5
 
 ## Fetch periods
@@ -34,7 +35,7 @@ Competitive offers (Buy Box, seller offers, listing/shipping/landed price) by AS
 - `sku` (`TEXT`, nullable)
 - `summary` (`JSON`, nullable) — Amazon Summary object: TotalOfferCount, LowestPrices, BuyBoxPrices, etc. Same shape as SP-API.
 - `offers` (`JSON`, nullable) — Amazon Offers array: per-seller offer, price, Buy Box/FBA flags, seller feedback, etc. Same shape as SP-API.
-- `last_seen_at` (`DATE`, required)
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 
 ---
 

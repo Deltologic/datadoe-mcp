@@ -14,6 +14,7 @@ Negative keywords that block traffic. Weekly snapshots. These rows have no spend
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=36596ff85ecdded5d4b949bf7c0bbd9bc88398dc4a5ec8c3db88ab010fbe6f3c
 
 ## Fetch periods

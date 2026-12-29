@@ -14,6 +14,7 @@ Amazon DSP bid adjustment rule activity per advertiser, date, line item, bid adj
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=60db932e1e7da5b17a2a0c7449493ab48ca4806fe8e5f2fddad31e9c93d77e83
 
 ## Fetch periods

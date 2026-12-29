@@ -18,6 +18,7 @@ Raw Catalog Items payload per child ASIN and marketplace: attributes, classifica
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=0e1ea34395ebb2b2658f4636d7fbdb9381d985eabeaea87aafa49335a92ff551
 
 ### Fetch periods
@@ -61,6 +62,7 @@ Raw Catalog Items payload per child ASIN and marketplace: attributes, classifica
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=0e1ea34395ebb2b2658f4636d7fbdb9381d985eabeaea87aafa49335a92ff551
 
 ### Fetch periods

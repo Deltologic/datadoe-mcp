@@ -14,6 +14,7 @@ Remote Fulfillment eligibility for each product and destination country. Offer s
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=1d28c4f8606f6babd56ec9b1db2f2de874cfde04f54424cdae912e347ea98671
 
 ## Fetch periods
