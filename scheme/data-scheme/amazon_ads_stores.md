@@ -14,6 +14,7 @@ Current Amazon Brand Stores for an Ads connection. One row per store. A store Am
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=61399195cbdacdb2f33c74281188117dea775e338fae68699a632141673d07f4
 
 ## Fetch periods

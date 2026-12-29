@@ -14,6 +14,7 @@ KDP royalty parameters per book edition, Ads connection and effective period, ma
 - User-managed: yes
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=10788355fc7e398b903cf1395b6b15e0f867ee9e707be9d46478dc5be906408b
 
 ## Columns (29)

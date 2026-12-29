@@ -27,6 +27,13 @@ Amazon Ads program eligibility and API access pauses per Ads connection and UTC 
 
 actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
 
+## Search aliases
+
+- sponsored display brand safety
+- domain list
+- app list
+- access pause
+
 ## Columns (22)
 
 - `marketplace_id` (`TEXT`, required) — Amazon provided ID that represents a specific country where the Seller or Vendor operates.

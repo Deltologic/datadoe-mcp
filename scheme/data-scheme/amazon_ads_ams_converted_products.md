@@ -1,0 +1,239 @@
+# AMS Converted Products
+
+- BigQuery table name: `amazon_ads_ams_converted_products`
+- Available in: Amazon Ads
+- Data scheme index: ../data-scheme.md
+
+Daily Amazon Ads conversions by converted product from Amazon Marketing Stream v2. Each row is one Amazon record for one day and holds its latest totals. A record names the campaign, the advertised product and the converted product. Amazon can update a record for up to 70 days. DataDoe keeps only the latest version, so add up the rows to get totals. The date column uses the account time zone from time_zone, or UTC when Amazon sends none. Conversion columns use the advertiser's default attribution window, not fixed 1, 7, 14 or 30-day windows.
+
+- Source type: `AMAZON_ADS`
+- Source ID: `67aa70b992281abf838438da065921bd69f690e8a07849328412f469bf158aee`
+- Requires a date period: yes
+- Contains PII: no
+- Premium table: no
+- User-managed: no
+- Default dataset: no
+- Rows count towards billing: yes
+- High volume: no
+- Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=67aa70b992281abf838438da065921bd69f690e8a07849328412f469bf158aee
+
+## Fetch periods
+
+- `INITIAL` (70 days)
+- `CONTINUOUS`
+
+## Known issues
+
+- **Turning the table off and on can leave a gap** — DataDoe does not collect records while the table is off. It keeps its Amazon subscription for seven days after you turn the table off, and longer while another DataDoe connection to the same Global Account uses it. If you turn the table on while the subscription exists, the records from the time it was off stay missing. Otherwise, DataDoe creates a new subscription, which loads up to the last 70 days. Records older than that stay missing.
+
+## Search aliases
+
+- ams v2
+- marketing stream v2
+- converted product
+- halo conversions
+
+## Columns (198)
+
+- `marketplace_id` (`TEXT`, nullable) — Amazon provided ID that represents a specific country where the Seller or Vendor operates.
+- `marketplace_country_code` (`TEXT`, nullable) — ISO country code for the Amazon marketplace.
+- `marketplace_country_name` (`TEXT`, nullable) — Human-readable country name for the marketplace (derived from marketplace_id).
+- `seller_or_vendor_id` (`TEXT`, nullable) — DataDoe account identifier used by MCP/API calls (sellers_and_vendors_list, exports). Not unique in amazon_sellers_and_vendors_context when one account has multiple connection contexts — join that table on connection_context_id instead.
+- `seller_or_vendor_name` (`TEXT`, nullable) — DataDoe connection context display name for the seller or vendor.
+- `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
+- `amazon_ads_profile_id` (`TEXT`, nullable) — Amazon Ads profile identifier.
+- `amazon_ads_advertiser_id` (`TEXT`, nullable) — Amazon Ads advertiser identifier from Amazon Marketing Stream.
+- `received_at` (`DATE`, required) — Timestamp when the Amazon Marketing Stream event was received by DataDoe.
+- `amazon_ads_global_account_id` (`TEXT`, nullable) — ID of the Amazon Ads Global Account the record belongs to.
+- `record_key` (`TEXT`, required) — DataDoe key of the Amazon record, built from all its dimensions. In BigQuery, record_key, ads_connection_id and date identify a row. Exports leave out ads_connection_id, so record_key alone does not identify a row across connections.
+- `stream_batch_version` (`NUMBER`, required, BigQuery only) — Version of the record from Amazon. DataDoe keeps the highest version. Available only in direct BigQuery integration. — available in BigQuery only — cannot be requested in exports / MCP `exports_create`
+- `date` (`DATE`, required) — Day of the record in the account time zone from time_zone, or UTC when Amazon sends none.
+- `ad_campaign_type` (`TEXT`, nullable) — Ad product of the record: SPONSORED_PRODUCTS, SPONSORED_BRANDS, SPONSORED_DISPLAY, SPONSORED_TELEVISION, REVIEW_REQUESTS or FULL_FUNNEL. Another product keeps Amazon's name in upper case, with underscores for spaces.
+- `budget_currency` (`TEXT`, nullable) — Currency of the campaign budget, as Amazon sends it. Can be empty.
+- `profile_id` (`TEXT`, nullable) — Amazon Ads profile ID that Amazon sends with the record. The amazon_ads_profile_id column has the profile of the DataDoe connection.
+- `ad_product` (`TEXT`, nullable) — Ad product as Amazon sends it, for example Sponsored Products. The ad_campaign_type column has one fixed value for each product.
+- `insertion_order_id` (`TEXT`, nullable)
+- `ad_campaign_id` (`TEXT`, nullable) — Amazon Ads campaign ID.
+- `ad_group_id` (`TEXT`, nullable) — Amazon Ads ad group ID.
+- `ad_id` (`TEXT`, nullable) — Amazon Ads ad ID.
+- `advertised_product_id` (`TEXT`, nullable)
+- `advertised_product_marketplace` (`TEXT`, nullable)
+- `advertised_product_sku` (`TEXT`, nullable)
+- `converted_product_id` (`TEXT`, nullable)
+- `converted_product_marketplace` (`TEXT`, nullable)
+- `product_relevance` (`TEXT`, nullable)
+- `time_zone` (`TEXT`, nullable) — Time zone of the advertiser account, as Amazon sends it. Empty means UTC.
+- `currency` (`TEXT`, nullable) — Currency code of the money columns, such as ad_spend. It is budget_currency, or the marketplace currency when Amazon sends none.
+- `ad_purchases` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases` (`NUMBER`, nullable)
+- `ad_sales` (`NUMBER`, nullable)
+- `ad_multi_touch_sales` (`NUMBER`, nullable)
+- `ad_units_sold` (`NUMBER`, nullable)
+- `ad_multi_touch_units_sold` (`NUMBER`, nullable)
+- `ad_purchases_from_clicks` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_clicks` (`NUMBER`, nullable)
+- `ad_sales_from_clicks` (`NUMBER`, nullable)
+- `ad_units_sold_from_clicks` (`NUMBER`, nullable)
+- `ad_purchases_from_views` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_views` (`NUMBER`, nullable)
+- `ad_sales_from_views` (`NUMBER`, nullable)
+- `ad_units_sold_from_views` (`NUMBER`, nullable)
+- `ad_purchases_promoted` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_promoted` (`NUMBER`, nullable)
+- `ad_sales_promoted` (`NUMBER`, nullable)
+- `ad_multi_touch_sales_promoted` (`NUMBER`, nullable)
+- `ad_units_sold_promoted` (`NUMBER`, nullable)
+- `ad_multi_touch_units_sold_promoted` (`NUMBER`, nullable)
+- `ad_purchases_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_sales_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_units_sold_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_purchases_from_views_promoted` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_views_promoted` (`NUMBER`, nullable)
+- `ad_sales_from_views_promoted` (`NUMBER`, nullable)
+- `ad_units_sold_from_views_promoted` (`NUMBER`, nullable)
+- `ad_purchases_halo` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_halo` (`NUMBER`, nullable)
+- `ad_sales_halo` (`NUMBER`, nullable)
+- `ad_multi_touch_sales_halo` (`NUMBER`, nullable)
+- `ad_units_sold_halo` (`NUMBER`, nullable)
+- `ad_multi_touch_units_sold_halo` (`NUMBER`, nullable)
+- `ad_purchases_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases` (`NUMBER`, nullable)
+- `ad_new_to_brand_sales` (`NUMBER`, nullable)
+- `ad_new_to_brand_units_sold` (`NUMBER`, nullable)
+- `ad_purchases_from_views_halo` (`NUMBER`, nullable)
+- `ad_multi_touch_purchases_from_views_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_clicks` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_views` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_sales_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_units_sold_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_views_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_sales_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_units_sold_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_purchases_from_views_halo` (`NUMBER`, nullable)
+- `ad_detail_page_views` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_clicks` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_views` (`NUMBER`, nullable)
+- `ad_detail_page_views_promoted` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_views_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views_from_clicks` (`NUMBER`, nullable)
+- `ad_detail_page_views_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views_from_views` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views_promoted` (`NUMBER`, nullable)
+- `ad_detail_page_views_from_views_halo` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_new_to_brand_detail_page_views_from_views_promoted` (`NUMBER`, nullable)
+- `ad_add_to_cart` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_clicks` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_views` (`NUMBER`, nullable)
+- `ad_add_to_cart_promoted` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_views_promoted` (`NUMBER`, nullable)
+- `ad_add_to_cart_halo` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_add_to_cart_from_views_halo` (`NUMBER`, nullable)
+- `ad_branded_searches` (`NUMBER`, nullable)
+- `ad_branded_searches_from_clicks` (`NUMBER`, nullable)
+- `ad_branded_searches_from_views` (`NUMBER`, nullable)
+- `ad_add_to_list` (`NUMBER`, nullable)
+- `ad_add_to_list_from_clicks` (`NUMBER`, nullable)
+- `ad_add_to_list_from_views` (`NUMBER`, nullable)
+- `ad_add_to_list_promoted` (`NUMBER`, nullable)
+- `ad_add_to_list_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_add_to_list_from_views_promoted` (`NUMBER`, nullable)
+- `ad_add_to_list_halo` (`NUMBER`, nullable)
+- `ad_add_to_list_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_add_to_list_from_views_halo` (`NUMBER`, nullable)
+- `ad_product_review_page_visits` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_clicks` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_views` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_promoted` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_views_promoted` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_product_review_page_visits_from_views_halo` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_clicks` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_views` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_promoted` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_clicks_promoted` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_views_promoted` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_halo` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_clicks_halo` (`NUMBER`, nullable)
+- `ad_subscribe_and_save_subscriptions_from_views_halo` (`NUMBER`, nullable)
+- `ad_long_term_sales` (`NUMBER`, nullable)
+- `ad_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_paid_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_paid_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_paid_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_free_trial_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_free_trial_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_free_trial_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_app_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_app_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_app_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_paid_app_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_paid_app_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_paid_app_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_free_trial_app_subscription_sign_ups` (`NUMBER`, nullable)
+- `ad_free_trial_app_subscription_sign_ups_from_clicks` (`NUMBER`, nullable)
+- `ad_free_trial_app_subscription_sign_ups_from_views` (`NUMBER`, nullable)
+- `ad_appstore_opens` (`NUMBER`, nullable)
+- `ad_appstore_opens_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_opens_from_views` (`NUMBER`, nullable)
+- `ad_appstore_usage_hours` (`NUMBER`, nullable)
+- `ad_appstore_usage_hours_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_usage_hours_from_views` (`NUMBER`, nullable)
+- `ad_appstore_first_opens` (`NUMBER`, nullable)
+- `ad_appstore_first_opens_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_first_opens_from_views` (`NUMBER`, nullable)
+- `ad_appstore_first_session_hours` (`NUMBER`, nullable)
+- `ad_appstore_first_session_hours_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_first_session_hours_from_views` (`NUMBER`, nullable)
+- `ad_appstore_repeat_opens` (`NUMBER`, nullable)
+- `ad_appstore_repeat_opens_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_repeat_opens_from_views` (`NUMBER`, nullable)
+- `ad_appstore_repeat_session_hours` (`NUMBER`, nullable)
+- `ad_appstore_repeat_session_hours_from_clicks` (`NUMBER`, nullable)
+- `ad_appstore_repeat_session_hours_from_views` (`NUMBER`, nullable)
+- `ad_alexa_skill_enable` (`NUMBER`, nullable)
+- `ad_alexa_skill_enable_from_clicks` (`NUMBER`, nullable)
+- `ad_alexa_skill_enable_from_views` (`NUMBER`, nullable)
+- `ad_alexa_skill_invocations` (`NUMBER`, nullable)
+- `ad_alexa_skill_invocations_from_clicks` (`NUMBER`, nullable)
+- `ad_alexa_skill_invocations_from_views` (`NUMBER`, nullable)
+- `ad_add_to_watchlist` (`NUMBER`, nullable)
+- `ad_add_to_watchlist_from_clicks` (`NUMBER`, nullable)
+- `ad_add_to_watchlist_from_views` (`NUMBER`, nullable)
+- `ad_downloaded_video_plays` (`NUMBER`, nullable)
+- `ad_downloaded_video_plays_from_clicks` (`NUMBER`, nullable)
+- `ad_downloaded_video_plays_from_views` (`NUMBER`, nullable)
+- `ad_rentals` (`NUMBER`, nullable)
+- `ad_rentals_from_clicks` (`NUMBER`, nullable)
+- `ad_rentals_from_views` (`NUMBER`, nullable)
+- `ad_trailer_plays` (`NUMBER`, nullable)
+- `ad_trailer_plays_from_clicks` (`NUMBER`, nullable)
+- `ad_trailer_plays_from_views` (`NUMBER`, nullable)
+- `ad_video_stream_plays` (`NUMBER`, nullable)
+- `ad_video_stream_plays_from_clicks` (`NUMBER`, nullable)
+- `ad_video_stream_plays_from_views` (`NUMBER`, nullable)
+- `ad_combined_purchases` (`NUMBER`, nullable)
+- `ad_combined_sales` (`NUMBER`, nullable)
+- `ad_combined_units_sold` (`NUMBER`, nullable)
+- `ad_combined_purchases_from_clicks` (`NUMBER`, nullable)
+- `ad_combined_purchases_from_views` (`NUMBER`, nullable)
+
+---
+
+Query live via DataDoe MCP `exports_source_get` (connected accounts only), or request rows with `exports_create`.

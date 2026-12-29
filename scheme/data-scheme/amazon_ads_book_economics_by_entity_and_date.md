@@ -14,6 +14,7 @@ Estimated KDP author earnings and profit after ads for Sponsored Products ads, a
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=5e10c29e1e570d4959aadfba5aa1a7dc3f2b303d793c51591090552cf3b578d2
 
 ## Fetch periods

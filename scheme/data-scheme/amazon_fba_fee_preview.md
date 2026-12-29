@@ -14,6 +14,7 @@ Estimated FBA fees for each active FBA offer, kept as a daily snapshot. snapshot
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=9fbbf3da8eb87e9fdb21f62124a48e1b7d8176733f2d3960984d3e6bce1114d7
 
 ## Fetch periods

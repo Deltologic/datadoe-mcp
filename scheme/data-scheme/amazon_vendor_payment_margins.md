@@ -14,6 +14,7 @@ Amazon-reported payment-date cash activity and separate DataDoe settled-invoice 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=880f7a6598f041da41ea145a2b90d4a96b018fdbbf2914a8ea67e8f236440f2e
 
 ## Fetch periods

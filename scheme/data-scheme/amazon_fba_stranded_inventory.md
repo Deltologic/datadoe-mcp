@@ -14,6 +14,7 @@ FBA stranded inventory that is in Amazon fulfillment centers but not available f
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=a4d08771c8d67c28bcedd7cd3685ceb96a632b13b3e242a25312314a1062aede
 
 ## Fetch periods

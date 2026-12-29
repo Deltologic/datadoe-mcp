@@ -18,6 +18,7 @@ Daily marketplace Brand Analytics search terms: top clicked ASINs by customer ke
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d8f74544e6a856dfb6ab916ae57310fa11a74d237c00c0b20a72bfd8d0a26ce8
 
 ### Fetch periods
@@ -61,6 +62,7 @@ Daily marketplace Brand Analytics search terms: top clicked ASINs by customer ke
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=d8f74544e6a856dfb6ab916ae57310fa11a74d237c00c0b20a72bfd8d0a26ce8
 
 ### Fetch periods

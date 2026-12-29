@@ -14,6 +14,7 @@ Invoice line items for Vendor Central. One row per line. Goods, services, and ot
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=225e7ddc71dc18c0eac1cc5c4ece2f974e0c737590d39ca89543d8566a0dfc5f
 
 ## Fetch periods

@@ -14,6 +14,7 @@ Invoice-level lines of Vendor Central payments. One row per line of a payment: i
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=702e2dbb8fe12141e41bd1be8f5d8864bddd149f743cbabc69f81df43a7a52d1
 
 ## Fetch periods

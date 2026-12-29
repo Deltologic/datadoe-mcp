@@ -14,6 +14,7 @@ One row for each promotion Amazon returned on a featured or lowest-priced offer 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=3cdbda5b23cf8918cc55466c30e3ff14c677c9a4a8d7cd8f971d01440fbb27c3
 
 ## Fetch periods

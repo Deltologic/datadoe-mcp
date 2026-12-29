@@ -14,13 +14,18 @@ Hourly units and revenue ordered by Amazon customers per ASIN (GET_VENDOR_REAL_T
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=6deb661209df982eaba69d8624bbd9b31d112a67163fc45f02bb3bc1958a9ca7
 
 ## Fetch periods
 
-- `INITIAL` (28 days, shifted by 4 days)
-- `RECURRING_DAILY` (3 days, shifted by 4 days)
-- `RECURRING_MONTHLY` (28 days, shifted by 4 days)
+- `INITIAL` (28 days)
+- `RECURRING_DAILY` (3 days)
+- `RECURRING_MONTHLY` (28 days)
+
+## Data availability
+
+- `INTRADAY` — DataDoe requests the last 24 hours at 8am, 10am, 1pm, 4pm and 7pm Pacific time (America/Los_Angeles) for every marketplace. The newest hours can be missing or incomplete until Amazon publishes them. The daily fetch after 2am Pacific rereads the last 3 complete UTC days and replaces earlier values. Refresh: 2am, 8am, 10am, 1pm, 4pm, 7pm Pacific.
 
 ## Search aliases
 

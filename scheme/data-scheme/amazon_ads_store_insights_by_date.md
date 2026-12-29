@@ -14,6 +14,7 @@ Daily Brand Store totals: page views, visits, unique visitors, and estimated ord
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=b67372355ea0e0ca413b82544fc89495646ec996212959d236bd6896ef5698d6
 
 ## Fetch periods

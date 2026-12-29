@@ -14,6 +14,7 @@ AWD inbound shipments by shipment id.
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=d190d57b0176fb9854685bb58b4cb2ef782c03000eec9d33d773721f74bf8dba
 
 ## Fetch periods
@@ -63,8 +64,8 @@ AWD inbound shipments by shipment id.
 - `origin_address_country_code` (`TEXT`, nullable)
 - `origin_address_phone_number` (`TEXT`, nullable)
 - `created_at` (`DATE`, nullable)
-- `updated_at` (`DATE`, nullable)
-- `last_seen_at` (`DATE`, required)
+- `updated_at` (`DATE`, nullable) — Amazon's last update time for this record, as returned by the AWD API. Amazon decides when it changes.
+- `last_seen_at` (`DATE`, required) — When DataDoe last received this row from Amazon. DataDoe sets it on every successful fetch, even when no other value changed.
 - `date` (`DATE`, required) — Date the shipment was created.
 
 ---

@@ -14,6 +14,7 @@ Amazon Marketing Stream campaign diagnostics recommendations from dataset sponso
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=87c4febc07c447d311997432fa15a10ddce581e17b0085553934bdde9ad7f328
 
 ## Fetch periods

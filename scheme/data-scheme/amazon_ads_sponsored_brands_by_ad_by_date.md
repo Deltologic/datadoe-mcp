@@ -14,6 +14,7 @@ Sponsored Brands performance per ad and date. Attribution is 14 days. Same-SKU c
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=0dd6cbf08cefd9a67f6dd262de499b5cc512e1440da09091eaa47a07db879795
 
 ## Fetch periods

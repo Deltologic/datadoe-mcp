@@ -14,6 +14,7 @@ Current competitive summary snapshot for each Seller Central ASIN. last_seen_at 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=b7d2aaa9206c5d5dd880f8102264da9cef72f6cdab4d3a7cdc7030d94e8e4e71
 
 ## Fetch periods

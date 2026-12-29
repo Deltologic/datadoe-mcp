@@ -18,6 +18,7 @@ Lookup of DataDoe Amazon accounts for Seller Central, Vendor Central, Amazon Ads
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=6cdde992a36bdedb6fbd17bbcd294941dbf55ac504302db9b232dc0887f1598a
 
 ### Search aliases
@@ -61,6 +62,7 @@ Lookup of DataDoe Amazon accounts for Seller Central, Vendor Central, Amazon Ads
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=6cdde992a36bdedb6fbd17bbcd294941dbf55ac504302db9b232dc0887f1598a
 
 ### Search aliases
@@ -104,6 +106,7 @@ Lookup of DataDoe Amazon accounts for Seller Central, Vendor Central, Amazon Ads
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: no
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=6cdde992a36bdedb6fbd17bbcd294941dbf55ac504302db9b232dc0887f1598a
 
 ### Search aliases

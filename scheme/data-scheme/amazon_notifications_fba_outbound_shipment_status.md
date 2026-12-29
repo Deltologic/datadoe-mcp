@@ -14,6 +14,7 @@ Near real-time Amazon SP-API FBA_OUTBOUND_SHIPMENT_STATUS notifications for FBA 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=172eed3bd2d9f32b049d0bc1fde08d7927dc4c38482135846f0d9311d5075ba4
 
 ## Fetch periods

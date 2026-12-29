@@ -18,6 +18,7 @@ Near real-time Amazon SP-API DETAIL_PAGE_TRAFFIC_EVENT notifications for detail 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=7f3aeb3af8ce6fd83a9167de473791995624da9c850a8b55e117f3e75f671902
 
 ### Fetch periods
@@ -54,6 +55,7 @@ Near real-time Amazon SP-API DETAIL_PAGE_TRAFFIC_EVENT notifications for detail 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=VENDOR_CENTRAL&table=7f3aeb3af8ce6fd83a9167de473791995624da9c850a8b55e117f3e75f671902
 
 ### Fetch periods

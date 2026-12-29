@@ -14,6 +14,7 @@ One row per Amazon Ads connection with its Amazon Ads profile: account type and 
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=2cb8447d6f8a87eec209d1f9fc797f608b53f4d262d662c2098cda8409129b44
 
 ## Fetch periods

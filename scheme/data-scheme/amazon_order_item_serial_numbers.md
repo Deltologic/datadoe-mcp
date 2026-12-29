@@ -14,6 +14,7 @@ Serial values Amazon returned for Fulfillment by Amazon order lines. Each row is
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=9b64c17ead24c679d8566bd9612e3e8c512e88f0658cbf6eff336a5c0b12af8b
 
 ## Fetch periods

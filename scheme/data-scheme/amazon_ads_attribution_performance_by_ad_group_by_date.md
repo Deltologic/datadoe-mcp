@@ -14,6 +14,7 @@ Amazon Attribution Performance by Ad Group: off-Amazon traffic measured by Amazo
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=47e100b3b3342182eb17ce4cad2825200bb14d9bb5455de84b1a3f01ac189d88
 
 ## Fetch periods

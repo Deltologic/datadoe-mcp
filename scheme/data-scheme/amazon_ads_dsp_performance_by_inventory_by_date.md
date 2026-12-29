@@ -14,6 +14,7 @@ Amazon DSP inventory performance per advertiser, date, order, line item, site or
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=135d3293a4d487d57c895305380af6259a3e7bceec0e727ddc27ea7348c1ef28
 
 ## Fetch periods

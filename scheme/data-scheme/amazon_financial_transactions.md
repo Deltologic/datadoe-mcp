@@ -14,6 +14,7 @@ Seller Central finances transactions, one latest stored row per transaction id o
 - User-managed: no
 - Default dataset: yes
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=SELLER_CENTRAL&table=3f67a61127b23010777ff4b6656c02b498fe168fca652c6aa736540b269aa70e
 
 ## Fetch periods

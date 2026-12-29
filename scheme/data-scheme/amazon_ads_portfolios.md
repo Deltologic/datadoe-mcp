@@ -14,6 +14,7 @@ Amazon Ads portfolios with budget caps, serving status and budget usage. One row
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=8bf36701444f6d3172457c7191c8a191b3a09bc0f5dbdb8a329ee1a8ae9054f1
 
 ## Fetch periods

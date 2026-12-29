@@ -14,6 +14,7 @@ Exact Amazon Ads invoice lines. One row per invoice and line position in the lat
 - User-managed: no
 - Default dataset: no
 - Rows count towards billing: yes
+- High volume: no
 - Hub: https://www.datadoe.com/hub/data-scheme?source=AMAZON_ADS&table=165d07b93d21248c7a96b2fb0d99b40affddf7e0270db597f71cfea98dc8062b
 
 ## Fetch periods
