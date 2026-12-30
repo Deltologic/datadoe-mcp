@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 297 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 299 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -62,7 +62,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 5000 (API) / 50 (MCP)
-- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set Amazon Business quantity-discount tiers. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
+- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set quantity-discount tiers when the product type allows that plan. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_LISTINGS_DETAILS_UPDATE`: Update listing details
@@ -394,7 +394,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 
 ### Orders
 
-`AMAZON_ORDERS_FIND` and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.
+`AMAZON_ORDERS_FIND`, `AMAZON_ORDERS_GET`, and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.
 
 #### `AMAZON_ORDERS_CANCEL`: Cancel order
 
@@ -431,6 +431,24 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Max items: 1 (API) / 1 (MCP)
 - Description: Live preview of current orders through Amazon `searchOrders`. One search per Action. Pass `paginationToken` to read the next page. Amazon allows about one search every 3 minutes. `marketplaceIds` can include only marketplaces connected as Sellers in this Organization for the same selling partner. Omit `marketplaceIds` to use the connected marketplace. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access.
 - Result: The Amazon `searchOrders` payload, including `nextToken` when another page exists.
+
+#### `AMAZON_ORDERS_GET`: Get order
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Live preview of one current order through Amazon `getOrder` version 2026-01-01. One order per Action. Amazon allows about one request every 2 seconds. The order must belong to the marketplace of the selected Seller Central account. DataDoe uses the Seller Central connection to choose the Amazon region. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access. Gift messages, buyer customization files, vehicle identifiers, trade-ins, and payment applicants are returned only when `includedData` has one of those sets.
+- Result: The Amazon `getOrder` payload for that order, including its items. Optional sections appear only when Amazon returns them.
+
+#### `AMAZON_ORDERS_CANCEL_FULL`: Cancel whole order
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. If DataDoe cannot find out whether Amazon received the cancellation, the Action ends with `CANCELLATION_UNCONFIRMED`. Check that order in Seller Central before starting another cancellation. This Action does not require PII access.
+- Result: Pending until Amazon shows the order as cancelled. The result records the fulfillment status and whether a cancellation was sent. It does not include the order.
 
 #### `AMAZON_ORDERS_GET_METRICS`: Get order metrics
 
@@ -3350,7 +3368,11 @@ Industry audiences are available when the seller is enrolled in Amazon Business.
 
 A price change merges the selected audience, currency, and marketplace. Other audiences stay as they are. Quantity discounts, price limits, and automated pricing rules stay as they are unless you send a new quantity-discount plan. If Seller Central has an automated pricing rule for that audience, Amazon applies the rule instead of the price you send.
 
-`quantityDiscount` is for an Amazon Business or industry audience. `discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5% off the single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is the minimum quantity for that tier. Omit `quantityDiscount` to leave the current tiers in place.
+`quantityDiscount` can apply to an omitted audience, `ALL`, `B2B`, or an industry audience when that seller, marketplace, and product type allow the plan. Send `productType` with a quantity discount. DataDoe checks the plan against the product-type schema and does not submit a plan the schema rejects.
+
+In the United States store, a quantity plan on `ALL` or `B2B` applies to both business and consumer orders. DataDoe sends that plan once. It does not send a second price update to copy the tiers onto the other audience. In other stores, Amazon documents quantity plans for business offers.
+
+`discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5 percentage points off that offer's single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is an integer from 1 to 999999. Omit `quantityDiscount` to leave the current tiers in place. A price with no audience and no quantity discount updates the `ALL` price only.
 
 You can send more than one audience for the same SKU. DataDoe sends them in one price update. Do not repeat the same audience for a SKU.
 
@@ -3502,7 +3524,7 @@ Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_
 
 These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.
 
-`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 44 IANA zones; zones such as `Europe/Warsaw` or `Europe/Berlin` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
+`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Lisbon` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
 
 `AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).
 
