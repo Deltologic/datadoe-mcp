@@ -2361,6 +2361,7 @@ You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `mar
 
 Some update fields have conditions:
 
+- To stop future automatic videos on a US-only Sponsored Products campaign, send `adProduct` as `SPONSORED_PRODUCTS` and `optOuts.videoExtension` as `["AUTO_ASSEMBLED"]`. Send `[]` to allow new videos. Existing videos keep serving. Use the Ads console if other opt-out settings are present.
 - `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
 - `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands. For the number of boosts a campaign can have, see Campaigns with several audience bid boosts
 - a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal

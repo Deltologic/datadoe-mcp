@@ -28734,19 +28734,19 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Not invoiced revenue or cash."
+          "description": "DataDoe calculation. Sum of projected line revenue for one purchase order and source. When source is REGULAR, line revenue is ordered quantity times net cost, and the price unit must be EACH or EACHES. When source is DIRECT_FULFILLMENT, line revenue is the tax-exclusive net price times the ordered item units. NULL unless uploaded_cogs_complete is true. Every line must have a matching uploaded cost, a known quantity and a known price, no line can be cancelled, and all lines must use one currency. The total can be NULL when the order line tables show revenue. uploaded_cogs_missing_reason gives the line reasons. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Sum of projected line margins for one purchase order and source. A line margin is projected revenue minus uploaded costs on the PO date. When source is REGULAR, line revenue is ordered quantity times net cost, and the price unit must be EACH or EACHES. When source is DIRECT_FULFILLMENT, line revenue is the tax-exclusive net price times the ordered item units. NULL unless uploaded_cogs_complete is true. Every line must have a matching uploaded cost, a known quantity and a known price, no line can be cancelled, and all lines must use one currency. The total can be NULL when the order line tables show revenue. uploaded_cogs_missing_reason gives the line reasons. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "projected_product_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. projected_product_margin_value as a percentage of projected_product_revenue_value for one purchase order and source. NULL unless uploaded_cogs_complete is true. Every line must have a matching uploaded cost, a known quantity and a known price, no line can be cancelled, and all lines must use one currency. The total can be NULL when the order line tables show revenue. uploaded_cogs_missing_reason gives the line reasons. Also NULL when projected revenue is zero. Not complete net profit."
         },
         {
           "name": "source_lines",
@@ -35968,19 +35968,19 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected Direct Fulfillment revenue is the tax-exclusive net price times the ordered item units. Cancelled orders are excluded. Not invoiced revenue or cash."
+          "description": "DataDoe calculation. Projected Direct Fulfillment revenue is the tax-exclusive net price times the ordered item units. A missing price or an ordered quantity that DataDoe cannot convert to item units leaves projected revenue and margin NULL. Line revenue does not need an uploaded cost. A line on a cancelled order keeps its projected revenue, but its margin is NULL. To total active orders only, keep lines where uploaded_cogs_missing_reason is NULL or is not cancelled_order. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin is projected revenue minus uploaded costs on the PO date. Projected Direct Fulfillment revenue is the tax-exclusive net price times the ordered item units. A missing price or an ordered quantity that DataDoe cannot convert to item units leaves projected revenue and margin NULL. Margin is also NULL when the order is cancelled or uploaded_cogs_complete is false. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "projected_product_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. projected_product_margin_value as a percentage of projected_product_revenue_value. NULL when the margin is NULL or projected revenue is zero. Not complete net profit."
         },
         {
           "name": "marketplace_id",
@@ -36686,19 +36686,19 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Not invoiced revenue or cash."
+          "description": "DataDoe calculation. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing price, a missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves projected revenue and margin NULL. Line revenue does not need an uploaded cost. A line on a cancelled order keeps its projected revenue, but its margin is NULL. To total active orders only, keep lines where uploaded_cogs_missing_reason is NULL or is not cancelled_order. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin is projected revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing price, a missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves projected revenue and margin NULL. Margin is also NULL when the order is cancelled or uploaded_cogs_complete is false. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "projected_product_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. projected_product_margin_value as a percentage of projected_product_revenue_value. NULL when the margin is NULL or projected revenue is zero. Not complete net profit."
         },
         {
           "name": "marketplace_id",
