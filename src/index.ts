@@ -113,6 +113,8 @@ export interface ActionSchemeEntry {
     readonly description: string;
     readonly result: string;
     readonly detailsJsonSchema: unknown;
+    /** JSON Schema of the result, for the Action types that publish one. */
+    readonly resultJsonSchema?: unknown;
 }
 
 export interface ActionScheme {
@@ -483,7 +485,8 @@ function getActionDetailsSchema(input: unknown): CallToolResult {
         startTool: 'actions_start',
         enabled: false,
         ...documentation,
-        jsonSchema: applyMcpDetailsJsonSchema(action)
+        jsonSchema: applyMcpDetailsJsonSchema(action),
+        ...(action.resultJsonSchema === undefined ? {} : { resultJsonSchema: action.resultJsonSchema })
     };
     return toSuccessResult(
         `Returned the details schema of ${action.type} (${action.label}, ${action.access}), including its description, result, group, item limit and group guides. An Organization owner enables each Action type in the DataDoe app under Settings > Actions.`,

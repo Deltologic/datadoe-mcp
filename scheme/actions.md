@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 300 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 314 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -3973,3 +3973,168 @@ These Actions read and change the Sponsored Display exclusion lists on the selec
 DataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.
 
 Use FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check.
+
+### AMC custom models
+
+Prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC. These Actions need a North American AWS Clean Rooms-backed AMC instance.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_FIND`: Find AMC ML input channels
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read ML input channels for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send mlInputChannelId to retrieve one channel. Custom models need a North American AWS Clean Rooms-backed instance. A READY AMC binding alone is not enough.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_ADD`: Create an AMC ML input channel
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. The SQL must read from AMC tables that end in _for_audiences. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_REMOVE`: Delete an AMC ML input channel
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_FIND`: Find AMC trained models
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read trained models for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelId to retrieve one model, including channel references, compute, audience and export eligibility, metric and log status, and expiry when Amazon supplies them.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_ADD`: Train an AMC custom model
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_REMOVE`: Delete an AMC trained model
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_FIND`: Find AMC inference jobs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read inference jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelInferenceJobId to retrieve one job, including model, channel, status, eligibility, metric and log status, and expiry when Amazon supplies them.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_ADD`: Start an AMC inference job
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_REMOVE`: Delete an AMC inference job
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_FIND`: Find AMC modeled datasets
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read modeled datasets for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetId to retrieve one dataset, including schema, name, description, and status.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_ADD`: Create an AMC modeled dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one modeled dataset. The name starts with a lowercase letter and has only lowercase letters, digits and underscores. Send schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE`: Delete an AMC modeled dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND`: Find AMC modeled dataset upload jobs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read modeled dataset upload jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetUploadJobId to retrieve one job, including dataset, source, strategy, estimated row count, and source expiry. Amazon has no delete operation for upload jobs.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD`: Upload model output into an AMC dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### Guide: AMC custom models
+
+These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.
+
+- They need AMC enabled for the Seller or Vendor, and the connected AMC instance must be a completed North American instance that uses AWS Clean Rooms. A READY binding alone is not enough. DataDoe never uses another instance of the same AMC account.
+- AMC must be connected with the Amazon Ads connection that the Seller or Vendor uses now. If either changes before the Action runs, the Action stops and sends no write.
+- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.
+- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.
+- A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.
+- Every create and delete needs a dry run first. The dry run returns `confirmationKey`, `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.
+- To run the write, check the dry run, then send the same request with `dryRun` false and the `confirmationKey` as `idempotencyKey`. One key runs one write. If the request, the AMC instance or the Amazon Ads connection changes, do the dry run again.
+- If Amazon does not confirm a write, the Action stays IN_PROGRESS and DataDoe does not send the write again. For a delete, DataDoe keeps checking whether the resource is gone. For a create, DataDoe cannot confirm the result later, because Amazon does not show which request created a resource. Use FIND to look for it. A matching resource can come from another tool that uses the same AMC instance. After 24 hours without confirmation, the Action ends with ERROR. Use FIND to check before you start it again.
+- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.
+
+The SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:
+
+```json
+{
+  "name": "training-channel",
+  "configuredModelAlgorithmAssociationArn": "<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>",
+  "enforceUserLevelTargeting": false,
+  "query": {
+    "sql": "SELECT user_id FROM conversions_for_audiences",
+    "timeWindowStart": "2026-01-01T00:00:00Z",
+    "timeWindowEnd": "2026-01-02T00:00:00Z"
+  }
+}
+```
+
+Replace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your configured model algorithm association in AWS Clean Rooms ML.
+
+A pending create result looks like `{"success":[{"index":0,"mlInputChannelId":"channel-1","status":"CREATE_IN_PROGRESS","statusReason":null,"pending":true}],"error":[]}`. After FIND returns `status: "ACTIVE"`, send that `mlInputChannelId` to training.
+
+See [AMC custom models](https://www.datadoe.com/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models).

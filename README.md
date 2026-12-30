@@ -154,6 +154,7 @@ Actions let your AI agent read and change your Amazon account through DataDoe. W
 - find, create, update and remove Amazon Ads campaigns, ad groups, targets and ads
 - manage Amazon Ads budget and bid rules, audiences, Brand Store pages, attribution and recommendations
 - read, add to and clear Sponsored Display website, creator and app exclusion lists
+- prepare AMC training data, train custom models, score data and load the output into an AMC dataset
 - check balances and payouts, and work with Amazon action items
 
 <div align="center">
