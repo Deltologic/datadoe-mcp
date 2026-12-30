@@ -59101,37 +59101,37 @@
           "name": "operation",
           "type": "TEXT",
           "nullable": false,
-          "description": "SB_BUDGET_RECOMMENDATIONS / SP_BUDGET_RULE_EVENTS / SB_BUDGET_RULE_EVENTS / SP_BID_RECOMMENDATIONS / SP_KEYWORD_RECOMMENDATIONS / SB_BID_RECOMMENDATIONS / SP_PRODUCT_TARGET_RECOMMENDATIONS / SB_KEYWORD_RECOMMENDATIONS / SB_PRODUCT_TARGET_RECOMMENDATIONS."
+          "description": "SB_BUDGET_RECOMMENDATIONS / SP_BUDGET_RULE_EVENTS / SB_BUDGET_RULE_EVENTS / SP_BID_RECOMMENDATIONS / SP_KEYWORD_RECOMMENDATIONS / SB_BID_RECOMMENDATIONS / SP_PRODUCT_TARGET_RECOMMENDATIONS / SB_KEYWORD_RECOMMENDATIONS / SB_PRODUCT_TARGET_RECOMMENDATIONS / SP_PRODUCT_READINESS / SD_PRODUCT_READINESS / SP_PRODUCT_SEGMENT."
         },
         {
           "name": "ad_product",
           "type": "TEXT",
           "nullable": false,
-          "description": "SPONSORED_PRODUCTS / SPONSORED_BRANDS."
+          "description": "SPONSORED_PRODUCTS / SPONSORED_BRANDS / SPONSORED_DISPLAY. SPONSORED_DISPLAY is used for product readiness account queries."
         },
         {
           "name": "recommendation_type",
           "type": "TEXT",
           "nullable": false,
-          "description": "BUDGET / BUDGET_RULE_EVENT / BID / KEYWORD / PRODUCT_TARGET."
+          "description": "BUDGET / BUDGET_RULE_EVENT / BID / KEYWORD / PRODUCT_TARGET / PRODUCT_READINESS / PRODUCT_SEGMENT. PRODUCT_SEGMENT here is the Sponsored Products account query. It is not BRAND_PRODUCT_SEGMENT."
         },
         {
           "name": "ad_campaign_id",
           "type": "TEXT",
           "nullable": true,
-          "description": null
+          "description": "Empty on product readiness and product segment rows."
         },
         {
           "name": "ad_group_id",
           "type": "TEXT",
           "nullable": true,
-          "description": null
+          "description": "Empty on product readiness and product segment rows."
         },
         {
           "name": "asin",
           "type": "TEXT",
           "nullable": true,
-          "description": "Set only when the request has exactly one ASIN."
+          "description": "Set only when the request has exactly one ASIN. Empty on product readiness and product segment rows, because each recommendation can name more than one ASIN."
         },
         {
           "name": "request_parameters",
@@ -59143,7 +59143,7 @@
           "name": "recommendation_payload",
           "type": "JSON",
           "nullable": true,
-          "description": "Same as JSON payload from Amazon Ads API."
+          "description": "Same as the JSON payload from Amazon Ads API. For product readiness and product segment, unnest recommendations, then recommendedObjects, and keep objects whose recommendedObjectType is ASIN. The ASIN is recommendedObjectId. Read segmentSignal, description and proofPoint from recommendationInsight.insightTexts by matching each key to its value. Do not join every insight text to every object. recommendedAction.href, linkText and method are optional. Do not follow href."
         },
         {
           "name": "response_status",
@@ -59161,7 +59161,7 @@
           "name": "failure_code",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon error code or HTTP_<status>. Null on SUCCESS."
+          "description": "Amazon error code or HTTP_<status>. NO_RESPONSE when Amazon sent no response. Null on SUCCESS."
         },
         {
           "name": "observed_at_utc",
@@ -59173,7 +59173,7 @@
           "name": "expires_at_utc",
           "type": "DATE",
           "nullable": true,
-          "description": "Recommendation expiry. Currently always null."
+          "description": "Recommendation expiry. DataDoe leaves this empty. Product readiness and product segment expiry stays on recommendations[].expiryDateTime in recommendation_payload."
         },
         {
           "name": "is_latest_snapshot",
@@ -59188,7 +59188,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Daily snapshots of Amazon Ads budget, bid, keyword, product-target and budget-rule-event recommendations for Sponsored Products and Sponsored Brands. One row per request and UTC day; is_latest_snapshot = TRUE is the current answer of a request. Errors are stored as snapshots too.",
+      "description": "Daily snapshots of Amazon Ads recommendations. Sponsored Products and Sponsored Brands rows cover budget, bid, keyword, product-target and budget-rule-event recommendations. Sponsored Products and Sponsored Display rows also cover product readiness. Sponsored Products rows also cover product segment. One row is one request on one UTC day. is_latest_snapshot = TRUE is the current answer for that request. DataDoe collects product readiness and product segment even when the account has no ads. A successful call with an empty list is SUCCESS. A failed call is a separate ERROR row. History starts at the first successful collection. Each product readiness or product segment request asks for at most 300 results. Amazon does not document a next page, so the stored list can be incomplete.",
       "requiresDatePeriod": true,
       "issues": [],
       "relatedActions": [
@@ -59198,6 +59198,10 @@
         },
         {
           "type": "AMAZON_ADS_SP_TARGET_RECOMMENDATIONS_FIND",
+          "relation": "live"
+        },
+        {
+          "type": "AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND",
           "relation": "live"
         }
       ],
