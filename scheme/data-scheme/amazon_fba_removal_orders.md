@@ -22,6 +22,10 @@ FBA removal order line items with quantities, fees, and status.
 - `INITIAL` (730 days)
 - `RECURRING_DAILY` (30 days)
 
+## Data availability
+
+- `INTRADAY` — DataDoe requests the last 30 days of removal orders at 2am, 8am, 10am, 1pm, 4pm and 7pm in the marketplace time zone. These times are when the fetch starts. Rows appear after Amazon generates the report and after DataDoe imports and exports it. Refresh: 2am, 8am, 10am, 1pm, 4pm, 7pm.
+
 ## Related actions
 
 - `AMAZON_FBA_REMOVAL_ORDERS_ADD` — writes: writes rows to this table

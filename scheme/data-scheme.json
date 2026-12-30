@@ -2827,6 +2827,10 @@
           "relation": "writes"
         },
         {
+          "type": "AMAZON_ORDERS_REFUND",
+          "relation": "writes"
+        },
+        {
           "type": "AMAZON_ORDERS_CONFIRM_SHIPMENT",
           "relation": "writes"
         },
@@ -8430,6 +8434,11 @@
           "numberOfDays": 30
         }
       ],
+      "dataAvailability": {
+        "type": "INTRADAY",
+        "description": "DataDoe requests the last 30 days of removal orders at 2am, 8am, 10am, 1pm, 4pm and 7pm in the marketplace time zone. These times are when the fetch starts. Rows appear after Amazon generates the report and after DataDoe imports and exports it.",
+        "refreshAt": "2am, 8am, 10am, 1pm, 4pm, 7pm"
+      },
       "sources": [
         "connections",
         "raw_sp_api_report_fba_removal_orders"
@@ -13999,6 +14008,12 @@
       "description": "Physical return events, not payout refunds. FBA rows are items received at a fulfillment center; date is return/receipt date. FBM rows are return requests by return-request date. quantity is returned units. fnsku and fba_customer_comments are FBA only. product_name is the name on the returns report (FBA product-name, FBM item-name). amazon_return_detailed_disposition is FBA only (SELLABLE, CUSTOMER_DAMAGED, DEFECTIVE, etc.). cogs_* is unit cost as of the return date, times quantity. For payout refunds use amazon_settlements_with_cogs where settlement_type is REFUND.",
       "requiresDatePeriod": true,
       "issues": [],
+      "relatedActions": [
+        {
+          "type": "AMAZON_ORDERS_REFUND",
+          "relation": "writes"
+        }
+      ],
       "fetchPeriods": [
         {
           "type": "INITIAL",
@@ -16381,7 +16396,7 @@
           "name": "total_rating_count",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Number of ratings included in the rating snapshot. Not the number of new reviews in the period. Do not sum across periods. Empty when Amazon returned no rating snapshot; Amazon sends a count of 0 without a star rating in that case, which is not a real zero."
+          "description": "Number of ratings included in the rating snapshot. Not the number of new reviews in the period. Do not sum across periods or ASINs, because products in one variation family can share the same count. Empty when Amazon returned no rating snapshot; Amazon sends a count of 0 without a star rating in that case, which is not a real zero."
         },
         {
           "name": "total_review_count",
@@ -16420,7 +16435,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Product star ratings and review counts by child ASIN, marketplace, and period for a Seller Central account. This is not buyer feedback left for the seller, and it does not include review text. Review counts cover the returned period. Ratings are the product rating at the snapshot, not new reviews in that period. date is the start of the period Amazon returned. A week or month stays one row. An empty metric means Amazon did not return a value. It is not a confirmed zero. A stored review count of zero is a real zero. An empty total_rating_count with empty ratings means Amazon returned no rating snapshot for that ASIN and period, not that the product has no ratings. Initial collection covers 365 days of activity and 12 completed calendar months of rating snapshots. Activity refreshes cover seven days daily and 31 days every 30 days in batches of at most seven days with DAY output. Amazon returns the star rating for a completed calendar month. A single day does not include the star rating. Amazon returns rating snapshots for only some ASINs, and for some accounts a completed month has no products. Such a month adds no MONTH row. The latest completed month refreshes every day. Two completed months refresh every 30 days. Amazon does not return the calendar month that is still in progress.",
+      "description": "Product star ratings and review counts by child ASIN, marketplace, and period for a Seller Central account. This is not buyer feedback left for the seller, and it does not include review text. Review counts cover the returned period. Ratings are the product rating at the snapshot, not new reviews in that period. date is the start of the period Amazon returned. A week or month stays one row. An empty metric means Amazon did not return a value. It is not a confirmed zero. A stored review count of zero is a real zero. An empty total_rating_count with empty ratings means Amazon returned no rating snapshot for that ASIN and period, not that the product has no ratings. Initial collection covers 365 days of activity and 12 completed calendar months of rating snapshots. Activity refreshes cover seven days daily and 31 days every 30 days in batches of at most seven days with DAY output. DataDoe collects a DAY rating snapshot for each day, starting from the first daily collection. Amazon keeps daily snapshots for about nine days, so earlier days have no star rating. To follow a rating over time, use DAY rows. A MONTH row holds the rating at the time DataDoe collected it, not at the end of that month, so do not compare MONTH rows to measure a change. Amazon can return the same rating and total_rating_count for every child ASIN in a variation family. Do not add total_rating_count across ASINs. Amazon returns rating snapshots for only some ASINs, and for some accounts a completed month has no products. Such a month adds no MONTH row. The latest completed month refreshes every day. Two completed months refresh every 30 days. Amazon does not return the calendar month that is still in progress.",
       "requiresDatePeriod": true,
       "issues": [],
       "prerequisites": "Requires a Seller Central connection. Vendor Central does not provide these product ratings and review counts.",
@@ -17789,6 +17804,12 @@
       "description": "Seller Central finances transactions, one latest stored row per transaction id on a DataDoe connection. A hold and its release stay as separate rows when Amazon gives them separate ids. total_amount is the signed total Amazon sent, once per row, in the reported currency. Summing every row counts a hold and its release twice and mixes Transfers with sales. For a deferred forecast, use is_outstanding_deferred = TRUE, group by currency, and keep rows with an empty expected_release_at or total_amount. posted_at is the UTC posting time of this transaction id. date is that instant as a marketplace-local calendar date, with America/Los_Angeles for the US and Canada, and Export from and to filters use date. expected_release_at is the maturity time Amazon reported while the transaction is deferred. It can change and is not a bank deposit time. is_outstanding_deferred is true only for a stored DEFERRED status with no stored release. The first finances load reads 370 one-day posted windows, the daily load reads 8 one-day windows, and the 10am and 4pm loads read 2 posted days in the marketplace time zone. Those are start times, not a promise of when the row appears. Deferred rows outside those windows can keep an old status, reason, or maturity time. A later release row can clear a known hold. This table does not list every current hold at Amazon. Sums skip empty amounts. For example, read adjustment_event_id for the adjustment event on this transaction and seller_removal_order_id for the removal order reference supplied by the seller.",
       "requiresDatePeriod": true,
       "issues": [],
+      "relatedActions": [
+        {
+          "type": "AMAZON_ORDERS_REFUND",
+          "relation": "writes"
+        }
+      ],
       "fetchPeriods": [
         {
           "type": "INITIAL",
@@ -28713,19 +28734,19 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "projected_product_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "source_lines",
@@ -30761,7 +30782,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Weekly forward customer-demand forecast per child ASIN from the Amazon Vendor Forecasting report. Each request returns only the latest forecast. DataDoe stores each weekly fetch as a snapshot keyed by date (forecast generation date). Amazon forecasts week 0 through week 47 from that date, so each snapshot has 48 forward weeks (start_forecasting_date and end_forecasting_date). The same week can appear on later snapshots. Filter to MAX(date) per child_asin and week for the current forecast. Rows are not additive across date snapshots.",
+      "description": "Weekly forward customer-demand forecast per child ASIN from the Amazon Vendor Forecasting report. Each request returns only the latest forecast. DataDoe stores each weekly fetch as a snapshot keyed by date (forecast generation date). DataDoe stores Amazon forecastGenerationDate, startDate and endDate as returned. Consecutive weekly snapshots can repeat the same forecast totals, and some weekly snapshots can be missing. Amazon forecasts week 0 through week 47 from that date, so each snapshot has 48 forward weeks (start_forecasting_date and end_forecasting_date). The same week can appear on later snapshots. Filter to MAX(date) per child_asin and week for the current forecast. Rows are not additive across date snapshots.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -31053,7 +31074,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Daily snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -31209,7 +31230,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Daily snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -31914,7 +31935,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Daily snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -32070,7 +32091,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Daily snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -32661,7 +32682,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -32817,7 +32838,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -33222,7 +33243,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Weekly sales, traffic, and inventory per child ASIN. Weeks start on Sunday and end on Saturday. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory and open purchase-order units are end-of-period snapshots and are not additive across periods. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current week and the previous seven weeks. Older weekly inventory stays empty. Sales and traffic history is about two years. For a stock balance, use the latest week, then add ASINs if you need a catalog figure. Prefer the weekly catalog total when Amazon has already calculated it.",
+      "description": "Weekly sales, traffic, and inventory per child ASIN. Weeks start on Sunday and end on Saturday. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory units are end-of-period snapshots and are not additive across periods. Open purchase-order units are the sum of the daily open purchase-order units in this period. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current week and the previous seven weeks. Older weekly inventory stays empty. Sales and traffic history is about two years. For a stock balance, use the latest week, then add ASINs if you need a catalog figure. Prefer the weekly catalog total when Amazon has already calculated it.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -33398,7 +33419,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -33554,7 +33575,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -33959,7 +33980,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Weekly catalog totals for one Vendor connection and marketplace. Weeks start on Sunday and end on Saturday. Amazon returns one total for the catalog. It is not the sum of ASIN rows. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory and open purchase-order units are end-of-period snapshots and are not additive across periods. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current week and the previous seven weeks. Older weekly inventory stays empty. Sales and traffic history is about two years.",
+      "description": "Weekly catalog totals for one Vendor connection and marketplace. Weeks start on Sunday and end on Saturday. Amazon returns one total for the catalog. It is not the sum of ASIN rows. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory units are end-of-period snapshots and are not additive across periods. Open purchase-order units are the sum of the daily open purchase-order units in this period. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current week and the previous seven weeks. Older weekly inventory stays empty. Sales and traffic history is about two years.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -34144,7 +34165,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -34300,7 +34321,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -34705,7 +34726,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Monthly sales, traffic, and inventory per child ASIN. Months start on day 1. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory and open purchase-order units are end-of-period snapshots and are not additive across periods. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current month and the previous 23 months. Older monthly inventory stays empty. Sales and traffic history is about two years. For a stock balance, use the latest month, then add ASINs if you need a catalog figure. Prefer the monthly catalog total when Amazon has already calculated it.",
+      "description": "Monthly sales, traffic, and inventory per child ASIN. Months start on day 1. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory units are end-of-period snapshots and are not additive across periods. Open purchase-order units are the sum of the daily open purchase-order units in this period. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current month and the previous 23 months. Older monthly inventory stays empty. Sales and traffic history is about two years. For a stock balance, use the latest month, then add ASINs if you need a catalog figure. Prefer the monthly catalog total when Amazon has already calculated it.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -34880,7 +34901,7 @@
           "name": "manufacturing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Manufacturing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "manufacturing_retail_average_vendor_lead_time_days",
@@ -35036,7 +35057,7 @@
           "name": "sourcing_retail_open_purchase_order_units",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. End-of-period snapshot; not additive across days. Not unfilled customer orders (unfilled_customer_ordered_units)."
+          "description": "Sourcing view. Confirmed purchase-order units Amazon has not received yet. Amazon returns the sum of the daily open purchase-order units in this period. Not an end-of-period snapshot. Not unfilled customer orders (unfilled_customer_ordered_units)."
         },
         {
           "name": "sourcing_retail_average_vendor_lead_time_days",
@@ -35441,7 +35462,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Monthly catalog totals for one Vendor connection and marketplace. Months start on day 1. Amazon returns one total for the catalog. It is not the sum of ASIN rows. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory and open purchase-order units are end-of-period snapshots and are not additive across periods. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current month and the previous 23 months. Older monthly inventory stays empty. Sales and traffic history is about two years.",
+      "description": "Monthly catalog totals for one Vendor connection and marketplace. Months start on day 1. Amazon returns one total for the catalog. It is not the sum of ASIN rows. Rates and averages, including net PPM, vendor confirmation rate, received fill rate, sell-through, Ultra Fast Track, sourceable replenishment out-of-stock, and lost Featured Offer, are Amazon figures for this period. Do not average or sum ASIN or daily rows to recreate them. Shipped COGS, shipped revenue, contra-COGS, and Net PPM measure Amazon retail economics, not the vendor's own product margin. Inventory units are end-of-period snapshots and are not additive across periods. Open purchase-order units are the sum of the daily open purchase-order units in this period. Columns prefixed manufacturing_retail_ are Amazon manufacturing-view metrics for all ASINs the vendor manufactures. Columns prefixed sourcing_retail_ are Amazon sourcing-view metrics for ASINs this vendor sourced directly to Amazon (distributor view). DataDoe fetches both views and joins them onto one ASIN-day; the prefixes are overlapping views, not two independent facts and not additive — never sum them or revenue and units double-count. Shipped units/revenue often match because Amazon returns the same shippedOrders in both views; matching is expected, not a copied row. Ordered units/revenue exist only under manufacturing. Contra-COGS is typically populated only under sourcing. Use manufacturing_retail_ for glance views, customer-ordered units/revenue (retail demand, not purchase orders), and net PPM. Use sourcing_retail_ for purchase-order fill metrics (vendor_confirmation_rate, received_fill_rate) and contra-COGS. Amazon-to-vendor purchase-order quantity is amazon_vendor_purchase_orders.ordered_quantity. Either prefix alone is valid for shipped revenue/COGS — pick one view per analysis, not both. Amazon returns inventory for the current month and the previous 23 months. Older monthly inventory stays empty. Sales and traffic history is about two years.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
@@ -35947,7 +35968,7 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected Direct Fulfillment revenue is the tax-exclusive net price times the ordered item units. Cancelled orders are excluded. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
@@ -36563,7 +36584,7 @@
           "name": "net_cost_unit_of_measure",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon price unit for net_cost_amount. EACH means the price is not a weight unit. It does not mean the amount is for one retail item. NULL is expected on rows stored before DataDoe kept this unit. Weight units such as POUNDS or KILOGRAMS are prices by weight."
+          "description": "Amazon price unit for net_cost_amount. EACH means the price is not a weight unit. It does not mean the amount is for one retail item. When Amazon returns a net cost and omits the unit, DataDoe stores EACH. NULL is expected on rows stored before DataDoe kept this unit. Weight units such as POUNDS or KILOGRAMS are prices by weight. Projected revenue stays NULL until a refresh stores EACH or EACHES."
         },
         {
           "name": "uploaded_cogs_unit_item_value",
@@ -36665,19 +36686,19 @@
           "name": "projected_product_revenue_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Not invoiced revenue or cash."
         },
         {
           "name": "projected_product_margin_value",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "projected_product_margin_percentage",
           "type": "NUMBER",
           "nullable": true,
-          "description": "DataDoe calculation. Projected product margin uses tax-exclusive wholesale revenue minus uploaded costs on the PO date. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
+          "description": "DataDoe calculation. Projected product margin uses projected purchase-order revenue minus uploaded costs on the PO date. Projected purchase-order revenue is ordered quantity times net_cost_amount when net_cost_unit_of_measure is EACH or EACHES. A missing historical unit or a weight unit such as POUNDS or KILOGRAMS leaves this value NULL. Cancelled orders are excluded. Not invoiced revenue, cash or complete net profit."
         },
         {
           "name": "marketplace_id",

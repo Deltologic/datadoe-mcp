@@ -4,7 +4,7 @@
 - Available in: Vendor Central
 - Data scheme index: ../data-scheme.md
 
-Weekly forward customer-demand forecast per child ASIN from the Amazon Vendor Forecasting report. Each request returns only the latest forecast. DataDoe stores each weekly fetch as a snapshot keyed by date (forecast generation date). Amazon forecasts week 0 through week 47 from that date, so each snapshot has 48 forward weeks (start_forecasting_date and end_forecasting_date). The same week can appear on later snapshots. Filter to MAX(date) per child_asin and week for the current forecast. Rows are not additive across date snapshots.
+Weekly forward customer-demand forecast per child ASIN from the Amazon Vendor Forecasting report. Each request returns only the latest forecast. DataDoe stores each weekly fetch as a snapshot keyed by date (forecast generation date). DataDoe stores Amazon forecastGenerationDate, startDate and endDate as returned. Consecutive weekly snapshots can repeat the same forecast totals, and some weekly snapshots can be missing. Amazon forecasts week 0 through week 47 from that date, so each snapshot has 48 forward weeks (start_forecasting_date and end_forecasting_date). The same week can appear on later snapshots. Filter to MAX(date) per child_asin and week for the current forecast. Rows are not additive across date snapshots.
 
 - Source type: `VENDOR_CENTRAL`
 - Source ID: `38bf00dd3a174c214a8450350ce9ec8cc27e612b2f699575787106f6a21db5b2`

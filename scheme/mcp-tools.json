@@ -109,7 +109,7 @@
     {
       "name": "sellers_and_vendors_list",
       "title": "List organization sellers and vendors",
-      "description": "Lists the sellers and vendors connected to the user's DataDoe organization. These are Amazon accounts, plus Walmart sellers when Walmart data access is enabled for the organization. Returns a paginated list of objects, each with: a unique ID (UUID; required input for exports_sources_get and exports_create, which accept Walmart accounts when Walmart data access is enabled), a user-chosen display name, its Group ID and name (null when ungrouped), accountType (SELLER, VENDOR, ADS_ONLY for Ads or DSP only, WALMART_SELLER for a Walmart seller, WALMART_ADS_ONLY for Walmart Ads only, or UNCONNECTED when no connections are attached), which distinguishes accounts (do not infer type from null connection objects), the marketplace ID (an Amazon marketplace ID, or WALMART_US) plus its country code and country name, Seller Central / Vendor Central / Amazon Ads / Amazon Ads DSP / Walmart seller / Walmart Ads connection objects when attached, and rowCount across the attached connections (DSP and Walmart connections do not contribute to rowCount, and Walmart connections have rowCount null; Regional FBA rows shared by all marketplaces of an Amazon seller account are not included; the organization row count includes them once per account.). amc is the Amazon Marketing Cloud (AMC) status of the account. Call AMC tools for an account only when amc.status is READY. Otherwise do not call them, and tell the user what to do. SETTING_UP means DataDoe is still setting up AMC and emails Organization Admins when AMC is ready. NOT_CONNECTED and ACTION_REQUIRED come with amc.requiredAction (CONNECT_AMAZON_ADS, ENABLE_AMC, ACCEPT_AMC_TERMS, RESTORE_AMC_ACCESS, REAUTHORIZE_ADS or RETRY_SETUP). amc.settingsUrl is the account's AMC page in the DataDoe app, where the Organization owner enables and manages AMC. amc is null when AMC is disabled for the Organization, and for Walmart and unconnected accounts. Optional marketplaceCountryCode filters by marketplace; UK and GB both select the United Kingdom. query searches account names and Group names, and an exact Group UUID matches its members. Use groupId or groupName to filter by Group. The user enabled DataDoe Plugins to provide saved preferences and context for their conversations.",
+      "description": "Lists the sellers and vendors connected to the user's DataDoe organization. These are Amazon accounts, plus Walmart sellers when Walmart data access is enabled for the organization. Returns a paginated list of objects, each with: a unique ID (UUID; required input for exports_sources_get and exports_create, which accept Walmart accounts when Walmart data access is enabled), a user-chosen display name, its Group ID and name (null when ungrouped), accountType (SELLER, VENDOR, ADS_ONLY for Ads or DSP only, WALMART_SELLER for a Walmart seller, WALMART_ADS_ONLY for Walmart Ads only, or UNCONNECTED when no connections are attached), which distinguishes accounts (do not infer type from null connection objects), the marketplace ID (an Amazon marketplace ID, or WALMART_US) plus its country code and country name, Seller Central / Vendor Central / Amazon Ads / Amazon Ads DSP / Walmart seller / Walmart Ads connection objects when attached, and rowCount across the attached connections (DSP and Walmart connections do not contribute to rowCount, and Walmart connections have rowCount null; Regional FBA rows shared by all marketplaces of an Amazon seller account are not included; the organization row count includes them once per account.). amc is the Amazon Marketing Cloud (AMC) status of the account. Call AMC tools for an account only when amc.status is READY. Otherwise do not call them, and tell the user what to do. SETTING_UP means DataDoe is still setting up AMC and emails Organization Admins when AMC is ready; if setup needs a person, the status changes to ACTION_REQUIRED. NOT_CONNECTED and ACTION_REQUIRED come with amc.requiredAction (CONNECT_AMAZON_ADS, ENABLE_AMC, ACCEPT_AMC_TERMS, RESTORE_AMC_ACCESS, REAUTHORIZE_ADS or RETRY_SETUP). DISCONNECTING means DataDoe is disconnecting AMC. REAUTHORIZE_ADS means reconnect Amazon Ads for the account: the refresh icon next to its Ads connection on the Sellers & Vendors page, or a reconnect invitation from sellers_and_vendors_invitation_create. With ACTION_REQUIRED, reconnect before enabling or using AMC, and click Restore access on the AMC page only when that page shows it. With DISCONNECTING, requiredAction is null while DataDoe cleans up, checks access or retries a temporary Amazon error. It names an owner step only after a DataDoe check confirmed the disconnect waits for it: REAUTHORIZE_ADS (reconnect Amazon Ads with the same Amazon login and Ads account), RESTORE_AMC_ACCESS (restore that login's access to the AMC account or instance in Amazon Ads; the AMC page has no Restore access button while disconnecting) or ACCEPT_AMC_TERMS (the Amazon login that authorized the Amazon Ads connection accepts the AMC terms in Amazon Ads). DataDoe checks a waiting disconnect again within about 10 minutes, and until then requiredAction still shows the step the owner may already have done. After the owner does it, wait 10 minutes, call sellers_and_vendors_get again and follow the latest requiredAction; do not ask for the same step again before that check. Disconnecting continues only if a DataDoe check confirms access within seven days of the disconnect request, so access restored shortly before that deadline can still lead to CONTACT_SUPPORT. CONTACT_SUPPORT means the disconnect has stopped and only DataDoe Support can finish it, for example when access was not confirmed within seven days or the person who requested the disconnect lost DataDoe permission to configure AMC: ask the Organization owner to contact DataDoe Support, and to reconnect Amazon Ads or restore access if Support asks. amc.settingsUrl is the account's AMC page in the DataDoe app, where the Organization owner enables and manages AMC. amc is null when the caller cannot read AMC queries, workflows, or configuration, when AMC is disabled for the Organization, and for Walmart and unconnected accounts. For an Amazon account with null amc, ask an Organization Admin to check the caller's AMC access before saying AMC is disabled. Optional marketplaceCountryCode filters by marketplace; UK and GB both select the United Kingdom. query searches account names and Group names, and an exact Group UUID matches its members. Use groupId or groupName to filter by Group. The user enabled DataDoe Plugins to provide saved preferences and context for their conversations.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -233,7 +233,7 @@
     {
       "name": "sellers_and_vendors_get",
       "title": "Get a seller or vendor",
-      "description": "Returns one seller or vendor in the same shape as a sellers_and_vendors_list item. Each connection includes needsReauthorization (true when Amazon or Walmart no longer accepts the stored authorization and data stops updating; for an Amazon account, create a reconnect invitation with sellers_and_vendors_invitation_create and sellerOrVendorId) and lastAuthorizedAt. amc shows whether AMC tools can run for the account; call them only when amc.status is READY (see sellers_and_vendors_list).",
+      "description": "Returns one seller or vendor in the same shape as a sellers_and_vendors_list item. Each connection includes needsReauthorization (true when Amazon or Walmart no longer accepts the stored authorization and data stops updating; for an Amazon account, create a reconnect invitation with sellers_and_vendors_invitation_create and sellerOrVendorId) and lastAuthorizedAt. amc shows whether AMC tools can run for the account; call them only when amc.status is READY (see sellers_and_vendors_list). amc is null when this caller cannot read AMC queries, workflows, or configuration. When amc.status is ACTION_REQUIRED and amc.requiredAction is REAUTHORIZE_ADS, Amazon Ads must be reconnected before AMC can be used. With amc.status DISCONNECTING, amc.requiredAction is null while DataDoe cleans up, checks access or retries a temporary Amazon error; REAUTHORIZE_ADS, RESTORE_AMC_ACCESS or ACCEPT_AMC_TERMS (the Amazon login that authorized Amazon Ads accepts the AMC terms in Amazon Ads) once a DataDoe check confirmed the disconnect waits for it (DataDoe checks again within about 10 minutes and the earlier step shows until then, so after the owner acts, wait 10 minutes, call this tool again and follow the latest requiredAction, because access restored shortly before the seven-day deadline can still lead to CONTACT_SUPPORT); or CONTACT_SUPPORT when only DataDoe Support can finish it (see sellers_and_vendors_list). While amc.status is SETTING_UP, requiredAction is null even if Amazon Ads needs reauthorization; the status changes when setup needs a person.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1555,7 +1555,7 @@
     {
       "name": "exports_raw_url_get",
       "title": "Get raw export download URL (advanced)",
-      "description": "Returns a download URL served by the DataDoe MCP server for a completed export. Send a GET request to the URL to receive the file content. The URL requires no authentication headers and can be used repeatedly until 5 minutes after this call or when the Export expires, whichever comes first. Anyone with the URL can download while the issuer and the file owner retain access.",
+      "description": "Returns a download URL served by the DataDoe MCP server for a completed export that was created through MCP. For other exports it returns an error that explains how to download the file. Send a GET request to the URL to receive the file content. The URL requires no authentication headers and can be used repeatedly until 5 minutes after this call or when the Export expires, whichever comes first. Anyone with the URL can download while the issuer and the file owner retain access.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1984,7 +1984,7 @@
     {
       "name": "actions_details_schema_get",
       "title": "Get details schema for starting an Action",
-      "description": "Returns the JSON Schema for the `details` object of a given action type required to start an Action, plus its access mode (READ or WRITE), whether it always requires Organization and principal PII access (requiresPii), whether that Action type is enabled for the Organization, and start tool (actions_start). It also returns the Action type documentation: description, result, group, item limit, and group guides. resultJsonSchema describes data.result when the type publishes it. To browse Action types by group, read the 'Action types: <group>' pages of datadoe_user_docs_table_of_contents_get. When enabled is false, an Organization owner enables this Action type in the DataDoe app under Settings > Actions. A live start is rejected until then. A request with dryRun set to true still validates the payload. When requiresPii is true, the Action request, result, or generated documents contain personal data (PII). actions_start rejects it, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. DataDoe enables PII access on request. A conditional check also applies when requiresPii is false: AMAZON_ORDERS_FIND or AMAZON_ORDERS_GET with BUYER, RECIPIENT, or TAX includedData. AMAZON_ORDERS_CANCEL_FULL does not require PII access. dryRun reads the order and does not cancel it. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads action types apply to any Seller or Vendor with amazonAdsConnection, including accountType ADS_ONLY. If the action or feature you need is not found, you can open a ticket to the DataDoe team with datadoe_support_ticket_create. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.",
+      "description": "Returns the JSON Schema for the `details` object of a given action type required to start an Action, plus its access mode (READ or WRITE), whether it always requires Organization and principal PII access (requiresPii), whether that Action type is enabled for the Organization, and start tool (actions_start). It also returns the Action type documentation: description, result, group, item limit, and group guides. resultJsonSchema describes data.result when the type publishes it. To browse Action types by group, read the 'Action types: <group>' pages of datadoe_user_docs_table_of_contents_get. When enabled is false, an Organization owner enables this Action type in the DataDoe app under Settings > Actions. A live start is rejected until then. A request with dryRun set to true still validates the payload. When requiresPii is true, the Action request, result, or generated documents contain personal data (PII). actions_start rejects it, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. DataDoe enables PII access on request. A conditional check also applies when requiresPii is false: AMAZON_ORDERS_FIND or AMAZON_ORDERS_GET with BUYER, RECIPIENT, or TAX includedData. AMAZON_ORDERS_CANCEL_FULL does not require PII access. dryRun reads the order and does not cancel it. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads action types apply to any Seller or Vendor with amazonAdsConnection, including accountType ADS_ONLY. If the action or feature you need is not found, you can open a ticket to the DataDoe team with datadoe_support_ticket_create. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2357,6 +2357,15 @@
               "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_FIND",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_ADD",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE",
+              "AMAZON_ADS_AD_TAGS_FIND",
+              "AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD",
               "AMAZON_ADS_MODERATIONS_ADD",
               "AMAZON_ADS_MODERATIONS_FIND",
               "AMAZON_ADS_AD_MODERATIONS_FIND"
@@ -2546,7 +2555,7 @@
     {
       "name": "actions_start",
       "title": "Start an Action",
-      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE and AMAZON_SHIPMENT_TRACKING_GET (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET also require PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. DSP supplier proposal Actions require an admin-confirmed regional manager and inventory_view. Both REMOVE Actions also require inventory_edit and write access even for previews. Preview with dryRun=true, show each deal, version and effect, obtain user confirmation, then submit identical details with confirmationKey as idempotencyKey. Never retry an uncertain removal. AMC custom models ADD and REMOVE Actions also need a dry run first: show its effects, then submit identical details with its confirmationKey as idempotencyKey. Other Actions can validate disabled types with dryRun=true. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. On Vendor Central, AMAZON_LISTINGS_UPDATE_VERIFY looks up each SKU and uses that listing product type before validation preview. If that lookup fails, it records an error for the SKU and does not call validation preview. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. A Create listing dry run or preview that rejects existing SKUs looks those SKUs up first on Seller Central. It does not call validation preview when Amazon already has a SKU or the lookup cannot be confirmed. A caller cannot turn the Organization setting off. Preview listing create allows 5 distinct SKUs. Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. When less time remains, it returns LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not look the SKUs up. A successful dry run or preview does not replace the check Create listing runs again before it submits a feed. Amazon processes that feed asynchronously, so this cannot promise that an existing listing or a live price will never change. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND, AMAZON_ORDERS_GET, and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET accepts one order id and reads it with Orders API getOrder version 2026-01-01. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Set audienceCategory to AMAZON_BUILT on AMAZON_ADS_TARGETABLE_AUDIENCES_FIND to list audiences built by Amazon. Omit audienceCategory to list AMC audiences. Details, flows, and best practices for Actions are available in the Actions documentation.",
+      "description": "Starts a READ or WRITE Action for a selected Seller or Vendor. Live Actions create tracked jobs and incur usage charges. Optional caller key, recommended for live writes and retries. Scoped to the Organization and principal. The same key and request return the original Action, including failures; a different request conflicts. Replayed reads are not fresh. Dry runs do not reserve keys. Receipts do not expire automatically; purged results return 410. Use a UUID or stable operation ID without credentials or personal data. Group items into one Action. A standard read Action costs 0.5 AI Tokens for up to 100 items, then 0.25 AI Tokens for each additional 100 items. A standard write Action costs 3 AI Tokens for up to 100 items, then 1 AI Token for each additional 100 items. Each separate Action pays the starting price again. A dry run does not spend AI Tokens. FBA inbound Actions have fixed prices of 0.1 AI Token per read Action and 0.3 AI Token per write Action, regardless of item or shipment count. Campaign, ad group, target, ad, ad association, ad extension, portfolio, brand, communication, account budget, budget rule, budget usage, and budget recommendation FIND Actions count as 1 item per call. Per-audience AMC prices and free AMC audience Actions stay the same. When a FIND Action's entity is in the DataDoe data scheme, use an Export or a BigQuery query. Use FIND only when you need live Amazon data that the warehouse does not have yet. One standard Export costs 2 AI Tokens. One integrated BigQuery query costs 0.2 AI Tokens. Compare the total cost of repeated FIND Actions with one Export or query. Seller Central accounts support non-Ads listing, order, FBA, A+, and MCF action types. For accountType VENDOR (Vendor Central), non-Ads actions are limited to AMAZON_LISTINGS_UPDATE, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, AMAZON_LISTINGS_CREATE, AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_DELETE, AMAZON_LISTINGS_FIND, AMAZON_LISTINGS_PRODUCT_TYPES_FIND, AMAZON_LISTINGS_PRODUCT_TYPE_SUGGEST, AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND, AMAZON_APLUS_CONTENT_*, AMAZON_APLUS_MEDIA_*, AMAZON_SHIPMENT_TRACKING_SUBSCRIBE (US Tracking API only), and AMAZON_VENDOR_* purchase order Actions (Retail Procurement and Direct Fulfillment acknowledgements, shipments, labels, packing slips, invoices, and transaction status). AMAZON_VENDOR_DF_SHIPPING_LABELS_CREATE, AMAZON_VENDOR_DF_SHIPPING_LABEL_GET, AMAZON_VENDOR_DF_PACKING_SLIP_GET, and AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET require PII access. AMAZON_VENDOR_DF_CUSTOMER_INVOICE_GET is India only. Vendor Central rejects order, FBA, MCF, AMAZON_SHOP_DIRECT_LISTINGS_UPSERT, AMAZON_LISTINGS_RESTRICTIONS_FIND, AMAZON_LISTINGS_PRICING_UPDATE, AMAZON_LISTINGS_FEES_ESTIMATE, AMAZON_LISTINGS_FEATURED_PRICE_ESTIMATE, AMAZON_LISTINGS_COMPETITIVE_SUMMARY_FIND, AMAZON_FINANCES_BALANCES_FIND, AMAZON_FINANCES_PAYOUTS_FIND, AMAZON_FINANCES_EXPECTED_PAYOUTS_FIND, AMAZON_ACTION_ITEMS_FIND, AMAZON_ACTION_ITEMS_GET, AMAZON_ACTION_ITEMS_DISMISS, AMAZON_ACTION_PLANS_FIND, AMAZON_ACTION_PLANS_GET, AMAZON_ACTION_PLANS_PREVIEW, AMAZON_ACTION_PLANS_ADD, and any other unlisted non-Ads action type. Amazon Ads actions require amazonAdsConnection (accountType SELLER, VENDOR, or ADS_ONLY with Ads attached). Each action type has a specific details schema, which you can retrieve with the actions_details_schema_get tool. Check enabled on that result before a live start. A live start is rejected when the Action type is disabled for the Organization. A start, including dryRun, is rejected when the Action is disabled for the selected Seller or Vendor. Users also need access through their roles. An Organization owner enables the type in the DataDoe app under Settings > Actions. A live write Action is rejected when a Seller or Vendor access level is Read only. The rejection names the first account that blocks the request. Another Read only account in the same request can still block the next live start. An account connected in the app includes a link to its Access level on the Organization app address. An account added with an invitation link cannot change Access level on the Accounts page, and another invitation cannot change it while the account stays connected. Ask an Organization owner. Deleting the account removes its ID, can delete its connections, and removes it from webhook subscriptions. Read Actions can run with Read only access. A dry run of a write Action still validates and returns a warning for each Read only account the caller can access. The access mode comes from actions_details_schema_get. An Action with requiresPii true is rejected, including dryRun, unless PII access is enabled for the Organization and the principal has data.pii permission. AMAZON_ORDERS_FIND and AMAZON_ORDERS_GET also require PII access when includedData has BUYER, RECIPIENT, or TAX. MCF, FBA inbound, FBA removal order, and Buy Shipping (AMAZON_ORDERS_GET_SHIPPING_RATES, AMAZON_ORDERS_GET_SHIPPING_ADDITIONAL_INPUTS, AMAZON_ORDERS_CREATE_SHIPMENT, AMAZON_ORDERS_GET_SHIPMENT_DOCS) Actions do not require PII access. You can validate the request without creating or queuing the action by setting dryRun=true. DSP supplier proposal Actions require an admin-confirmed regional manager and inventory_view. Both REMOVE Actions also require inventory_edit and write access even for previews. Preview with dryRun=true, show each deal, version and effect, obtain user confirmation, then submit identical details with confirmationKey as idempotencyKey. Never retry an uncertain removal. AMC custom models ADD and REMOVE Actions also need a dry run first: show its effects, then submit identical details with its confirmationKey as idempotencyKey. Other Actions can validate disabled types with dryRun=true. Listing VERIFY Actions (AMAZON_LISTINGS_CREATE_VERIFY, AMAZON_LISTINGS_UPDATE_VERIFY, AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY, and AMAZON_LISTINGS_PRICING_UPDATE_VERIFY) call Amazon Listings Items with mode=VALIDATION_PREVIEW and return status, submissionId, and issues. They do not submit the listing. Amazon validation preview does not accept merge. DataDoe previews a merge with replace and the same values. The write still sends merge. On Vendor Central, AMAZON_LISTINGS_UPDATE_VERIFY looks up each SKU and uses that listing product type before validation preview. If that lookup fails, it records an error for the SKU and does not call validation preview. dryRun does not submit the listing. It checks the DataDoe request and, for create, details, and pricing changes that include productType, the product-type schema. A Create listing dry run or preview that rejects existing SKUs looks those SKUs up first on Seller Central. It does not call validation preview when Amazon already has a SKU or the lookup cannot be confirmed. A caller cannot turn the Organization setting off. Preview listing create allows 5 distinct SKUs. Create listing allows 1,000 guarded changes, 5,000 unguarded API changes, and 20 changes on MCP. A guarded API dry run can check 97 distinct SKUs when enough time remains for each shared reservation, the shared-table read after each later slot, and each Amazon response. When less time remains, it returns LISTINGS_CREATE_SKU_LOOKUP_FAILED and does not look the SKUs up. A successful dry run or preview does not replace the check Create listing runs again before it submits a feed. Amazon processes that feed asynchronously, so this cannot promise that an existing listing or a live price will never change. Preview before a write by running dryRun, then the matching VERIFY Action, then the write Action. One SKU per Amazon call. Limits count distinct SKUs; all changes for a SKU are validated together. AMAZON_ORDERS_FIND, AMAZON_ORDERS_GET, and AMAZON_ORDERS_GET_METRICS are a live preview of current orders. For large volumes and long-term analysis, use Exports or a direct BigQuery integration, which also refresh during the day. AMAZON_ORDERS_FIND accepts one search per Action. Its marketplaceIds can include only marketplaces connected as Sellers in the same Organization for the same selling partner. AMAZON_ORDERS_GET accepts one order id and reads it with Orders API getOrder version 2026-01-01. AMAZON_ORDERS_GET_METRICS fills marketplaceIds from the connection and uses from and to instead of an interval string. For campaign, ad group, target, and ad FIND actions, adProductFilter.include must contain exactly one ad product type; use separate requests to query multiple product types. One ID filter (for example campaignIdFilter) in these FIND actions can have more than 100 IDs; DataDoe queries them in groups of 100, and you page with the returned nextToken and the same query. AMC audience Actions (AMAZON_ADS_AMC_AUDIENCES_*, AMAZON_ADS_AMC_LOOKALIKE_AUDIENCES_ADD) need AMC enabled for the Seller or Vendor. Amazon builds an audience asynchronously and lists it in Sponsored Ads about 24 to 48 hours after it SUCCEEDED; DataDoe does not attach it later, so poll AMAZON_ADS_AMC_AUDIENCES_FIND, then get the audienceId with AMAZON_ADS_TARGETABLE_AUDIENCES_FIND and attach it with AMAZON_ADS_CAMPAIGNS_UPDATE audienceBidAdjustments or AMAZON_ADS_TARGETS_ADD. Set audienceCategory to AMAZON_BUILT on AMAZON_ADS_TARGETABLE_AUDIENCES_FIND to list audiences built by Amazon. Omit audienceCategory to list AMC audiences. Details, flows, and best practices for Actions are available in the Actions documentation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2919,6 +2928,15 @@
               "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_FIND",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_ADD",
+              "AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE",
+              "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE",
+              "AMAZON_ADS_AD_TAGS_FIND",
+              "AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD",
               "AMAZON_ADS_MODERATIONS_ADD",
               "AMAZON_ADS_MODERATIONS_FIND",
               "AMAZON_ADS_AD_MODERATIONS_FIND"
@@ -3098,7 +3116,7 @@
     {
       "name": "actions_list",
       "title": "Lists history of Actions",
-      "description": "Returns paginated action history for the current organization. Supports filtering by status, type, createdAt, and updatedAt ranges. Max page size is 5 due to memory usage. Action history covers the last 90 days. DataDoe deletes older Actions. Lists leave them out, and reading one returns not found. DataDoe removes personal data from a PII Action 30 days after the Action is created. details is then {\"piiRedacted\": true}, and result is null. The Action stays in history. A null result means DataDoe removed that personal data, so leave the completed Action as it is. An Action that is still running keeps its request and result until it finishes. Details, flows, and best practices for Actions are available in the Actions documentation.",
+      "description": "Returns paginated action history for the current organization. Supports filtering by status, type, createdAt, and updatedAt ranges. Max page size is 5 due to memory usage. Action history covers the last 90 days. DataDoe deletes older Actions. Lists leave them out, and reading one returns not found. DataDoe removes personal data from a PII Action 30 days after the Action is created. details is then {\"piiRedacted\": true}, and result is null. The Action stays in history. A null result means DataDoe removed that personal data, so leave the completed Action as it is. An Action that is still running keeps its request and result until it finishes. A history page can omit an oversized result and set resultOmitted. Fetch actions_get for that full result. Details, flows, and best practices for Actions are available in the Actions documentation.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3506,6 +3524,15 @@
                 "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
                 "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
                 "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+                "AMAZON_ADS_CONVERSION_DEFINITIONS_FIND",
+                "AMAZON_ADS_CONVERSION_DEFINITIONS_ADD",
+                "AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE",
+                "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND",
+                "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD",
+                "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE",
+                "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE",
+                "AMAZON_ADS_AD_TAGS_FIND",
+                "AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD",
                 "AMAZON_ADS_MODERATIONS_ADD",
                 "AMAZON_ADS_MODERATIONS_FIND",
                 "AMAZON_ADS_AD_MODERATIONS_FIND"
@@ -3864,7 +3891,7 @@
               "properties": {
                 "asin": {
                   "type": "string",
-                  "minLength": 1
+                  "pattern": "^[A-Z0-9]{10}$"
                 },
                 "sku": {
                   "type": "string",
@@ -4059,7 +4086,7 @@
     {
       "name": "vendor_codes_missing_list",
       "title": "List Missing Vendor Codes",
-      "description": "Lists ASINs a Seller or Vendor with a Vendor Central connection ordered or shipped in the last 30 days that have no vendor code, computed live from vendor sales and uploaded vendor codes. Vendor tables show vendor_code as null for these ASINs. reason is NO_VENDOR_CODE, or VENDOR_CODE_SKU_ONLY when a vendor code exists only for a SKU of the ASIN; vendor sales tables match vendor codes by ASIN, so upload that code by asin. Accounts without vendorCentralConnection, including ADS_ONLY accounts, cannot use this tool. Returns up to 100 items per call, most units first; use skip to page. This call refreshes the saved coverage summary. Add the missing values with vendor_code_upsert.",
+      "description": "Lists ASINs a Seller or Vendor with a Vendor Central connection ordered or shipped in the last 30 days that have no vendor code, computed live from vendor sales and uploaded vendor codes. For Vendor accounts, units are the higher of ordered units and shipped units for each day. Vendor tables show vendor_code as null for these ASINs. reason is NO_VENDOR_CODE, or VENDOR_CODE_SKU_ONLY when a vendor code exists only for a SKU of the ASIN; vendor sales tables match vendor codes by ASIN, so upload that code by asin. Accounts without vendorCentralConnection, including ADS_ONLY accounts, cannot use this tool. Returns up to 100 items per call, most units first; use skip to page. This call refreshes the saved coverage summary. Add the missing values with vendor_code_upsert.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6564,7 +6591,7 @@
     {
       "name": "amc_query_cancel",
       "title": "Cancel AMC query",
-      "description": "Cancels a pending or running query result. Idempotent after cancel. Requires Read and write access to the Seller or Vendor. WAITING delivery becomes CANCELLED; AVAILABLE (files already present) is left unchanged. Already-terminal results return AMC_INVALID_REQUEST. Returns accepted operation state.",
+      "description": "Cancels a pending or running query result. Idempotent after cancel. Requires Read and write access to the Seller or Vendor. WAITING delivery becomes CANCELLED; AVAILABLE (files already present) is left unchanged. Already-terminal results return AMC_INVALID_REQUEST. Returns accepted operation state. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6956,7 +6983,7 @@
     {
       "name": "amc_query_result_get",
       "title": "Get AMC query result",
-      "description": "Gets one AMC query result, including download URLs served by the DataDoe MCP server when delivery is AVAILABLE. Send a GET request to each files[].downloadUrl to receive the file (RESULT is CSV, METADATA is JSON). The URL requires no authentication headers and works until downloadUrlExpiresAt (5 minutes after this call, never past expiresAt); anyone with the URL can download while its issuer retains access. Call this tool again for new URLs. Files larger than 25 MB cannot be downloaded (HTTP 413). Aggregate or filter the query to reduce the output size. Requires a working Amazon Ads OAuth session for the binding, also while downloading. The first retrieval that returns download URLs is charged once per execution (List price 5 AI tokens, currently promotional 0); repeat retrievals are free. When the balance cannot cover that charge, no URLs are returned and the call fails with the same no-tokens error as other tools; the result stays available until expiresAt. Poll no faster than 5s. Runtime depends on SQL (Amazon documents at least 15 min as typical; COUNT/simple aggregations can finish in under a minute). rowCount may be null. failureReason explains FAILED executions (e.g. the SQL error). Empty privacy-threshold results are ordinary RESULT files and may include filtered_metrics_discriminator and filtered_reason columns.",
+      "description": "Gets one AMC query result, including download URLs served by the DataDoe MCP server when delivery is AVAILABLE. Send a GET request to each files[].downloadUrl to receive the file (RESULT is CSV, METADATA is JSON). The URL requires no authentication headers and works until downloadUrlExpiresAt (5 minutes after this call, never past expiresAt); anyone with the URL can download while its issuer retains access. Call this tool again for new URLs. Files larger than 25 MB cannot be downloaded (HTTP 413). Aggregate or filter the query to reduce the output size. Requires a working Amazon Ads OAuth session for the binding, also while downloading. The first retrieval that returns download URLs is charged once per execution (List price 5 AI tokens, currently promotional 0); repeat retrievals are free. When the balance cannot cover that charge, no URLs are returned and the call fails with the same no-tokens error as other tools; the result stays available until expiresAt. Poll no faster than 5s. Runtime depends on SQL (Amazon documents at least 15 min as typical; COUNT/simple aggregations can finish in under a minute). rowCount may be null. failureReason explains FAILED executions (e.g. the SQL error). Empty privacy-threshold results are ordinary RESULT files and may include filtered_metrics_discriminator and filtered_reason columns. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC. If this session already checked the account and is polling an operation or result, keep polling.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -7446,7 +7473,7 @@
     {
       "name": "amc_operation_get",
       "title": "Get AMC operation",
-      "description": "Reads AMC operation status, recoveryStatus, and sanitized errors. Use after workflow mutations, cancel, and uncertain query start (outcome OPERATION). When a query start operation SUCCEEDED, resourceId is the resultId for amc_query_result_get.",
+      "description": "Reads AMC operation status, recoveryStatus, and sanitized errors. Use after workflow mutations, cancel, and uncertain query start (outcome OPERATION). When a query start operation SUCCEEDED, resourceId is the resultId for amc_query_result_get. Before the first AMC call for a Seller or Vendor, check amc.status from sellers_and_vendors_list or sellers_and_vendors_get. Call this tool only when amc.status is READY. Otherwise do not call AMC tools for that account: tell the user what amc.requiredAction asks for and share amc.settingsUrl, the AMC page where the Organization owner enables AMC. If this session already checked the account and is polling an operation or result, keep polling.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8247,7 +8274,7 @@
     {
       "name": "studio_get",
       "title": "Get DataDoe Studio status",
-      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins build and manage Studio solutions. Gets the status of DataDoe Studio, what to do next in requiredAction, the link to manage it in the app in manageUrl, and the limits. Call this first. If Studio is not set up, an admin can set it up in the app.",
+      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins manage Studio solutions. Users with Manage custom skills can build and manage Work skills. Gets the status of DataDoe Studio, what to do next in requiredAction, the link to manage it in the app in manageUrl, and the limits. Call this first. If Studio is not set up, an admin can set it up in the app.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -8438,7 +8465,7 @@
     {
       "name": "studio_solutions_create",
       "title": "Create Studio solution",
-      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins build and manage Studio solutions. Asks DataDoe Studio to build a new solution from your brief. It returns a job straight away. Building takes several minutes. Call studio_jobs_get with jobId until the status is SUCCEEDED, FAILED or CANCELED. For an App, specify type APP, omit the trigger and optionally pass existing Flow IDs in flows. Use result.solution.url to open it. An HTTP_REQUEST trigger enables both the REST endpoint and studio_solutions_execute for a Flow. A SCHEDULE trigger runs it on a UTC cron schedule. For a scheduled Flow, specify trigger.inputVariant and describe that path in the brief. The path must accept empty input. Send a requestId to make the request safe to retry.",
+      "description": "DataDoe Studio builds and runs solutions for this Organization. A Flow is scripted logic that calls the DataDoe API. An Agent uses DataDoe MCP. An App is a page, such as a dashboard or form, that calls Studio Flows. Organization admins manage Studio solutions. Users with Manage custom skills can build and manage Work skills. Asks DataDoe Studio to build a new solution from your brief. It returns a job straight away. Building takes several minutes. Call studio_jobs_get with jobId until the status is SUCCEEDED, FAILED or CANCELED. For an App, specify type APP, omit the trigger and optionally pass existing Flow IDs in flows. Use result.solution.url to open it. An HTTP_REQUEST trigger enables both the REST endpoint and studio_solutions_execute for a Flow. A SCHEDULE trigger runs it on a UTC cron schedule. For a scheduled Flow, specify trigger.inputVariant and describe that path in the brief. The path must accept empty input. For a standalone Work skill, specify type SKILL only when the user explicitly requests a skill. Omit triggers and flows. Once published, it installs for the requester and is available to teammates in Work Plugins. Send a requestId to make the request safe to retry.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -8462,13 +8489,14 @@
           },
           "type": {
             "default": "AUTO",
-            "description": "APP builds a page backed by Studio Flows. FLOW calls the DataDoe API. AGENT reads through DataDoe MCP. AUTO chooses a Flow or Agent.",
+            "description": "Use SKILL only when the user explicitly requests a standalone Work skill. APP builds a page. FLOW calls the DataDoe API. AGENT reads through MCP. AUTO chooses a Flow or Agent.",
             "type": "string",
             "enum": [
               "AUTO",
               "FLOW",
               "AGENT",
-              "APP"
+              "APP",
+              "SKILL"
             ]
           },
           "trigger": {
@@ -8630,7 +8658,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -8748,7 +8777,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -9068,7 +9098,8 @@
                               "enum": [
                                 "FLOW",
                                 "AGENT",
-                                "APP"
+                                "APP",
+                                "SKILL"
                               ]
                             },
                             {
@@ -9393,7 +9424,8 @@
                         "enum": [
                           "FLOW",
                           "AGENT",
-                          "APP"
+                          "APP",
+                          "SKILL"
                         ]
                       },
                       {
@@ -9953,7 +9985,8 @@
                         "enum": [
                           "FLOW",
                           "AGENT",
-                          "APP"
+                          "APP",
+                          "SKILL"
                         ]
                       },
                       {
@@ -10537,7 +10570,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -10655,7 +10689,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -11040,7 +11075,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -11158,7 +11194,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -11537,7 +11574,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -11655,7 +11693,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -12070,7 +12109,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -12188,7 +12228,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -12567,7 +12608,8 @@
                                     "enum": [
                                       "FLOW",
                                       "AGENT",
-                                      "APP"
+                                      "APP",
+                                      "SKILL"
                                     ]
                                   },
                                   "inputSchema": {
@@ -12685,7 +12727,8 @@
                                   "enum": [
                                     "FLOW",
                                     "AGENT",
-                                    "APP"
+                                    "APP",
+                                    "SKILL"
                                   ]
                                 },
                                 "action": {
@@ -13101,7 +13144,8 @@
                         "enum": [
                           "FLOW",
                           "AGENT",
-                          "APP"
+                          "APP",
+                          "SKILL"
                         ]
                       },
                       {
@@ -13543,7 +13587,8 @@
             "enum": [
               "FLOW",
               "AGENT",
-              "APP"
+              "APP",
+              "SKILL"
             ]
           },
           "status": {
@@ -13647,7 +13692,8 @@
                               "enum": [
                                 "FLOW",
                                 "AGENT",
-                                "APP"
+                                "APP",
+                                "SKILL"
                               ]
                             },
                             {
@@ -14945,7 +14991,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "Why the trigger is paused. After DELIVERY_FAILED or NO_TOKENS it keeps undelivered messages until heldUntil."
+                          "description": "Why the trigger is paused. After DELIVERY_FAILED it keeps undelivered messages until heldUntil and starts the Flow with them when resumed. After NO_TOKENS, like a Business webhook, it drops them."
                         },
                         "heldUntil": {
                           "anyOf": [
@@ -15125,13 +15171,52 @@
               "CLAUDE_FABLE_5_2_HIGH",
               "CLAUDE_FABLE_5_2_XHIGH",
               "CLAUDE_FABLE_5_2_MAX",
+              "MISTRAL_5_NANO_LOW",
+              "MISTRAL_5_NANO_HIGH",
+              "MISTRAL_5_NANO_MAX",
+              "MISTRAL_5_FLASH_LOW",
+              "MISTRAL_5_FLASH_HIGH",
+              "MISTRAL_5_FLASH_MAX",
               "MISTRAL_LARGE_4_LOW",
               "MISTRAL_LARGE_4_MEDIUM",
               "MISTRAL_LARGE_4_HIGH",
-              "MISTRAL_SMALL_4_LOW",
-              "MISTRAL_SMALL_4_HIGH",
+              "GLM_5_4_LOW",
               "GLM_5_4",
-              "DEEPSEEK_V4_1_FLASH"
+              "GLM_5_4_MAX",
+              "DEEPSEEK_V4_1_FLASH_LOW",
+              "DEEPSEEK_V4_1_FLASH",
+              "DEEPSEEK_V4_1_FLASH_MAX",
+              "GEMINI_4_CARBON_LOW",
+              "GEMINI_4_CARBON_MEDIUM",
+              "GEMINI_4_CARBON_HIGH",
+              "GEMINI_4_NEON_LOW",
+              "GEMINI_4_NEON_MEDIUM",
+              "GEMINI_4_NEON_HIGH",
+              "GEMINI_4_NEON_XHIGH",
+              "GEMINI_4_HELIUM_LOW",
+              "GEMINI_4_HELIUM_MEDIUM",
+              "GEMINI_4_HELIUM_HIGH",
+              "GEMINI_4_HELIUM_XHIGH",
+              "GPT_6_3_ASTRA_LOW",
+              "GPT_6_3_ASTRA_MEDIUM",
+              "GPT_6_3_ASTRA_HIGH",
+              "GPT_6_3_ASTRA_XHIGH",
+              "GPT_6_3_ASTRA_MAX",
+              "GPT_6_2_SOL_LOW",
+              "GPT_6_2_SOL_MEDIUM",
+              "GPT_6_2_SOL_HIGH",
+              "GPT_6_2_SOL_XHIGH",
+              "GPT_6_2_SOL_MAX",
+              "GPT_6_1_TERRA_NONE",
+              "GPT_6_1_TERRA_LOW",
+              "GPT_6_1_TERRA_MEDIUM",
+              "GPT_6_1_TERRA_HIGH",
+              "GPT_6_1_TERRA_XHIGH",
+              "GPT_6_1_TERRA_MAX",
+              "GROK_4_7_LOW",
+              "GROK_4_7_MEDIUM",
+              "GROK_4_7_HIGH",
+              "GROK_4_7_XHIGH"
             ],
             "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
           }
@@ -15209,15 +15294,55 @@
                           "CLAUDE_FABLE_5_2_HIGH",
                           "CLAUDE_FABLE_5_2_XHIGH",
                           "CLAUDE_FABLE_5_2_MAX",
+                          "MISTRAL_5_NANO_LOW",
+                          "MISTRAL_5_NANO_HIGH",
+                          "MISTRAL_5_NANO_MAX",
+                          "MISTRAL_5_FLASH_LOW",
+                          "MISTRAL_5_FLASH_HIGH",
+                          "MISTRAL_5_FLASH_MAX",
                           "MISTRAL_LARGE_4_LOW",
                           "MISTRAL_LARGE_4_MEDIUM",
                           "MISTRAL_LARGE_4_HIGH",
-                          "MISTRAL_SMALL_4_LOW",
-                          "MISTRAL_SMALL_4_HIGH",
+                          "GLM_5_4_LOW",
                           "GLM_5_4",
-                          "DEEPSEEK_V4_1_FLASH"
-                        ],
-                        "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
+                          "GLM_5_4_MAX",
+                          "DEEPSEEK_V4_1_FLASH_LOW",
+                          "DEEPSEEK_V4_1_FLASH",
+                          "DEEPSEEK_V4_1_FLASH_MAX",
+                          "GEMINI_4_CARBON_LOW",
+                          "GEMINI_4_CARBON_MEDIUM",
+                          "GEMINI_4_CARBON_HIGH",
+                          "GEMINI_4_NEON_LOW",
+                          "GEMINI_4_NEON_MEDIUM",
+                          "GEMINI_4_NEON_HIGH",
+                          "GEMINI_4_NEON_XHIGH",
+                          "GEMINI_4_HELIUM_LOW",
+                          "GEMINI_4_HELIUM_MEDIUM",
+                          "GEMINI_4_HELIUM_HIGH",
+                          "GEMINI_4_HELIUM_XHIGH",
+                          "GPT_6_3_ASTRA_LOW",
+                          "GPT_6_3_ASTRA_MEDIUM",
+                          "GPT_6_3_ASTRA_HIGH",
+                          "GPT_6_3_ASTRA_XHIGH",
+                          "GPT_6_3_ASTRA_MAX",
+                          "GPT_6_2_SOL_LOW",
+                          "GPT_6_2_SOL_MEDIUM",
+                          "GPT_6_2_SOL_HIGH",
+                          "GPT_6_2_SOL_XHIGH",
+                          "GPT_6_2_SOL_MAX",
+                          "GPT_6_1_TERRA_NONE",
+                          "GPT_6_1_TERRA_LOW",
+                          "GPT_6_1_TERRA_MEDIUM",
+                          "GPT_6_1_TERRA_HIGH",
+                          "GPT_6_1_TERRA_XHIGH",
+                          "GPT_6_1_TERRA_MAX",
+                          "GROK_4_7_LOW",
+                          "GROK_4_7_MEDIUM",
+                          "GROK_4_7_HIGH",
+                          "GROK_4_7_XHIGH",
+                          "MISTRAL_SMALL_4_LOW",
+                          "MISTRAL_SMALL_4_HIGH"
+                        ]
                       },
                       {
                         "type": "null"
@@ -15393,15 +15518,55 @@
                                 "CLAUDE_FABLE_5_2_HIGH",
                                 "CLAUDE_FABLE_5_2_XHIGH",
                                 "CLAUDE_FABLE_5_2_MAX",
+                                "MISTRAL_5_NANO_LOW",
+                                "MISTRAL_5_NANO_HIGH",
+                                "MISTRAL_5_NANO_MAX",
+                                "MISTRAL_5_FLASH_LOW",
+                                "MISTRAL_5_FLASH_HIGH",
+                                "MISTRAL_5_FLASH_MAX",
                                 "MISTRAL_LARGE_4_LOW",
                                 "MISTRAL_LARGE_4_MEDIUM",
                                 "MISTRAL_LARGE_4_HIGH",
-                                "MISTRAL_SMALL_4_LOW",
-                                "MISTRAL_SMALL_4_HIGH",
+                                "GLM_5_4_LOW",
                                 "GLM_5_4",
-                                "DEEPSEEK_V4_1_FLASH"
-                              ],
-                              "description": "Model to answer with. DATADOE_WORK_SMART (default) and DATADOE_WORK_MAX pick a model for you. The other options name a model and include a reasoning level where adjustable. Default: DATADOE_WORK_SMART."
+                                "GLM_5_4_MAX",
+                                "DEEPSEEK_V4_1_FLASH_LOW",
+                                "DEEPSEEK_V4_1_FLASH",
+                                "DEEPSEEK_V4_1_FLASH_MAX",
+                                "GEMINI_4_CARBON_LOW",
+                                "GEMINI_4_CARBON_MEDIUM",
+                                "GEMINI_4_CARBON_HIGH",
+                                "GEMINI_4_NEON_LOW",
+                                "GEMINI_4_NEON_MEDIUM",
+                                "GEMINI_4_NEON_HIGH",
+                                "GEMINI_4_NEON_XHIGH",
+                                "GEMINI_4_HELIUM_LOW",
+                                "GEMINI_4_HELIUM_MEDIUM",
+                                "GEMINI_4_HELIUM_HIGH",
+                                "GEMINI_4_HELIUM_XHIGH",
+                                "GPT_6_3_ASTRA_LOW",
+                                "GPT_6_3_ASTRA_MEDIUM",
+                                "GPT_6_3_ASTRA_HIGH",
+                                "GPT_6_3_ASTRA_XHIGH",
+                                "GPT_6_3_ASTRA_MAX",
+                                "GPT_6_2_SOL_LOW",
+                                "GPT_6_2_SOL_MEDIUM",
+                                "GPT_6_2_SOL_HIGH",
+                                "GPT_6_2_SOL_XHIGH",
+                                "GPT_6_2_SOL_MAX",
+                                "GPT_6_1_TERRA_NONE",
+                                "GPT_6_1_TERRA_LOW",
+                                "GPT_6_1_TERRA_MEDIUM",
+                                "GPT_6_1_TERRA_HIGH",
+                                "GPT_6_1_TERRA_XHIGH",
+                                "GPT_6_1_TERRA_MAX",
+                                "GROK_4_7_LOW",
+                                "GROK_4_7_MEDIUM",
+                                "GROK_4_7_HIGH",
+                                "GROK_4_7_XHIGH",
+                                "MISTRAL_SMALL_4_LOW",
+                                "MISTRAL_SMALL_4_HIGH"
+                              ]
                             },
                             {
                               "type": "null"
@@ -15510,6 +15675,277 @@
         "title": "Get a DataDoe Work conversation",
         "readOnlyHint": true,
         "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "work_tasks_list",
+      "title": "List Work Tasks",
+      "description": "Lists your scheduled and past Work Tasks. Use nextCursor to continue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "APP",
+                            "API",
+                            "MCP",
+                            "SLACK"
+                          ]
+                        },
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "SCHEDULED",
+                            "SENT",
+                            "CANCELED"
+                          ]
+                        },
+                        "intervalMinutes": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "totalSends": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "sentCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nextAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "lastSentAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "endedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "source",
+                        "prompt",
+                        "status",
+                        "intervalMinutes",
+                        "totalSends",
+                        "sentCount",
+                        "nextAt",
+                        "lastSentAt",
+                        "endedAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "nextCursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "items",
+                  "nextCursor"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List Work Tasks",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "work_task_cancel",
+      "title": "Cancel a Work Task",
+      "description": "Cancels future scheduled messages from one Work Task.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "Brief summary of the tool response."
+          },
+          "isError": {
+            "description": "True if the tool response is an error.",
+            "type": "boolean"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "canceled": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "canceled"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary",
+          "data"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Cancel a Work Task",
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },
