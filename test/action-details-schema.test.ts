@@ -491,3 +491,22 @@ test('should declare resultJsonSchema only for Actions that publish a result sch
     assert.ok(JSON.stringify(tool('actions_details_schema_get')?.outputSchema).includes('resultJsonSchema'));
     assert.ok(tool('actions_start')?.description.includes('AMC custom models ADD and REMOVE Actions also need a dry run'));
 });
+
+test('should advertise US automatic video preferences only for campaign updates', () => {
+    // given
+    const campaigns = (type: string): ToolSchema | undefined =>
+        (dataOf(type).jsonSchema as ToolSchema).properties?.campaigns?.items;
+
+    // when
+    const update = campaigns('AMAZON_ADS_CAMPAIGNS_UPDATE');
+    const add = campaigns('AMAZON_ADS_CAMPAIGNS_ADD');
+
+    // then
+    assert.deepEqual(update?.properties?.optOuts?.required, ['videoExtension']);
+    assert.deepEqual(update?.properties?.optOuts?.properties?.videoExtension, {
+        type: 'array',
+        maxItems: 1,
+        items: { type: 'string', const: 'AUTO_ASSEMBLED' }
+    });
+    assert.equal(add?.properties?.optOuts, undefined);
+});
