@@ -3649,7 +3649,7 @@
     {
       "name": "cogs_upsert",
       "title": "Upsert COGS",
-      "description": "Creates or updates Your uploaded product cost. Select accountType VENDOR for Vendor Central, especially on dual accounts. Vendor rows use an ASIN or a uniquely matching vendor SKU and an effective date. Optional vendorCode, fulfillmentMethod and purchaseOrderNumber identify a separate cost history. When both ASIN and SKU are supplied, they must agree. Seller rows need a SKU. If you leave the ASIN empty, DataDoe uses the ASIN when the SKU matches exactly one seller listing. If too many cost updates run at once, the tool returns HTTP 429. Wait for the Retry-After time, then send fewer requests in parallel. Costs are per ASIN unit in marketplace currency. Zero is valid. The latest fromDate on or before the report date applies until the next dated row. Backdated corrections change historical estimates. These costs do not change Amazon-reported costs or Amazon procurement prices.",
+      "description": "Creates or updates Your uploaded product cost. Select accountType VENDOR for Vendor Central, especially on dual accounts. Vendor rows use an ASIN or a uniquely matching vendor SKU and an effective date. Optional vendorCode, fulfillmentMethod and purchaseOrderNumber identify a separate cost history. When both ASIN and SKU are supplied, they must agree. Seller rows need a SKU. If you leave the ASIN empty, DataDoe uses the ASIN when the SKU matches exactly one seller listing. If too many cost updates run at once, the tool returns HTTP 429. Wait for the Retry-After time, then send fewer requests in parallel. HTTP 504 means DataDoe could not confirm the update: send the same rows with the updateId from the error. Costs are per ASIN unit in marketplace currency. Zero is valid. The latest fromDate on or before the report date applies until the next dated row. Backdated corrections change historical estimates. These costs do not change Amazon-reported costs or Amazon procurement prices.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3726,6 +3726,11 @@
               ],
               "additionalProperties": false
             }
+          },
+          "updateId": {
+            "description": "Send only after an HTTP 504 that contains an updateId. Wait 30 seconds, then send the same rows with that updateId. If the update was saved, DataDoe confirms it and uses no AI Token. If it was not saved, DataDoe saves the rows as a new update and charges a token.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(-retry-\\d)?$"
           }
         },
         "required": [
@@ -3871,7 +3876,7 @@
     {
       "name": "vendor_code_upsert",
       "title": "Upsert Vendor Codes",
-      "description": "Creates or updates vendor code rows for a Seller or Vendor with a Vendor Central connection. This includes dual Seller Central + Vendor Central accounts even when accountType is SELLER; accounts without vendorCentralConnection, including ADS_ONLY accounts, cannot use this tool. Each row must contain exactly one of asin or sku - upserting a row with a matching key updates its value.",
+      "description": "Creates or updates vendor code rows for a Seller or Vendor with a Vendor Central connection. This includes dual Seller Central + Vendor Central accounts even when accountType is SELLER; accounts without vendorCentralConnection, including ADS_ONLY accounts, cannot use this tool. Each row must contain exactly one of asin or sku - upserting a row with a matching key updates its value. HTTP 429 means the rows were not saved: wait for the Retry-After time, then send them again. HTTP 504 means DataDoe could not confirm the update: send the same rows with the updateId from the error.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3907,6 +3912,11 @@
               ],
               "additionalProperties": false
             }
+          },
+          "updateId": {
+            "description": "Send only after an HTTP 504 that contains an updateId. Wait 30 seconds, then send the same rows with that updateId. If the update was saved, DataDoe confirms it and uses no AI Token. If it was not saved, DataDoe saves the rows as a new update and charges a token.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(-retry-\\d)?$"
           }
         },
         "required": [
