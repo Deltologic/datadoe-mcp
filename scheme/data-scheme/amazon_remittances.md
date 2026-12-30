@@ -4,7 +4,7 @@
 - Available in: Vendor Central
 - Data scheme index: ../data-scheme.md
 
-Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes, disputes, and co-op agreements are not included. date is the UTC day of payment_date.
+Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes and disputes are not included. Co-op agreement identifiers appear in amazon_remittance_items.description, not as a separate field. date is the UTC day of payment_date.
 
 - Source type: `VENDOR_CENTRAL`
 - Source ID: `ab3e362adb3ce1a6e2db23ff506738f91e2cb8073e8298dba8e4007dbba821a7`

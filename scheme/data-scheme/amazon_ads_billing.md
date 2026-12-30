@@ -48,7 +48,7 @@ Amazon Ads Billing invoices, as in the Ads console billing history. Not the SP-A
 - `billing_period_end_date` (`DATE`, nullable)
 - `invoice_due_date` (`DATE`, nullable)
 - `payment_method` (`TEXT`, nullable)
-- `invoice_amount_due` (`NUMBER`, nullable) — Amount due of the whole invoice, repeated on each of its rows.
+- `invoice_amount_due` (`NUMBER`, nullable) — Amount due of the whole invoice before tax, repeated on each of its rows. Add invoice_tax_amount_due to get the tax-inclusive amount.
 - `invoice_tax_amount_due` (`NUMBER`, nullable) — Tax due of the whole invoice, repeated on each of its rows.
 - `invoice_remaining_amount_due` (`NUMBER`, nullable) — Unpaid amount of the whole invoice, repeated on each of its rows.
 - `currency_code` (`TEXT`, nullable)
@@ -76,7 +76,7 @@ Amazon Ads Billing invoices, as in the Ads console billing history. Not the SP-A
 - `fee_amount` (`NUMBER`, nullable) — Fee amount for the fee type and country. Can be negative.
 - `tax_name` (`TEXT`, nullable)
 - `tax_jurisdiction` (`TEXT`, nullable)
-- `tax_rate` (`NUMBER`, nullable) — Tax rate as returned by Amazon. A rate, not money.
+- `tax_rate` (`NUMBER`, nullable) — Tax rate as returned by Amazon. A rate, not money. Amazon can return 19 or 1900 for a 19% rate.
 - `tax_amount` (`NUMBER`, nullable) — Tax amount of the jurisdiction.
 - `total` (`NUMBER`, required) — Amount of the row. SUM(total) over an invoice without TAX rows equals invoice_amount_due.
 - `billing_description` (`TEXT`, nullable) — Promotion or adjustment description from Amazon.
