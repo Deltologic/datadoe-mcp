@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 299 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 317 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -62,7 +62,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 5000 (API) / 50 (MCP)
-- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set Amazon Business quantity-discount tiers. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
+- Description: Set the single-unit price for one audience. Audience defaults to ALL. You can set or remove a sale price, and set quantity-discount tiers when the product type allows that plan. A merge update changes only the fields you send for that audience. An omitted sale price stays in place and can be the price buyers pay.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_LISTINGS_DETAILS_UPDATE`: Update listing details
@@ -205,6 +205,8 @@ One Action sends one feed. The API accepts 5,000 changes. MCP accepts 20. Amazon
 
 `AMAZON_LISTINGS_CREATE_VERIFY`, `AMAZON_LISTINGS_UPDATE_VERIFY`, `AMAZON_LISTINGS_DETAILS_UPDATE_VERIFY`, and `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY` call Amazon Listings Items with `mode=VALIDATION_PREVIEW`. Each call checks one SKU and returns Amazon status, submission ID, and issues. The preview does not create or change the listing. Amazon validation preview does not accept a merge. DataDoe previews a merge with replace and the same values. The write still sends merge.
 
+On Vendor Central, `AMAZON_LISTINGS_UPDATE_VERIFY` looks up each SKU and uses that listing product type. If DataDoe cannot read the product type, the preview records an error for the SKU and does not call Amazon validation preview. Seller Central listing update previews keep product type `PRODUCT`.
+
 VERIFY Actions accept up to five distinct SKUs through the API or MCP. All changes for each SKU are sent together in one Amazon request. Update previews also keep the matching write Action’s total change limit: 5,000 through the API or 50 through MCP. When Create listing rejects existing SKUs, `AMAZON_LISTINGS_CREATE_VERIFY` looks up those SKUs first. If Amazon already has a SKU, or DataDoe cannot confirm a SKU, the preview stops and does not call Amazon validation preview.
 
 `dryRun` is a different check. It validates the DataDoe request and does not submit the change. For create and details updates, `dryRun` also checks the product-type schema. A pricing dry run checks that schema when the change includes `productType`. A basic listing update dry run does not fetch it. A delete dry run checks the SKU list and does not call Amazon. A Create listing dry run that rejects existing SKUs also looks up those SKUs. It still does not submit a feed.
@@ -296,7 +298,7 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: 10 (API) / 5 (MCP)
-- Description: Associate or update ASIN relations for an A+ Content document.
+- Description: Replaces every ASIN linked to an A+ Content document with the list in the request. Include every ASIN that should keep this content. An ASIN left out of the list loses the content. Read the current list with Find A+ content ASINs. Stop if that result is incomplete or includes nextPageToken. Send one complete list for each document. If the final list has more than 100 ASINs, stop. Never split one document list across items or requests. If Amazon has already approved the document, Amazon sets it back to draft. Submit the document again with Publish A+ content before the content shows on the new ASINs.
 - Result: Confirmation that Amazon accepted the Action.
 
 #### `AMAZON_APLUS_CONTENT_ASINS_FIND`: Find A+ content ASINs
@@ -371,6 +373,12 @@ To set listing images on create or update, upload files to the `LISTING_IMAGES` 
 - Description: Update the title or the accessibility descriptions of A+ media assets.
 - Result: Updated media metadata per asset.
 
+#### Guide: Replace A+ Content ASINs
+
+`AMAZON_APLUS_CONTENT_ASINS_UPDATE` replaces the full ASIN list on a document. Read the current list with `AMAZON_APLUS_CONTENT_ASINS_FIND`. Stop if that result is incomplete or includes `nextPageToken`. Send one complete list for each document, including every ASIN that should stay linked. An ASIN left out of the request loses this content. If the final list has more than 100 ASINs, stop and explain the limit. Never split one document's list across items or requests.
+
+If the document is approved, Amazon sets it back to draft when the ASIN list changes. Submit it again with `AMAZON_APLUS_CONTENT_PUBLISH` before the content shows on the new ASINs. An ASIN can be on a document list without that document being published on the product page. Check `AMAZON_APLUS_CONTENT_PUBLISH_RECORDS_FIND` for the ASIN.
+
 #### Guide: A+ Content images and videos
 
 To include images in A+ Content documents, upload files to the `APLUS_IMAGES` group first, then reference file UUIDs in image components inside `AMAZON_APLUS_CONTENT_ADD`, `AMAZON_APLUS_CONTENT_UPDATE`, or `AMAZON_APLUS_CONTENT_VALIDATE`.
@@ -394,7 +402,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 
 ### Orders
 
-`AMAZON_ORDERS_FIND` and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.
+`AMAZON_ORDERS_FIND`, `AMAZON_ORDERS_GET`, and `AMAZON_ORDERS_GET_METRICS` are a live preview of current Amazon data. For large volumes and long-term analysis, use an Export or a BigQuery query. Those also refresh during the day. Repeated FIND Actions cost more than one Export or one query.
 
 #### `AMAZON_ORDERS_CANCEL`: Cancel order
 
@@ -404,6 +412,15 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Max items: 5000 (API) / 50 (MCP)
 - Description: Cancel an Amazon order item with a given cancellation reason.
 - Result: Confirmation that Amazon accepted the Action.
+
+#### `AMAZON_ORDERS_REFUND`: Refund order
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 200 (API) / 50 (MCP)
+- Description: Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.
+- Result: The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.
 
 #### `AMAZON_ORDERS_CONFIRM_SHIPMENT`: Confirm shipment
 
@@ -422,6 +439,24 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Max items: 1 (API) / 1 (MCP)
 - Description: Live preview of current orders through Amazon `searchOrders`. One search per Action. Pass `paginationToken` to read the next page. Amazon allows about one search every 3 minutes. `marketplaceIds` can include only marketplaces connected as Sellers in this Organization for the same selling partner. Omit `marketplaceIds` to use the connected marketplace. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access.
 - Result: The Amazon `searchOrders` payload, including `nextToken` when another page exists.
+
+#### `AMAZON_ORDERS_GET`: Get order
+
+- Access: Read
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Live preview of one current order through Amazon `getOrder` version 2026-01-01. One order per Action. Amazon allows about one request every 2 seconds. The order must belong to the marketplace of the selected Seller Central account. DataDoe uses the Seller Central connection to choose the Amazon region. `BUYER`, `RECIPIENT`, and `TAX` require Organization PII access. Gift messages, buyer customization files, vehicle identifiers, trade-ins, and payment applicants are returned only when `includedData` has one of those sets.
+- Result: The Amazon `getOrder` payload for that order, including its items. Optional sections appear only when Amazon returns them.
+
+#### `AMAZON_ORDERS_CANCEL_FULL`: Cancel whole order
+
+- Access: Write
+- Accounts: Sellers only
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Cancels one whole unshipped seller-fulfilled order through Amazon `cancelOrder` version 2026-01-01. Send `orderId` and `cancelReasonCode` only. `dryRun` reads the order and does not cancel it. The Action stays pending until Amazon shows the order as cancelled. Amazon-fulfilled and shipped orders are rejected. If DataDoe cannot find out whether Amazon received the cancellation, the Action ends with `CANCELLATION_UNCONFIRMED`. Check that order in Seller Central before starting another cancellation. This Action does not require PII access.
+- Result: Pending until Amazon shows the order as cancelled. The result records the fulfillment status and whether a cancellation was sent. It does not include the order.
 
 #### `AMAZON_ORDERS_GET_METRICS`: Get order metrics
 
@@ -2326,6 +2361,7 @@ You set `autoCreationSettings`, `targetingType`, `smartDefault`, `brandId`, `mar
 
 Some update fields have conditions:
 
+- To stop future automatic videos on a US-only Sponsored Products campaign, send `adProduct` as `SPONSORED_PRODUCTS` and `optOuts.videoExtension` as `["AUTO_ASSEMBLED"]`. Send `[]` to allow new videos. Existing videos keep serving. Use the Ads console if other opt-out settings are present.
 - `roasTarget` and `offAmazonBudgetControlStrategy` apply only to Sponsored Products
 - `audienceBidAdjustments` applies to Sponsored Products and Sponsored Brands. For the number of boosts a campaign can have, see Campaigns with several audience bid boosts
 - a `goal` other than `ENGAGEMENT` needs an explicit `kpi`, and DataDoe does not send the goal
@@ -3076,6 +3112,15 @@ If Amazon does not return this profile, the Action fails with `ADS_NO_PROFILE_FO
 - Description: Find keyword insights for planned Sponsored Brands ad groups
 - Result: Impression share, rank and alerts.
 
+#### `AMAZON_ADS_PRODUCT_RECOMMENDATIONS_FIND`: Find product recommendations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read Amazon product readiness or product segment recommendations for this Ads account. Product readiness accepts Sponsored Products or Sponsored Display, one program per request. Product segment accepts Sponsored Products only. Send recommendationType and adProduct. language is optional and must be one locale, such as en-US. maxResults is from 1 to 300. DataDoe sends one request and does not read a later page. The result lists each recommendation and its ASINs. It does not create a campaign. Example readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_PRODUCTS"}. Example Display readiness request: {"recommendationType":"PRODUCT_READINESS","adProduct":"SPONSORED_DISPLAY"}. Example segment request: {"recommendationType":"PRODUCT_SEGMENT","adProduct":"SPONSORED_PRODUCTS"}. Sponsored Display is not valid for product segments.
+- Result: Each recommendation, its ASINs, insight text, and whether Amazon may have more results than this page.
+
 #### Guide: Bids before launching a campaign
 
 **Eligibility: Sponsored Products advertisers (sellers and vendors). Requires Ads permission `advertiser_campaign_edit` or `advertiser_campaign_view`. Source: [Sponsored Products API reference](https://advertising.amazon.com/API/docs/en-us/sponsored-products/3-0/openapi/prod).** `POST /sp/targets/bid/recommendations` is available in marketplaces where Sponsored Products is available. Amazon returns HTTP 422 for an unsupported marketplace or an ineligible product. DataDoe reports that error on the item and does not invent a bid.
@@ -3340,7 +3385,11 @@ Industry audiences are available when the seller is enrolled in Amazon Business.
 
 A price change merges the selected audience, currency, and marketplace. Other audiences stay as they are. Quantity discounts, price limits, and automated pricing rules stay as they are unless you send a new quantity-discount plan. If Seller Central has an automated pricing rule for that audience, Amazon applies the rule instead of the price you send.
 
-`quantityDiscount` is for an Amazon Business or industry audience. `discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5% off the single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is the minimum quantity for that tier. Omit `quantityDiscount` to leave the current tiers in place.
+`quantityDiscount` can apply to an omitted audience, `ALL`, `B2B`, or an industry audience when that seller, marketplace, and product type allow the plan. Send `productType` with a quantity discount. DataDoe checks the plan against the product-type schema and does not submit a plan the schema rejects.
+
+In the United States store, a quantity plan on `ALL` or `B2B` applies to both business and consumer orders. DataDoe sends that plan once. It does not send a second price update to copy the tiers onto the other audience. In other stores, Amazon documents quantity plans for business offers.
+
+`discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5 percentage points off that offer's single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is an integer from 1 to 999999. Omit `quantityDiscount` to leave the current tiers in place. A price with no audience and no quantity discount updates the `ALL` price only.
 
 You can send more than one audience for the same SKU. DataDoe sends them in one price update. Do not repeat the same audience for a SKU.
 
@@ -3492,7 +3541,7 @@ Store page widgets should use store-library assets from `AMAZON_ADS_BRAND_STORE_
 
 These four Actions use Amazon's [Communications Preferences API](https://advertising.amazon.com/API/docs/en-us/guides/communications-preferences/get-started), which Amazon released as an open beta on 1 October 2026. Amazon may change it before general availability. The connected Amazon Ads user needs the account view permission for FIND and the account edit permission for ADD and UPDATE. These differ from the campaign permissions other Ads Actions use. Without them, the Action fails with a permission message. Communication preferences belong to the Amazon Ads profile of the Seller or Vendor: in DataDoe's tests, two marketplaces on the same Amazon Ads account had separate preferences with different IDs. Run FIND and UPDATE for each Seller or Vendor whose preferences you want to change. Amazon does not document whether contacts apply to one profile or to the whole Amazon Ads account.
 
-`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Prague` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
+`AMAZON_ADS_COMMUNICATION_CONTACTS_ADD` registers account support contacts. Amazon cannot edit or delete a contact through the API, so run the Action with `dryRun` first. Each contact has a `channel` (`EMAIL` or `PHONE`) and a `contactAddress` with exactly one of `emailAddress` or `phoneNumber`. Phone numbers use E.164, such as `+442071234567`. `contactPurpose` defaults to `ACCOUNT_SUPPORT`, the only purpose Amazon accepts. Optional `timeZone` accepts only Amazon's list of 59 IANA zones; zones such as `Europe/Lisbon` are rejected. DataDoe first lists the existing contacts and skips an address that already exists, returning it with `alreadyExists: true`. Other contacts are sent one per Amazon request. If Amazon lists more than 500 contacts on a channel, DataDoe cannot check them all, so the Action fails before adding any contact.
 
 `AMAZON_ADS_COMMUNICATION_CONTACTS_FIND` and `AMAZON_ADS_COMMUNICATION_PREFERENCES_FIND` take one `channel`, plus optional `maxResults` (1 to 100) and `nextToken`. Contacts use `EMAIL` or `PHONE`. Preferences use `EMAIL` or `UI` (in-app messages).
 
@@ -3924,6 +3973,171 @@ These Actions read and change the Sponsored Display exclusion lists on the selec
 DataDoe reads the list before adding or clearing entries to verify the list ID and marketplace. If FIND is paused, wait until the retry time before using ADD or CLEAR for that list. A paused ADD or CLEAR still allows FIND when Amazon permits reads. The other list has its own access state.
 
 Use FIND for exclusion entries and change history. The Ads Profile Capabilities table reports access pauses after its next check.
+
+### AMC custom models
+
+Prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC. These Actions need a North American AWS Clean Rooms-backed AMC instance.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_FIND`: Find AMC ML input channels
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read ML input channels for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send mlInputChannelId to retrieve one channel. Custom models need a North American AWS Clean Rooms-backed instance. A READY AMC binding alone is not enough.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_ADD`: Create an AMC ML input channel
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one ML input channel. Send name, configuredModelAlgorithmAssociationArn, enforceUserLevelTargeting, and query with SQL plus whole-hour UTC timeWindowStart and timeWindowEnd. The SQL must read from AMC tables that end in _for_audiences. CSV or PARQUET, description, and aggregation controls are optional. Amazon accepts the create and finishes it later. Use FIND to follow the channel.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_ML_INPUT_CHANNELS_REMOVE`: Delete an AMC ML input channel
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one ML input channel by mlInputChannelId. DataDoe does not cascade deletes. Amazon reports a dependency error when a trained model still uses the channel.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_FIND`: Find AMC trained models
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read trained models for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelId to retrieve one model, including channel references, compute, audience and export eligibility, metric and log status, and expiry when Amazon supplies them.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_ADD`: Train an AMC custom model
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one trained model. Send name, configured algorithm association ARN, targeting setting, resourceConfig with instance type, count and volume size, and 1 to 20 named mlInputChannels. Incremental training channels count toward the same 20. Amazon accepts the create and trains later. Use FIND to follow the model.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_TRAINED_MODELS_REMOVE`: Delete an AMC trained model
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one trained model by trainedModelId. Deleting a queued or running model also cancels training. There is no separate cancel Action.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_FIND`: Find AMC inference jobs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read inference jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send trainedModelInferenceJobId to retrieve one job, including model, channel, status, eligibility, metric and log status, and expiry when Amazon supplies them.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_ADD`: Start an AMC inference job
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one inference job. Send name, trainedModelId, mlInputChannelId, targeting setting, and compute type and count. DataDoe checks that the model and channel are ready. Amazon accepts the create and scores later. Predictions stay in AMC.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_INFERENCE_JOBS_REMOVE`: Delete an AMC inference job
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one inference job by trainedModelInferenceJobId. The trained model and ML input channel stay in place.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_FIND`: Find AMC modeled datasets
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read modeled datasets for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetId to retrieve one dataset, including schema, name, description, and status.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_ADD`: Create an AMC modeled dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one modeled dataset. The name starts with a lowercase letter and has only lowercase letters, digits and underscores. Send schema.tableColumns with 1 to 50 named typed columns. schema.userIdColumnName must name a declared STRING column.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE`: Delete an AMC modeled dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one modeled dataset by modeledDatasetId. A dry run names the exact target. Amazon reports a dependency conflict when an upload job still uses the dataset.
+- Result: The Amazon resource id, status, statusReason, and whether deletion is still pending. Use FIND with that id to confirm the resource is gone. Only a NOT_FOUND or RESOURCE_ID_NOT_FOUND error confirms deletion. Do not wait for ACTIVE after a delete. Every delete needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND`: Find AMC modeled dataset upload jobs
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Read modeled dataset upload jobs for the AMC instance connected to this Seller or Vendor. Omit the id to list a page. Send modeledDatasetUploadJobId to retrieve one job, including dataset, source, strategy, estimated row count, and source expiry. Amazon has no delete operation for upload jobs.
+- Result: Resource id, status, statusReason, pending flag, and the fields Amazon returns for that resource. A list page also returns nextToken. Use the resource id in the next Action.
+
+#### `AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD`: Upload model output into an AMC dataset
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Create one upload job. Send modeledDatasetId, exactly one source, and updateStrategy APPEND_TO_EXISTING_DATA or OVERWRITE_EXISTING_DATA. A dry run highlights replacement. Model output stays in AMC.
+- Result: The Amazon resource id, status, statusReason, and whether the work is still pending. Use FIND with that id until the status is ACTIVE or a failure. An Action that stays IN_PROGRESS is waiting for Amazon to confirm the write. Do not start another copy. Every write needs a dry run first. Send the same request with its confirmationKey as idempotencyKey to run it.
+
+#### Guide: AMC custom models
+
+These Actions prepare training data, train a model, score data, and load the output into an AMC dataset. Model output stays in AMC.
+
+- They need AMC enabled for the Seller or Vendor, and the connected AMC instance must be a completed North American instance that uses AWS Clean Rooms. A READY binding alone is not enough. DataDoe never uses another instance of the same AMC account.
+- AMC must be connected with the Amazon Ads connection that the Seller or Vendor uses now. If either changes before the Action runs, the Action stops and sends no write.
+- Each FIND lists a page when you omit the id, or retrieves one resource when you send the id. `maxResults` is 1 to 100 and defaults to 25. `nextToken` applies to list only.
+- A create returns the resource id in `success[0]`. Use that id in the next Action. Amazon accepts the request and finishes later. Use FIND until the status is ACTIVE or a failure. Do not treat acceptance as completion.
+- A delete returns the same resource id. Use FIND to confirm the resource is gone. FIND then fails with the code `NOT_FOUND` or `RESOURCE_ID_NOT_FOUND`. Any other error does not confirm the delete.
+- Every create and delete needs a dry run first. The dry run returns `confirmationKey`, `cleanRoomId` and the parts that apply: `queryWindow`, `compute`, `dependencies`, `overwrite` and `deletion`. It sends nothing to Amazon, so it does not check that the instance uses AWS Clean Rooms or that the dependencies exist.
+- To run the write, check the dry run, then send the same request with `dryRun` false and the `confirmationKey` as `idempotencyKey`. One key runs one write. If the request, the AMC instance or the Amazon Ads connection changes, do the dry run again.
+- If Amazon does not confirm a write, the Action stays IN_PROGRESS and DataDoe does not send the write again. For a delete, DataDoe keeps checking whether the resource is gone. For a create, DataDoe cannot confirm the result later, because Amazon does not show which request created a resource. Use FIND to look for it. A matching resource can come from another tool that uses the same AMC instance. After 24 hours without confirmation, the Action ends with ERROR. Use FIND to check before you start it again.
+- Upload jobs have no delete Action. Deleting a queued or running trained model also cancels training.
+
+The SQL of an ML input channel must read from AMC tables that end in `_for_audiences`. Example create details for an ML input channel:
+
+```json
+{
+  "name": "training-channel",
+  "configuredModelAlgorithmAssociationArn": "<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>",
+  "enforceUserLevelTargeting": false,
+  "query": {
+    "sql": "SELECT user_id FROM conversions_for_audiences",
+    "timeWindowStart": "2026-01-01T00:00:00Z",
+    "timeWindowEnd": "2026-01-02T00:00:00Z"
+  }
+}
+```
+
+Replace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your configured model algorithm association in AWS Clean Rooms ML.
+
+A pending create result looks like `{"success":[{"index":0,"mlInputChannelId":"channel-1","status":"CREATE_IN_PROGRESS","statusReason":null,"pending":true}],"error":[]}`. After FIND returns `status: "ACTIVE"`, send that `mlInputChannelId` to training.
+
+See [AMC custom models](https://www.datadoe.com/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models).
 
 ### Moderations
 

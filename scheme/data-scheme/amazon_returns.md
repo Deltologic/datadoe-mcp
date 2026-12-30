@@ -22,6 +22,12 @@ Physical return events, not payout refunds. FBA rows are items received at a ful
 - `INITIAL` (60 days)
 - `RECURRING_DAILY` (60 days)
 
+## Related actions
+
+- `AMAZON_ORDERS_REFUND` — writes: writes rows to this table
+
+actions_details_schema_get reports whether each Action type is enabled for the Organization. An Organization owner enables a type in the DataDoe app under Settings > Actions.
+
 ## Search aliases
 
 - refunds

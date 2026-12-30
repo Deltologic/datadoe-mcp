@@ -1072,7 +1072,7 @@ Invoice line items for Vendor Central. One row per line. Goods, services, and ot
 - Columns: 23
 - Markdown: data-scheme/amazon_remittances.md
 
-Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes, disputes, and co-op agreements are not included. date is the UTC day of payment_date.
+Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance. One row per payment. Join amazon_remittance_items on unique_payment_id for the invoices, deductions, vendor returns, and advertising lines the payment covers. The sum of amazon_remittance_items.amount_paid over a payment equals payment_amount. Use amazon_invoices for per-invoice status and settlement totals, and this table for when and how Amazon paid. Chargeback reason codes and disputes are not included. Co-op agreement identifiers appear in amazon_remittance_items.description, not as a separate field. date is the UTC day of payment_date.
 
 ### Remittance Items
 
@@ -1080,7 +1080,7 @@ Vendor Central payments from Amazon, as in Vendor Central Payments > Remittance.
 - Columns: 27
 - Markdown: data-scheme/amazon_remittance_items.md
 
-Invoice-level lines of Vendor Central payments. One row per line of a payment: invoice payments, deductions, vendor returns, and advertising. A deduction shows only through description, invoice_type, and a negative amount; there is no reason code, dispute, or purchase order field. One invoice can be paid across several payments, so amount_paid is the part paid by this payment. Join amazon_remittances on unique_payment_id and amazon_invoices on invoice_number. date is the UTC day of the parent payment date.
+Invoice-level lines of Vendor Central payments. One row per line of a payment: invoice payments, deductions, vendor returns, and advertising. Inventory lines also include shortage claims (invoice number plus SC), claim reversals (SCR), price claims (PC), payments ahead of matching (PAM), and PAM reversals (PAMR). Amazon reverses a claim in full and then raises a smaller one, so summing claim lines overstates the amount still open. A deduction shows through description, invoice_type, and a negative amount. There is no reason code or dispute field. Purchase order and co-op agreement identifiers are in description, such as a purchase order and warehouse (<PO>/<warehouse>/) or a Co-op- or SPA- prefix. Deduction amounts can include value-added tax (VAT) even when tax_amount is 0. Compare the matching invoice before converting a deduction to a tax-exclusive amount. total_amount repeats on every partial settlement of the same document, so sum amount_paid instead of total_amount. One invoice can be paid across several payments, so amount_paid is the part paid by this payment. Join amazon_remittances on unique_payment_id and amazon_invoices on invoice_number. date is the UTC day of the parent payment date.
 
 ### Vendor PO margins
 
@@ -1096,7 +1096,7 @@ DataDoe projected product margins, one row per scoped PO and source. Regular and
 - Columns: 67
 - Markdown: data-scheme/amazon_vendor_invoice_settlement_margins.md
 
-DataDoe invoice product costs and reconciled settlement margins. One row per scoped invoice. date remains the invoice issue date; final_settlement_date attributes the complete settlement history once. Partial payments show cash immediately but have no final margin. Costs use the invoice issue date. Unmatched identities, history or tax leave settlement margin unavailable. Nonzero deductions linked to the same invoice number or purchase order also withhold that invoice margin. Other payment-level deductions remain visible without blocking individual invoice margins. Backdated edits and reopening recompute this current view. Not complete net profit.
+DataDoe invoice product costs and reconciled settlement margins. One row per scoped invoice. date remains the invoice issue date; final_settlement_date attributes the complete settlement history once. Outstanding is the invoice amount minus net amount paid and withholding. Net receipts, revenue and margin use the amount transferred after the terms discount. Partial payments show cash immediately but have no final margin. Costs use the invoice issue date. Unmatched identities, history or tax leave settlement margin unavailable. Nonzero deductions linked to the same invoice number or purchase order also withhold that invoice margin. Other payment-level deductions remain visible without blocking individual invoice margins. Backdated edits and reopening recompute this current view. Not complete net profit.
 
 ### Vendor payment margins
 
@@ -1104,7 +1104,7 @@ DataDoe invoice product costs and reconciled settlement margins. One row per sco
 - Columns: 43
 - Markdown: data-scheme/amazon_vendor_payment_margins.md
 
-Amazon-reported payment-date cash activity and separate DataDoe settled-invoice margins. One row per scoped payment. Net receipts already include signed deductions; never subtract them twice. Invoice costs are inherited from the invoice date and counted once at its final settlement, never proportionally per payment. A period of settled-invoice margin includes those invoices complete payment histories and differs from cash received in that period. Invoice allocations, partial states and unresolved adjustments remain visible. Not complete net profit.
+Amazon-reported payment-date cash activity and separate DataDoe settled-invoice margins. One row per scoped payment. Cash receipts are the signed amount transferred and already include deductions. The terms discount stays separate and is not added back into cash. Settled-invoice revenue and margin use receipts after the discount. Invoice costs are inherited from the invoice date and counted once at its final settlement, never proportionally per payment. A period of settled-invoice margin includes the complete payment history of those invoices and differs from cash received in that period. Invoice allocations, partial states and unresolved adjustments remain visible. Not complete net profit.
 
 ### Detail Page Traffic Event Notifications
 
@@ -1296,7 +1296,7 @@ Vendor Retail Procurement purchase order line items. One row per line item with 
 - Columns: 39
 - Markdown: data-scheme/amazon_vendor_purchase_orders_status.md
 
-Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.
+Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.
 
 ### Vendor Shipments
 
@@ -1874,7 +1874,7 @@ Campaigns attached to budget rules from the latest fetch. One row per ad product
 - Columns: 24
 - Markdown: data-scheme/amazon_ads_recommendation_snapshots.md
 
-Daily snapshots of Amazon Ads budget, bid, keyword, product-target and budget-rule-event recommendations for Sponsored Products and Sponsored Brands. One row per request and UTC day; is_latest_snapshot = TRUE is the current answer of a request. Errors are stored as snapshots too.
+Daily snapshots of Amazon Ads recommendations. Sponsored Products and Sponsored Brands rows cover budget, bid, keyword, product-target and budget-rule-event recommendations. Sponsored Products and Sponsored Display rows also cover product readiness. Sponsored Products rows also cover product segment. One row is one request on one UTC day. is_latest_snapshot = TRUE is the current answer for that request. DataDoe collects product readiness and product segment even when the account has no ads. A successful call with an empty list is SUCCESS. A failed call is a separate ERROR row. History starts at the first successful collection. Each product readiness or product segment request asks for at most 300 results. Amazon does not document a next page, so the stored list can be incomplete.
 
 ### Ad Creative Versions
 
