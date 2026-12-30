@@ -36563,7 +36563,7 @@
           "name": "net_cost_unit_of_measure",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon-reported price unit. EACH means a confirmed per-item price. Historical NULL or weight units cannot be treated as a per-item price."
+          "description": "Amazon price unit for net_cost_amount. EACH means the price is not a weight unit. It does not mean the amount is for one retail item. NULL is expected on rows stored before DataDoe kept this unit. Weight units such as POUNDS or KILOGRAMS are prices by weight."
         },
         {
           "name": "uploaded_cogs_unit_item_value",
@@ -36731,7 +36731,7 @@
           "name": "item_sequence_number",
           "type": "TEXT",
           "nullable": false,
-          "description": "Line number within the purchase order. Grain key with purchase_order_number."
+          "description": "Line number within the purchase order. Grain key with seller_or_vendor_id, marketplace_id and purchase_order_number."
         },
         {
           "name": "purchase_order_state",
@@ -36851,7 +36851,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Cost Amazon pays the vendor per unit. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit, such as pounds or kilograms. Check net_cost_unit_of_measure. A missing historical unit cannot confirm the pricing basis. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",
@@ -36966,19 +36966,19 @@
           "name": "purchase_order_number",
           "type": "TEXT",
           "nullable": false,
-          "description": "Amazon Retail Procurement purchase order number. Join amazon_vendor_purchase_orders on purchase_order_number and item_sequence_number."
+          "description": "Amazon Retail Procurement purchase order number. The same order can appear under more than one Vendor account or marketplace. Match exported rows to amazon_vendor_purchase_orders on seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number."
         },
         {
           "name": "item_sequence_number",
           "type": "TEXT",
           "nullable": false,
-          "description": "Line number within the purchase order. The first line is 1. Grain key with purchase_order_number."
+          "description": "Line number within the purchase order. The first line is 1. Grain key with seller_or_vendor_id, marketplace_id and purchase_order_number."
         },
         {
           "name": "purchase_order_status",
           "type": "TEXT",
           "nullable": true,
-          "description": "Amazon purchaseOrderStatus: OPEN (Amazon has not received every unit) or CLOSED (Amazon has received every unit). Not purchase_order_state on amazon_vendor_purchase_orders."
+          "description": "Amazon purchaseOrderStatus. OPEN means Amazon still expects fulfillment. CLOSED means Amazon expects nothing more. A closed purchase order can be fully rejected or received short. Not purchase_order_state on amazon_vendor_purchase_orders."
         },
         {
           "name": "purchase_order_date",
@@ -37026,7 +37026,7 @@
           "name": "net_cost_amount",
           "type": "NUMBER",
           "nullable": true,
-          "description": "Net cost Amazon pays the vendor per each or weight unit. Not list_price_amount."
+          "description": "Price Amazon pays the vendor for one ordered unit. This table does not store the price unit. To find it, match exported rows to amazon_vendor_purchase_orders on seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number, then read net_cost_unit_of_measure. Without the account and marketplace, one line can match rows from other accounts and be counted more than once. When the price is not a weight price and the line is ordered in cases, this is the price of one case, not one retail item. A weight price is the price for the corresponding weight unit. A missing historical unit cannot confirm the pricing basis. Not list_price_amount."
         },
         {
           "name": "net_cost_currency",
@@ -37161,7 +37161,7 @@
       "enabled": true,
       "rowCountBilling": true,
       "highVolume": false,
-      "description": "Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.",
+      "description": "Vendor Retail Procurement purchase order item status (getPurchaseOrdersStatus). One row per line item, same grain as amazon_vendor_purchase_orders (seller_or_vendor_id, marketplace_id, purchase_order_number and item_sequence_number). Holds vendor acknowledgement and Amazon fulfillment-center receiving. ordered_quantity is Amazon-to-vendor PO quantity, not customer retail demand (manufacturing_retail_ordered_units). Rows appear after the matching purchase order is synced.",
       "requiresDatePeriod": true,
       "issues": [],
       "fetchPeriods": [
