@@ -568,7 +568,18 @@ test('should explain upsert recovery with the tool error text, because MCP clien
             assert.match(text, /check saves nothing and uses no AI Token/);
             assert.doesNotMatch(text, /HTTP|Retry-After|\b(?:429|504)\b/);
         }
+        assert.match(tool?.description ?? '', /rate limit stops the check, wait and repeat it with the same updateId/);
     }
+});
+
+test('should say which vendor codes an upsert leaves out of its count', () => {
+    // when
+    const description = tools.tools.find(tool => tool.name === 'vendor_code_upsert')?.description ?? '';
+
+    // then
+    assert.match(description, /newer code and lists the ASIN or SKU in supersededVendorCodes/);
+    assert.match(description, /deleted the code in the meantime, missingVendorCodes lists the ASIN or SKU/);
+    assert.match(description, /upsertedCount leaves both out/);
 });
 
 test('should list every hosted tool in the README', () => {
