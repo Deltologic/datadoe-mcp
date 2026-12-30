@@ -554,6 +554,23 @@ test('should advertise US automatic video preferences only for campaign updates'
     assert.equal(add?.properties?.optOuts, undefined);
 });
 
+test('should explain upsert recovery with the tool error text, because MCP clients get no HTTP status', () => {
+    for (const name of ['cogs_upsert', 'vendor_code_upsert']) {
+        // when
+        const tool = tools.tools.find(candidate => candidate.name === name);
+        const texts = [tool?.description, tool?.inputSchema?.properties?.updateId?.description];
+
+        // then
+        for (const text of texts) {
+            assert.ok(text, name);
+            assert.match(text, /error whose text/);
+            assert.match(text, /Wait 30 seconds, then call the tool with the same rows and that updateId/);
+            assert.match(text, /check saves nothing and uses no AI Token/);
+            assert.doesNotMatch(text, /HTTP|Retry-After|\b(?:429|504)\b/);
+        }
+    }
+});
+
 test('should list every hosted tool in the README', () => {
     // given
     const listed = new Set([...readme.matchAll(/^\| `([a-z_]+)` \|/gm)].map(match => match[1]));
