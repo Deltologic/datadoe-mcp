@@ -213,6 +213,53 @@ test('should describe the first blocked account on a live write', () => {
     assert.doesNotMatch(actionsStart.description, /The rejection names each account/);
 });
 
+test('should publish the seller-fulfilled refund Action with US dollar totals', () => {
+    // given
+    const inventory = JSON.parse(
+        readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
+    ) as {
+        tools: readonly {
+            name: string;
+            inputSchema?: { properties?: Record<string, { enum?: readonly string[] }> };
+        }[];
+    };
+    const details = inventory.tools.find(tool => tool.name === 'actions_details_schema_get');
+
+    // when
+    const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
+    const data = dataOf('AMAZON_ORDERS_REFUND');
+    const schema = data.jsonSchema as {
+        $defs?: { ActionRequestOrderRefund?: { properties?: { currency?: { const?: string } } } };
+    };
+
+    // then
+    assert.ok(advertised.includes('AMAZON_ORDERS_REFUND'));
+    assert.equal(data.type, 'AMAZON_ORDERS_REFUND');
+    assert.equal(data.maxItems, 50);
+    assert.deepEqual(data.group, { id: 'orders', label: 'Orders' });
+    assert.match(String(data.description), /US seller-fulfilled/);
+    assert.match(String(data.description), /totals for the refunded quantity/);
+    assert.equal(schema.$defs?.ActionRequestOrderRefund?.properties?.currency?.const, 'USD');
+    const refunds = (
+        data.jsonSchema as {
+            properties?: { refunds?: { maxItems?: number } };
+        }
+    ).properties?.refunds;
+    assert.equal(refunds?.maxItems, 50);
+    const stored = JSON.parse(
+        readFileSync(new URL('../scheme/actions.json', import.meta.url), 'utf8')
+    ) as {
+        actions: readonly {
+            type: string;
+            maxItems?: { api?: number; mcp?: number };
+            detailsJsonSchema?: { properties?: { refunds?: { maxItems?: number } } };
+        }[];
+    };
+    const storedRefund = stored.actions.find(action => action.type === 'AMAZON_ORDERS_REFUND');
+    assert.equal(storedRefund?.maxItems?.api, 200);
+    assert.equal(storedRefund?.detailsJsonSchema?.properties?.refunds?.maxItems, 200);
+});
+
 test('should publish the DSP queries and separate proposed deal removal limits', () => {
     // given
     const entries = [
@@ -236,4 +283,23 @@ test('should publish the DSP queries and separate proposed deal removal limits',
             assert.ok(JSON.stringify(tool?.inputSchema).includes(type), type);
         }
     }
+});
+
+test('should advertise US automatic video preferences only for campaign updates', () => {
+    // given
+    const campaigns = (type: string): ToolSchema | undefined =>
+        (dataOf(type).jsonSchema as ToolSchema).properties?.campaigns?.items;
+
+    // when
+    const update = campaigns('AMAZON_ADS_CAMPAIGNS_UPDATE');
+    const add = campaigns('AMAZON_ADS_CAMPAIGNS_ADD');
+
+    // then
+    assert.deepEqual(update?.properties?.optOuts?.required, ['videoExtension']);
+    assert.deepEqual(update?.properties?.optOuts?.properties?.videoExtension, {
+        type: 'array',
+        maxItems: 1,
+        items: { type: 'string', const: 'AUTO_ASSEMBLED' }
+    });
+    assert.equal(add?.properties?.optOuts, undefined);
 });
