@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 314 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 317 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -3735,8 +3735,8 @@ Read and edit Amazon Brand Store pages, submit a draft, and read store insights.
 - Accounts: Sellers and Vendors
 - Requires PII access: no
 - Max items: not limited, every call counts as 1 item
-- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit.
-- Result: Amazon pre-moderation findings for the components you sent.
+- Description: Run Amazon pre-moderation for store components. This check leaves the store unchanged. Amazon still reviews the edition after you submit. The default path keeps the legacy pre-moderation request and stays a read. Send workflow v1 to use the Amazon Ads moderation API. A live v1 check creates a review request and needs write access. That path maps text, image, and ASIN subtypes, accepts optional video and URL components, and splits more than 20 components without dropping any. Resume pending v1 reviews with AMAZON_ADS_MODERATIONS_FIND.
+- Result: Amazon pre-moderation findings for the components you sent. A v1 check also returns pending moderation ids and the original field and index of each component.
 
 #### `AMAZON_ADS_BRAND_STORE_INSIGHTS_FIND`: Find brand store insights
 
@@ -4138,3 +4138,80 @@ Replace `<CONFIGURED_MODEL_ALGORITHM_ASSOCIATION_ARN>` with the ARN of your conf
 A pending create result looks like `{"success":[{"index":0,"mlInputChannelId":"channel-1","status":"CREATE_IN_PROGRESS","statusReason":null,"pending":true}],"error":[]}`. After FIND returns `status: "ACTIVE"`, send that `mlInputChannelId` to training.
 
 See [AMC custom models](https://www.datadoe.com/hub/docs/datadoe-features/amc#can-i-use-amc-custom-models).
+
+### Moderations
+
+Submit ad or Brand Store components for Amazon review, retrieve those review requests, and read moderation for existing ads. A successful submit creates a review request. It does not approve an ad or store.
+
+#### `AMAZON_ADS_MODERATIONS_ADD`: Submit Amazon Ads moderation
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Submit 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. A successful response creates a review request. It does not approve an ad or store. A dry run checks the request and does not submit it. Retrieve results with AMAZON_ADS_MODERATIONS_FIND before the 1-hour deadline. Do not send the same create again after an unconfirmed response.
+- Result: Each input index, moderation id, creation time, retrieval deadline, and PENDING_REVIEW, or the error for that item.
+
+#### `AMAZON_ADS_MODERATIONS_FIND`: Find Amazon Ads moderation results
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 100 (API) / 100 (MCP)
+- Description: Retrieve 1 to 100 moderation ids created by this account. These ids are not ad ids. The default accountScope is PROFILE. Send accountScope DSP to resume a DSP create. Pending reviews stay PENDING_REVIEW. Completed components keep APPROVED or REJECTED. Association reviews keep SERVABLE or LIMITED_SERVABILITY. Publisher reviews keep ELIGIBLE or LIMITED_ELIGIBILITY. Publisher review can be absent. Violation text is returned without HTML. NOT_FOUND can mean a wrong account, an invalid id, or an expired request. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.
+- Result: Each moderation, reviewer, component result, sanitized violation, pending ids, and any missing ids.
+
+#### `AMAZON_ADS_AD_MODERATIONS_FIND`: Find Amazon Ads ad moderation
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Query 1 to 10 ad ids with exactly one of Sponsored Products, Sponsored Brands, Sponsored Display, or Amazon DSP. Or query 1 to 10 DSP association ids alone. Sponsored Television, Brand Stores, mixed modes, and pagination tokens are rejected. Amazon can omit a subject. Unmatched ids are listed separately and are not treated as approved or rejected. Publisher review can be absent. Association changes can take time to appear.
+- Result: Matched ads or associations with Amazon Ads and publisher reviews, plus unmatched ids.
+
+#### Guide: Review ad and store components
+
+Use these Actions to check components before you create an ad, then read the findings. A successful submit creates a review request. It does not approve an ad or store.
+
+- `AMAZON_ADS_MODERATIONS_ADD` accepts 1 to 10 review requests. Each request has 1 to 20 components. An AD request needs an ad product and cannot send an existing ad id. A BRAND_STORE request sends an empty store subject. Send DSP requests separately from sponsored ads and Brand Store requests. Sponsored and store creates use the Ads profile. DSP creates use the DSP advertiser. A dry run checks the request and does not submit it.
+- `AMAZON_ADS_MODERATIONS_FIND` reads 1 to 100 moderation ids from the same account that created them. These ids are not ad ids. Send `accountScope: "DSP"` to resume a DSP create. The default is the Ads profile. Resume with the pending ids. Optional polling retries only pending ids and stops before the 1-hour deadline.
+- `AMAZON_ADS_AD_MODERATIONS_FIND` reads 1 to 10 ad ids with one ad product, or 1 to 10 DSP association ids. DSP queries use the DSP advertiser, or a global Ads account on the region primary marketplace. Amazon can omit a subject. Unmatched ids are listed separately.
+
+Example ADD details:
+
+```json
+{
+  "moderations": [
+    {
+      "subjectType": "AD",
+      "subjectDetails": { "adSubject": { "adProduct": "SPONSORED_PRODUCTS" } },
+      "components": [
+        {
+          "id": "headline-1",
+          "componentType": "TEXT",
+          "content": { "textComponentContent": { "text": "Summer sale", "textType": "HEADLINE" } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Example FIND details: `{ "moderationIds": ["moderation-id"], "accountScope": "PROFILE" }`
+
+Example ad query details: `{ "adIds": ["ad-id"], "adProduct": "SPONSORED_PRODUCTS" }`
+
+Brand Store page checks keep the legacy pre-moderation path by default. Send `workflow: "v1"` on `AMAZON_ADS_BRAND_STORE_PAGES_VALIDATE` to use this moderation API. A live v1 check needs write access. Resume pending store reviews with `AMAZON_ADS_MODERATIONS_FIND`.
+
+Example Store v1 details:
+
+```json
+{
+  "locale": "en-US",
+  "workflow": "v1",
+  "textComponents": [{ "id": "t1", "componentType": "HEADLINE", "text": "Summer sale" }],
+  "videoComponents": [{ "id": "v1", "url": "https://example.com/a.mp4" }],
+  "urlComponents": [{ "id": "u1", "url": "https://example.com" }]
+}
+```

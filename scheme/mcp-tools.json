@@ -2356,7 +2356,10 @@
               "AMAZON_ADS_AMC_MODELED_DATASETS_ADD",
               "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
-              "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD"
+              "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+              "AMAZON_ADS_MODERATIONS_ADD",
+              "AMAZON_ADS_MODERATIONS_FIND",
+              "AMAZON_ADS_AD_MODERATIONS_FIND"
             ]
           }
         },
@@ -2915,7 +2918,10 @@
               "AMAZON_ADS_AMC_MODELED_DATASETS_ADD",
               "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
               "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
-              "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD"
+              "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+              "AMAZON_ADS_MODERATIONS_ADD",
+              "AMAZON_ADS_MODERATIONS_FIND",
+              "AMAZON_ADS_AD_MODERATIONS_FIND"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3499,7 +3505,10 @@
                 "AMAZON_ADS_AMC_MODELED_DATASETS_ADD",
                 "AMAZON_ADS_AMC_MODELED_DATASETS_REMOVE",
                 "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_FIND",
-                "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD"
+                "AMAZON_ADS_AMC_MODELED_DATASET_UPLOAD_JOBS_ADD",
+                "AMAZON_ADS_MODERATIONS_ADD",
+                "AMAZON_ADS_MODERATIONS_FIND",
+                "AMAZON_ADS_AD_MODERATIONS_FIND"
               ]
             }
           },
