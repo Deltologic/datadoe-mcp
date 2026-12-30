@@ -2313,6 +2313,8 @@
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND",
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE",
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE",
+              "WALMART_SHIPPING_LABELS_GET",
+              "WALMART_SHIPPING_ESTIMATES_FIND",
               "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
               "AMAZON_ADS_AUDIENCES_FIND",
               "AMAZON_ADS_AUDIENCES_ADD",
@@ -2340,7 +2342,8 @@
               "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
               "AMAZON_ADS_SD_APP_LIST_FIND",
               "AMAZON_ADS_SD_APP_LIST_ADD",
-              "AMAZON_ADS_SD_APP_LIST_CLEAR"
+              "AMAZON_ADS_SD_APP_LIST_CLEAR",
+              "WALMART_ITEMS_SPEC_FIND"
             ]
           }
         },
@@ -2853,6 +2856,8 @@
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND",
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE",
               "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE",
+              "WALMART_SHIPPING_LABELS_GET",
+              "WALMART_SHIPPING_ESTIMATES_FIND",
               "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
               "AMAZON_ADS_AUDIENCES_FIND",
               "AMAZON_ADS_AUDIENCES_ADD",
@@ -2880,7 +2885,8 @@
               "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
               "AMAZON_ADS_SD_APP_LIST_FIND",
               "AMAZON_ADS_SD_APP_LIST_ADD",
-              "AMAZON_ADS_SD_APP_LIST_CLEAR"
+              "AMAZON_ADS_SD_APP_LIST_CLEAR",
+              "WALMART_ITEMS_SPEC_FIND"
             ],
             "description": "Type of the action to start. Details field schema must match the action type."
           },
@@ -3421,6 +3427,8 @@
                 "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_HISTORICAL_VERSIONS_FIND",
                 "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEALS_REMOVE",
                 "AMAZON_ADS_DSP_SUPPLIER_PROPOSED_DEAL_REVISIONS_REMOVE",
+                "WALMART_SHIPPING_LABELS_GET",
+                "WALMART_SHIPPING_ESTIMATES_FIND",
                 "AMAZON_ADS_AUDIENCE_CATEGORIES_FIND",
                 "AMAZON_ADS_AUDIENCES_FIND",
                 "AMAZON_ADS_AUDIENCES_ADD",
@@ -3448,7 +3456,8 @@
                 "AMAZON_ADS_SD_DOMAIN_LIST_CLEAR",
                 "AMAZON_ADS_SD_APP_LIST_FIND",
                 "AMAZON_ADS_SD_APP_LIST_ADD",
-                "AMAZON_ADS_SD_APP_LIST_CLEAR"
+                "AMAZON_ADS_SD_APP_LIST_CLEAR",
+                "WALMART_ITEMS_SPEC_FIND"
               ]
             }
           },
