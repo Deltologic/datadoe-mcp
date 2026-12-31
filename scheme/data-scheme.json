@@ -5934,7 +5934,7 @@
           "name": "featured_buying_options",
           "type": "JSON",
           "nullable": true,
-          "description": "Amazon featuredBuyingOptions array from the latest successful competitive summary, including nested promotions."
+          "description": "Amazon featuredBuyingOptions array from the latest successful competitive summary, including nested promotions. Amazon does not currently support it in Saudi Arabia or the United Arab Emirates, so the array is empty there, even when an ASIN has a Featured Offer. For Buy Box data in those marketplaces, use amazon_item_offers."
         },
         {
           "name": "lowest_priced_offers",

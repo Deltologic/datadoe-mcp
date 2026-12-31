@@ -143,7 +143,7 @@ Actions let AI agents and integrations read and change Amazon data through DataD
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 60 (API) / 20 (MCP)
-- Description: Find the current competitive summary for ASINs, including featured buying options, reference prices, lowest-priced offers, and similar items. Promotions are inside the offer arrays. Supports optional per-ASIN lowest-priced-offer filters.
+- Description: Find the current competitive summary for ASINs, including featured buying options, reference prices, lowest-priced offers, and similar items. Promotions are inside the offer arrays. Supports optional per-ASIN lowest-priced-offer filters. Amazon does not currently support featured buying options in Saudi Arabia or the United Arab Emirates, so `featuredBuyingOptions` is empty there, even when an ASIN has a Featured Offer. For Buy Box data in those marketplaces, use the `amazon_item_offers` table.
 - Result: Full Amazon competitive summary body per ASIN, including nested promotions.
 
 #### `AMAZON_LISTINGS_PRICING_FIND`: Find SKU prices
