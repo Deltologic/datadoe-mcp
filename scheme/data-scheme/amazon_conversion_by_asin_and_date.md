@@ -43,7 +43,7 @@ Daily child ASIN conversion for Amazon seller accounts. The BigQuery view grain 
 - `seller_or_vendor_name` (`TEXT`, required) — DataDoe connection context display name for the seller or vendor.
 - `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
 - `child_asin` (`TEXT`, required)
-- `parent_asin` (`TEXT`, nullable) — Parent ASIN from Sales and Traffic. Empty when this child ASIN has no traffic row.
+- `parent_asin` (`TEXT`, nullable) — The most recently updated parent ASIN from Sales and Traffic. If updates tie, the last ASIN in alphabetical order appears here. This field is empty when the child ASIN has no traffic row. Daily totals include all parents in the latest import, even when you filter by parent_asin.
 - `product_name` (`TEXT`, nullable) — Product name from Sales and Traffic when that row exists, otherwise the order line.
 - `sessions` (`NUMBER`, nullable) — Sales and Traffic sessions. 0 when Amazon published traffic for the connection, marketplace and day but this ASIN has no row. Empty when traffic for that day is not published yet.
 - `sessions_b2b` (`NUMBER`, nullable) — Amazon Business sessions. Same empty-versus-zero rule as sessions.
