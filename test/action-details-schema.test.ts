@@ -333,7 +333,7 @@ test('should describe the first blocked account on a live write', () => {
     assert.doesNotMatch(actionsStart.description, /The rejection names each account/);
 });
 
-test('should publish the seller-fulfilled refund Action with US dollar totals', () => {
+test('should publish the seller-fulfilled refund Action with marketplace currency totals', () => {
     // given
     const inventory = JSON.parse(
         readFileSync(new URL('../scheme/mcp-tools.json', import.meta.url), 'utf8')
@@ -349,17 +349,29 @@ test('should publish the seller-fulfilled refund Action with US dollar totals', 
     const advertised = details?.inputSchema?.properties?.type?.enum ?? [];
     const data = dataOf('AMAZON_ORDERS_REFUND');
     const schema = data.jsonSchema as {
-        $defs?: { ActionRequestOrderRefund?: { properties?: { currency?: { const?: string } } } };
+        $defs?: {
+            ActionRequestOrderRefund?: {
+                required?: readonly string[];
+                properties?: { currency?: { type?: string; pattern?: string; const?: string } };
+            };
+        };
     };
+    const refund = schema.$defs?.ActionRequestOrderRefund;
+    const currency = refund?.properties?.currency;
 
     // then
     assert.ok(advertised.includes('AMAZON_ORDERS_REFUND'));
     assert.equal(data.type, 'AMAZON_ORDERS_REFUND');
     assert.equal(data.maxItems, 50);
     assert.deepEqual(data.group, { id: 'orders', label: 'Orders' });
-    assert.match(String(data.description), /US seller-fulfilled/);
+    assert.match(String(data.description), /in any marketplace\. Use the currency of the marketplace/);
+    assert.match(String(data.description), /REST API accepts up to 200 refund lines\. MCP accepts up to 50/);
     assert.match(String(data.description), /totals for the refunded quantity/);
-    assert.equal(schema.$defs?.ActionRequestOrderRefund?.properties?.currency?.const, 'USD');
+    assert.ok(refund?.required?.includes('currency'));
+    assert.equal(currency?.const, undefined);
+    assert.ok(currency?.pattern);
+    for (const code of ['USD', 'EUR', 'GBP', 'JPY']) assert.match(code, new RegExp(currency.pattern));
+    for (const code of ['eur', 'EURO', '']) assert.doesNotMatch(code, new RegExp(currency.pattern));
     const refunds = (
         data.jsonSchema as {
             properties?: { refunds?: { maxItems?: number } };
@@ -540,4 +552,90 @@ test('should advertise US automatic video preferences only for campaign updates'
         items: { type: 'string', const: 'AUTO_ASSEMBLED' }
     });
     assert.equal(add?.properties?.optOuts, undefined);
+});
+
+test('should explain upsert recovery with the tool error text, because MCP clients get no HTTP status', () => {
+    for (const name of ['cogs_upsert', 'vendor_code_upsert']) {
+        // when
+        const tool = tools.tools.find(candidate => candidate.name === name);
+        const texts = [tool?.description, tool?.inputSchema?.properties?.updateId?.description];
+
+        // then
+        for (const text of texts) {
+            assert.ok(text, name);
+            assert.match(text, /error whose text/);
+            assert.match(text, /Wait 30 seconds, then call the tool with the same rows and that updateId/);
+            assert.match(text, /check saves nothing and uses no AI Token/);
+            assert.doesNotMatch(text, /HTTP|Retry-After|\b(?:429|504)\b/);
+        }
+        assert.match(tool?.description ?? '', /rate limit stops the check, wait and repeat it with the same updateId/);
+    }
+});
+
+test('should say which vendor codes an upsert leaves out of its count', () => {
+    // when
+    const description = tools.tools.find(tool => tool.name === 'vendor_code_upsert')?.description ?? '';
+
+    // then
+    assert.match(description, /newer code and lists the ASIN or SKU in supersededVendorCodes/);
+    assert.match(description, /deleted the code in the meantime, missingVendorCodes lists the ASIN or SKU/);
+    assert.match(description, /upsertedCount leaves both out/);
+});
+
+test('should list every hosted tool in the README', () => {
+    // given
+    const listed = new Set([...readme.matchAll(/^\| `([a-z_]+)` \|/gm)].map(match => match[1]));
+
+    // when
+    const missing = tools.tools.map(tool => tool.name).filter(name => !listed.has(name));
+
+    // then
+    assert.deepEqual(missing, []);
+    assert.match(readme, /`work_task_cancel` \| Work \| Stops the future scheduled messages/);
+});
+
+test('should describe vendor projections per order source and the order total rule', () => {
+    // given
+    const scheme = JSON.parse(readFileSync(new URL('../scheme/data-scheme.json', import.meta.url), 'utf8')) as {
+        sources: readonly { id: string; name: string }[];
+    };
+    const projectedColumns = (sourceName: string): ReadonlyMap<string, string> => {
+        const source = scheme.sources.find(candidate => candidate.name === sourceName);
+        assert.ok(source, sourceName);
+        const columns = new Map<string, string>();
+        for (let page = 1, totalPages = 1; page <= totalPages; page += 1) {
+            const result = callTool('exports_source_get', { sourceId: source.id, page });
+            assert.equal(result.isError, undefined);
+            const { data } = result.structuredContent as {
+                data: {
+                    columns: readonly { name: string; description: string }[];
+                    columnsMeta: { totalPages: number };
+                };
+            };
+            totalPages = data.columnsMeta.totalPages;
+            for (const column of data.columns) {
+                if (column.name.startsWith('projected_')) columns.set(column.name, column.description);
+            }
+        }
+        assert.equal(columns.size, 3);
+        return columns;
+    };
+
+    // when
+    const orders = projectedColumns('Vendor Purchase Orders').get('projected_product_revenue_value') ?? '';
+    const directFulfillment =
+        projectedColumns('Vendor Direct Fulfillment Orders').get('projected_product_revenue_value') ?? '';
+    const totals = projectedColumns('Vendor PO margins');
+
+    // then
+    assert.match(orders, /ordered quantity times net_cost_amount/);
+    assert.match(directFulfillment, /tax-exclusive net price times the ordered item units/);
+    for (const description of [orders, directFulfillment]) {
+        assert.match(description, /cancelled order keeps its projected revenue/);
+    }
+    for (const description of totals.values()) {
+        assert.match(description, /NULL unless uploaded_cogs_complete is true/);
+        assert.match(description, /all lines must use one currency/);
+    }
+    assert.match(totals.get('projected_product_revenue_value') ?? '', /source is REGULAR.*source is DIRECT_FULFILLMENT/);
 });

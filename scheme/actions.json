@@ -338,12 +338,25 @@
         {
           "id": "find-amazon-ads-audiences",
           "title": "Find and manage Amazon Ads audiences",
-          "markdown": "Amazon Ads API v1 audiences are in beta. You can use them with Sponsored Ads and Amazon DSP. Each audience has an `audienceId`. An AMC audience uses a different id, `audienceExecutionId`. See [Create AMC audiences for Sponsored Ads](/hub/actions#create-amc-audiences-for-sponsored-ads).\n\nA global advertiser must send one `countryCode` when it browses categories or searches audiences. Send DSP audiences and Sponsored Ads audiences in separate Actions. Each request uses one advertiser.\n\n`AMAZON_ADS_AUDIENCE_CATEGORIES_FIND` lists categories for one ad product:\n\n- omit `categoryPath` to list the root categories\n- send one `categoryPath` to list its direct children\n\nThe result includes the path, the category name, the audience count, and `nextToken`.\n\n`AMAZON_ADS_AUDIENCES_FIND` has two modes:\n\n- `search` lists audiences for one ad product, and you can filter by name, category path, audience ids, status, whether the audience is targetable, and one country\n- `exact` reads 1 to 100 audience ids, and Amazon returns each success and each error at the same index as the request\n\nDataDoe stores a known status as `ACTIVE`, `DEACTIVATED`, `DELETED`, `DEPRECATED`, `FAILED`, `INVALID`, `PENDING`, or `PROCESSING`. Amazon may send `Active`. DataDoe keeps an unknown status as Amazon sent it.\n\nBefore you use a new audience in a campaign, read it with `exact` and wait until `status` is `ACTIVE` and `targetable` is true.\n\n`AMAZON_ADS_AUDIENCES_ADD` creates up to 10 audiences. Each item has one configuration and one country. The result includes the new `audienceId` for each item.\n\n- a query or lookalike audience can be used with Sponsored Ads and DSP\n- a query needs `cleanRoomId`, either `sql` or `workflowId`, and both `timeWindowStart` and `timeWindowEnd`\n- `cleanRoomId` must be the AMC instance connected to this Seller or Vendor\n- set `reachLevel` on `lookalike.query` when you create a lookalike audience\n- a dataset or combined audience needs a description\n- a behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype\n- a dataset, behavioral, combined, or event audience is for DSP only, so set `adProducts` to `AMAZON_DSP`\n\n`AMAZON_ADS_AUDIENCES_UPDATE` updates up to 100 audiences. A field you omit stays as it is. A parameter list you send replaces that list in full. You cannot send an empty list. The country, clean room, and lookalike reach stay as they were when you created the audience. A global advertiser cannot update audiences.\n\n- name and description can change for product purchases, product views, product search, and product sims\n- an event audience can change the description\n- send `audienceId` and `description`, and omit `audienceConfiguration`, when you change an event description\n- set the request `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser\n- leave the request `adProduct` out and DataDoe reads the audience items\n- an item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser\n- any other `adProducts` list on the item uses the Sponsored Ads advertiser\n- an item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration\n- an item with no `adProducts` uses the DSP advertiser when the configuration `adProducts` list is only `AMAZON_DSP`\n- an update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser\n- a request `adProduct` that disagrees with an item is rejected\n- DataDoe does not send the request `adProduct` to Amazon\n- a query or lookalike audience can change the SQL, saved workflow, time window, and parameters\n\n`AMAZON_ADS_AUDIENCES_REMOVE` reads up to 100 audiences first. It reports a missing id and an id Amazon does not allow you to delete. It deletes only an id Amazon marks as deletable. Deletion is permanent. It does not delete the query or the dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible.\n\nOmit `adProduct` on an exact read or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. On an update, leave `adProduct` out and DataDoe reads the audience items. An item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser. Any other `adProducts` list on the item uses the Sponsored Ads advertiser. An item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration, or when that configuration's `adProducts` list is only `AMAZON_DSP`. An update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser. A request `adProduct` that disagrees with an item is rejected. DataDoe does not send the update `adProduct` to Amazon.\n\nA read needs `audiences_view` or `advertiser_campaign_view`. A change needs `audiences_edit` or `advertiser_campaign_edit`. These Actions use the standard Action rates. See [Subscription and pricing](/hub/docs/basics/subscription-pricing)."
+          "markdown": "Amazon Ads API v1 audiences are in beta. You can use them with Sponsored Ads and Amazon DSP. Each audience has an `audienceId`. An AMC audience uses a different id, `audienceExecutionId`. See [Create AMC audiences for Sponsored Ads](/hub/actions#create-amc-audiences-for-sponsored-ads).\n\nA global advertiser must send one `countryCode` when it browses categories or searches audiences. Send DSP audiences and Sponsored Ads audiences in separate Actions. Each request uses one advertiser.\n\n`AMAZON_ADS_AUDIENCE_CATEGORIES_FIND` lists categories for one ad product:\n\n- omit `categoryPath` to list the root categories\n- send one `categoryPath` to list its direct children\n\nThe result includes the path, the category name, the audience count, and `nextToken`.\n\n`AMAZON_ADS_AUDIENCES_FIND` has two modes:\n\n- `search` lists audiences for one ad product, and you can filter by name, category path, audience ids, status, whether the audience is targetable, and one country\n- `exact` reads 1 to 100 audience ids, and Amazon returns each success and each error at the same index as the request\n\nDataDoe stores a known status as `ACTIVE`, `DEACTIVATED`, `DELETED`, `DEPRECATED`, `FAILED`, `INVALID`, `PENDING`, or `PROCESSING`. Amazon may send `Active`. DataDoe keeps an unknown status as Amazon sent it.\n\nBefore you use a new audience in a campaign, read it with `exact` and wait until `status` is `ACTIVE` and `targetable` is true.\n\n`AMAZON_ADS_AUDIENCES_ADD` creates up to 10 audiences. Each item has one configuration and one country. The result includes the new `audienceId` for each item.\n\n- a query or lookalike audience can be used with Sponsored Ads and DSP\n- a query needs `cleanRoomId`, either `sql` or `workflowId`, and both `timeWindowStart` and `timeWindowEnd`\n- `cleanRoomId` must be the AMC instance connected to this Seller or Vendor\n- set `reachLevel` on `lookalike.query` when you create a lookalike audience\n- a dataset or combined audience needs a description\n- a behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype\n- a dataset, behavioral, combined, or event audience is for DSP only, so set `adProducts` to `AMAZON_DSP`\n- a DSP event audience uses the same advertiser as the lookup. For an ad tag, copy `tagId` from `AMAZON_ADS_AD_TAGS_FIND` into `audienceConfiguration.event.adTagId`, and use the tag event name as `rules[].eventIdentifier.adTagEventName`. For a conversion definition, copy the definition id from `AMAZON_ADS_CONVERSION_DEFINITIONS_FIND` into `rules[].eventIdentifier.conversionDefinitionId`\n\n`AMAZON_ADS_AUDIENCES_UPDATE` updates up to 100 audiences. A field you omit stays as it is. A parameter list you send replaces that list in full. You cannot send an empty list. The country, clean room, and lookalike reach stay as they were when you created the audience. A global advertiser cannot update audiences.\n\n- name and description can change for product purchases, product views, product search, and product sims\n- an event audience can change the description\n- send `audienceId` and `description`, and omit `audienceConfiguration`, when you change an event description\n- set the request `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser\n- leave the request `adProduct` out and DataDoe reads the audience items\n- an item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser\n- any other `adProducts` list on the item uses the Sponsored Ads advertiser\n- an item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration\n- an item with no `adProducts` uses the DSP advertiser when the configuration `adProducts` list is only `AMAZON_DSP`\n- an update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser\n- a request `adProduct` that disagrees with an item is rejected\n- DataDoe does not send the request `adProduct` to Amazon\n- a query or lookalike audience can change the SQL, saved workflow, time window, and parameters\n\n`AMAZON_ADS_AUDIENCES_REMOVE` reads up to 100 audiences first. It reports a missing id and an id Amazon does not allow you to delete. It deletes only an id Amazon marks as deletable. Deletion is permanent. It does not delete the query or the dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible.\n\nOmit `adProduct` on an exact read or a delete to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. On an update, leave `adProduct` out and DataDoe reads the audience items. An item with `adProducts` set to only `AMAZON_DSP` uses the DSP advertiser. Any other `adProducts` list on the item uses the Sponsored Ads advertiser. An item with no `adProducts` uses the DSP advertiser for a dataset, behavioral, combined, or event configuration, or when that configuration's `adProducts` list is only `AMAZON_DSP`. An update that sends only `audienceId` and `description` uses the Sponsored Ads advertiser. A request `adProduct` that disagrees with an item is rejected. DataDoe does not send the update `adProduct` to Amazon.\n\nA read needs `audiences_view` or `advertiser_campaign_view`. A change needs `audiences_edit` or `advertiser_campaign_edit`. These Actions use the standard Action rates. See [Subscription and pricing](/hub/docs/basics/subscription-pricing)."
         },
         {
           "id": "audience-prices",
           "title": "Audience prices",
           "markdown": "`AMAZON_LISTINGS_PRICING_UPDATE` sets the single-unit price for one audience on a Seller Central listing. Omit `audience`, or set it to `ALL`, to set the price every buyer pays.\n\nUse `B2B` for Amazon Business buyers. Use an industry audience, such as `B2B_EDUCATION`, for business industry pricing (IVP). Amazon documents these audiences for the United States, and from 29 October 2026 also for Canada, the UK, Germany, France, Italy, Spain, and Japan. `ALL` works in every marketplace.\n\nIndustry audiences are available when the seller is enrolled in Amazon Business. Amazon calls this subscription SellingToBusinesses. The audiences a seller can use are on the product-type schema for that seller and marketplace. Load it with `AMAZON_LISTINGS_PRODUCT_TYPE_DEFINITION_FIND`. Send that product type on the price change. DataDoe checks the audience, price, and quantity discounts against that schema.\n\nA price change merges the selected audience, currency, and marketplace. Other audiences stay as they are. Quantity discounts, price limits, and automated pricing rules stay as they are unless you send a new quantity-discount plan. If Seller Central has an automated pricing rule for that audience, Amazon applies the rule instead of the price you send.\n\n`quantityDiscount` can apply to an omitted audience, `ALL`, `B2B`, or an industry audience when that seller, marketplace, and product type allow the plan. Send `productType` with a quantity discount. DataDoe checks the plan against the product-type schema and does not submit a plan the schema rejects.\n\nIn the United States store, a quantity plan on `ALL` or `B2B` applies to both business and consumer orders. DataDoe sends that plan once. It does not send a second price update to copy the tiers onto the other audience. In other stores, Amazon documents quantity plans for business offers.\n\n`discountType` is `percent` or `fixed`. When `discountType` is `percent`, 5 means 5 percentage points off that offer's single-unit price. When `discountType` is `fixed`, `value` is the unit price buyers pay in the marketplace currency once the order reaches `lowerBound`. `lowerBound` is an integer from 1 to 999999. Omit `quantityDiscount` to leave the current tiers in place. A price with no audience and no quantity discount updates the `ALL` price only.\n\nYou can send more than one audience for the same SKU. DataDoe sends them in one price update. Do not repeat the same audience for a SKU.\n\nRead current audience prices from `amazon_listings_audience_pricing`. One row is one connection, marketplace, SKU, and audience. `unit_price` is the single-unit price. `quantity_discount_tiers` lists those tiers. When `discount_type` is `percent`, `value` is the percent off the single-unit price. When `discount_type` is `fixed`, `value` is the unit price.\n\nTo check a price before you send it, run `dryRun`, then `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY`, then `AMAZON_LISTINGS_PRICING_UPDATE`. When the change includes `productType`, `dryRun` checks the product-type schema. The verify Action asks Amazon to preview the price with replace, because validation preview does not accept merge. It does not change the price. The price update still merges that audience only."
+        }
+      ]
+    },
+    {
+      "id": "ads-event-manager",
+      "label": "Events and conversions",
+      "platform": "AMAZON_ADS",
+      "description": "Conversion definitions, mobile app registrations, the ad tag, and identity deletion for one advertiser.",
+      "guides": [
+        {
+          "id": "amazon-ads-events-and-conversions",
+          "title": "Events and conversions",
+          "markdown": "These Actions read and change conversion definitions, mobile app registrations, the ad tag, and identity deletion for one advertiser. They are in beta.\n\nOmit `adProduct` to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. Use the same advertiser when you look up an id and when you create a DSP event audience.\n\n- `AMAZON_ADS_CONVERSION_DEFINITIONS_FIND` lists definitions. Filter by 1 to 100 ids. `maxResults` is 1 to 100. Pass `nextToken` to read the next page.\n- `AMAZON_ADS_CONVERSION_DEFINITIONS_ADD` creates 1 to 10 definitions. Each item needs a name, conversion type, counting method, ingestion method, and event source.\n- `AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE` changes 1 to 10 definitions. A field you omit stays as it is. You cannot change the ingestion method, dataset name, or measurement type.\n- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND` lists app registrations. A name filter uses `EXACT_MATCH`.\n- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD` registers 1 to 10 apps. Each item needs a bundle id, mobile measurement partner (MMP), app name, and platform.\n- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE` renames 1 to 10 registrations.\n- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE` deletes one registration. A dry run does not delete it.\n- `AMAZON_ADS_AD_TAGS_FIND` reads the ad tag. `maxResults` is 1. `tagCode` is data. DataDoe does not run it. Copy `tagId` to `adTagId` on a DSP event audience, and use the tag event name as `adTagEventName`.\n- `AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD` submits 1 to 500 deletion requests, one user each. Set `authorizeDeletion` to true. Each request uses scope `CONVERSIONS`, one target, and 1 to 9 match keys. DataDoe formats `EMAIL`, `PHONE`, `FIRST_NAME`, `LAST_NAME`, `CITY`, `STATE` and `POSTAL` by Amazon rules, then SHA-256 hashes them. Start `PHONE` with `+` or `00` and the country code. `ADDRESS` accepts only a SHA-256 digest. DataDoe does not hash a digest again. `MAID`, `MATCH_ID`, `RAMP_ID`, `REAL_ID`, `MERKLE_ID`, `KANTAR_ID`, `FIP` and `AREF_TOKEN` are sent as entered. DataDoe does not return the keys or values. A receipt does not confirm erasure. This Action needs PII access.\n\nA conversion definition read needs `event_manager_view`. A conversion definition change needs `ads_data_manager_edit` or `event_manager_edit`. A mobile app read needs `event_manager_view`, and a mobile app change needs `event_manager_edit`. An ad tag read needs `event_manager_view` or `ads_data_manager_view`. An identity deletion needs `event_manager_edit`. An empty page is a successful read. Amazon reports each success and each error at the same index as the request."
         }
       ]
     },
@@ -12124,7 +12137,7 @@
         "api": 200,
         "mcp": 50
       },
-      "description": "Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
+      "description": "Refund a seller-fulfilled Amazon order item in any marketplace. Use the currency of the marketplace. Amounts are totals for the refunded quantity, not unit prices. When Amazon lists VAT or sales tax separately for the order, send it in the tax fields. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.",
       "result": "The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.",
       "detailsJsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -12170,7 +12183,8 @@
               },
               "currency": {
                 "type": "string",
-                "const": "USD"
+                "pattern": "^[A-Z]{3}$",
+                "description": "ISO 4217 code of the marketplace currency, for example EUR for Amazon.de."
               },
               "amounts": {
                 "$ref": "#/$defs/ActionRequestOrderRefundAmounts"
@@ -12189,12 +12203,12 @@
             "type": "object",
             "properties": {
               "principal": {
-                "description": "Item price total for the refunded quantity, not a unit price. Maps to item-price-adj after any restocking fee is subtracted.",
+                "description": "Item price total for the refunded quantity, not a unit price. When Amazon lists VAT or sales tax separately for the order, leave it out here and send it in tax. Maps to item-price-adj after any restocking fee is subtracted.",
                 "type": "number",
                 "exclusiveMinimum": 0
               },
               "tax": {
-                "description": "Item tax total for the refunded quantity, not a unit price. Maps to item-tax-adj.",
+                "description": "Item VAT or sales tax total for the refunded quantity, not a unit price. Maps to item-tax-adj.",
                 "type": "number",
                 "exclusiveMinimum": 0
               },
@@ -49493,7 +49507,7 @@
           "audiences"
         ],
         "additionalProperties": false,
-        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Creates up to 10 audiences. Each item has one configuration and one country. Query and lookalike can be used with Sponsored Ads and DSP. Dataset, behavioral, combined, and event are DSP only. A query needs cleanRoomId, either sql or workflowId, and both timeWindowStart and timeWindowEnd. Set reachLevel on lookalike.query when you create a lookalike audience. A dataset or combined audience needs a description. A behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype. Read the new audienceId with exact find until status is ACTIVE and targetable is true before you target it."
+        "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Creates up to 10 audiences. Each item has one configuration and one country. Query and lookalike can be used with Sponsored Ads and DSP. Dataset, behavioral, combined, and event are DSP only. A query needs cleanRoomId, either sql or workflowId, and both timeWindowStart and timeWindowEnd. Set reachLevel on lookalike.query when you create a lookalike audience. A dataset or combined audience needs a description. A behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype. A DSP event audience uses the same advertiser as the lookup. For an ad tag, copy tagId from the ad tag lookup into audienceConfiguration.event.adTagId, and use the tag event name as rules.eventIdentifier.adTagEventName. For a conversion definition, copy the definition id into rules.eventIdentifier.conversionDefinitionId. Read the new audienceId with exact find until status is ACTIVE and targetable is true before you target it."
       }
     },
     {
@@ -50058,6 +50072,731 @@
         ],
         "additionalProperties": false,
         "description": "Amazon Ads API v1 audiences are in beta. audienceId is not an AMC audienceExecutionId. Deletes up to 100 audiences after reading them. Missing and non-deletable ids are reported and are not deleted. Deletion is permanent and does not delete the query or dataset. A dry run reads the audiences and does not delete them. A demo dry run returns an example in which every id is eligible. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser on this Seller or Vendor."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_CONVERSION_DEFINITIONS_FIND",
+      "label": "Find conversion definitions",
+      "group": "ads-event-manager",
+      "entity": "Conversion definition",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read conversion definitions for one advertiser. You can filter by 1 to 100 definition ids. maxResults is 1 to 100. Pass nextToken from the previous page with the same filters. A read needs event_manager_view.",
+      "result": "Definition id, name, type, counting method, ingestion method, event source, value, dataset, and timestamps, as Amazon supplied them, plus nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "conversionDefinitionIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Lists conversion definitions. Filter by 1 to 100 definition ids. maxResults is 1 to 100. Pass nextToken to read the next page."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_CONVERSION_DEFINITIONS_ADD",
+      "label": "Add conversion definitions",
+      "group": "ads-event-manager",
+      "entity": "Conversion definition",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Create 1 to 10 conversion definitions. Each item needs a name, conversion type, counting method, ingestion method, and event source. Value, dataset name, and measurement type are optional. Amazon returns each success and each error at the input index. A change needs ads_data_manager_edit or event_manager_edit.",
+      "result": "The created definition id for each successful input index, and the Amazon error for each failed index.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "conversionDefinitions": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "conversionType": {
+                  "type": "string",
+                  "enum": [
+                    "ADD_TO_SHOPPING_CART",
+                    "APPLICATION",
+                    "CHECKOUT",
+                    "CONTACT",
+                    "LEAD",
+                    "MOBILE_APP_FIRST_START",
+                    "OFF_AMAZON_PURCHASES",
+                    "OTHER",
+                    "PAGE_VIEW",
+                    "SEARCH",
+                    "SIGN_UP",
+                    "SUBSCRIBE"
+                  ]
+                },
+                "countingMethod": {
+                  "type": "string",
+                  "enum": [
+                    "EVERY",
+                    "FIRST"
+                  ]
+                },
+                "eventIngestionMethod": {
+                  "type": "string",
+                  "enum": [
+                    "AMAZON_AD_TAG",
+                    "BRAND_STORE",
+                    "MMP",
+                    "SERVER_TO_SERVER"
+                  ]
+                },
+                "eventSource": {
+                  "type": "string",
+                  "enum": [
+                    "ANDROID",
+                    "FIRE_TABLET",
+                    "FIRE_TV",
+                    "IOS",
+                    "MEASUREMENT_ATTRIBUTION_PARTNER",
+                    "OFFLINE",
+                    "WEBSITE"
+                  ]
+                },
+                "value": {
+                  "type": "number"
+                },
+                "dataSetName": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "measurementType": {
+                  "type": "string",
+                  "const": "SKAN"
+                }
+              },
+              "required": [
+                "name",
+                "conversionType",
+                "countingMethod",
+                "eventIngestionMethod",
+                "eventSource"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "conversionDefinitions"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Creates 1 to 10 conversion definitions. Amazon returns each success and each error at the same index as the request."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE",
+      "label": "Update conversion definitions",
+      "group": "ads-event-manager",
+      "entity": "Conversion definition",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Update 1 to 10 conversion definitions. Send the definition id and at least one of name, conversion type, counting method, event source, or value. A field you omit stays as it is. Ingestion method, dataset name, and measurement type cannot change. A change needs ads_data_manager_edit or event_manager_edit.",
+      "result": "The definition id for each successful input index, and the Amazon error for each failed index.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "conversionDefinitions": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "conversionDefinitionId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "conversionType": {
+                  "type": "string",
+                  "enum": [
+                    "ADD_TO_SHOPPING_CART",
+                    "APPLICATION",
+                    "CHECKOUT",
+                    "CONTACT",
+                    "LEAD",
+                    "MOBILE_APP_FIRST_START",
+                    "OFF_AMAZON_PURCHASES",
+                    "OTHER",
+                    "PAGE_VIEW",
+                    "SEARCH",
+                    "SIGN_UP",
+                    "SUBSCRIBE"
+                  ]
+                },
+                "countingMethod": {
+                  "type": "string",
+                  "enum": [
+                    "EVERY",
+                    "FIRST"
+                  ]
+                },
+                "eventSource": {
+                  "type": "string",
+                  "enum": [
+                    "ANDROID",
+                    "FIRE_TABLET",
+                    "FIRE_TV",
+                    "IOS",
+                    "MEASUREMENT_ATTRIBUTION_PARTNER",
+                    "OFFLINE",
+                    "WEBSITE"
+                  ]
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "conversionDefinitionId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "conversionDefinitions"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Updates 1 to 10 conversion definitions. A field you omit stays as it is. eventIngestionMethod, dataSetName, and measurementType cannot change."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND",
+      "label": "Find mobile app registrations",
+      "group": "ads-event-manager",
+      "entity": "Mobile app registration",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read mobile app registrations for one advertiser. You can filter by registration id, MMP, platform, bundle id, or the exact app name. maxResults is 1 to 100. Pass nextToken to read the next page. A read needs event_manager_view.",
+      "result": "Registration id, name, bundle, platform, MMP, dataset, SKAN settings, and activity fields, plus nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mobileAppRegistrationIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "mmpNameFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ADJUST",
+                    "AIRBRIDGE",
+                    "APPSFLYER",
+                    "BRANCH",
+                    "KOCHAVA",
+                    "SINGULAR",
+                    "TENJIN"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "platformFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ANDROID",
+                    "FIRE_TABLET",
+                    "FIRE_TV",
+                    "IOS"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "bundleIdFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "include"
+            ],
+            "additionalProperties": false
+          },
+          "mobileAppNameFilter": {
+            "type": "object",
+            "properties": {
+              "include": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "queryTermMatchType": {
+                "type": "string",
+                "const": "EXACT_MATCH"
+              }
+            },
+            "required": [
+              "include",
+              "queryTermMatchType"
+            ],
+            "additionalProperties": false
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Lists mobile app registrations. A name filter uses EXACT_MATCH. maxResults is 1 to 100. Pass nextToken to read the next page."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD",
+      "label": "Add mobile app registrations",
+      "group": "ads-event-manager",
+      "entity": "Mobile app registration",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Register 1 to 10 mobile apps. Each item needs a bundle id, MMP, app name, and platform. Platform is IOS, ANDROID, FIRE_TV, or FIRE_TABLET. A change needs event_manager_edit.",
+      "result": "The registration id for each successful input index, and the Amazon error for each failed index.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mobileAppRegistrations": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bundleId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mmpName": {
+                  "type": "string",
+                  "enum": [
+                    "ADJUST",
+                    "AIRBRIDGE",
+                    "APPSFLYER",
+                    "BRANCH",
+                    "KOCHAVA",
+                    "SINGULAR",
+                    "TENJIN"
+                  ]
+                },
+                "mobileAppName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform": {
+                  "type": "string",
+                  "enum": [
+                    "ANDROID",
+                    "FIRE_TABLET",
+                    "FIRE_TV",
+                    "IOS"
+                  ]
+                }
+              },
+              "required": [
+                "bundleId",
+                "mmpName",
+                "mobileAppName",
+                "platform"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "mobileAppRegistrations"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Registers 1 to 10 mobile apps. Amazon returns each registration id at the same index as the request."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE",
+      "label": "Update mobile app registrations",
+      "group": "ads-event-manager",
+      "entity": "Mobile app registration",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 10,
+        "mcp": 10
+      },
+      "description": "Rename 1 to 10 mobile app registrations. Send the registration id and the new app name. Other fields cannot change. A change needs event_manager_edit.",
+      "result": "The registration id for each successful input index, and the Amazon error for each failed index.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mobileAppRegistrations": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mobileAppRegistrationId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mobileAppName": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "mobileAppRegistrationId",
+                "mobileAppName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "mobileAppRegistrations"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Renames 1 to 10 mobile app registrations. Send the registration id and the new name."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE",
+      "label": "Remove mobile app registration",
+      "group": "ads-event-manager",
+      "entity": "Mobile app registration",
+      "access": "WRITE",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 1,
+        "mcp": 1
+      },
+      "description": "Delete one mobile app registration. Send exactly one registration id. Deletion is permanent. A dry run checks the request and does not delete the registration. DataDoe does not retry a delete that Amazon may already have accepted. A change needs event_manager_edit.",
+      "result": "The deleted registration id, or the Amazon error for that id.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mobileAppRegistrationIds": {
+            "minItems": 1,
+            "maxItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "mobileAppRegistrationIds"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Deletes one mobile app registration. Send exactly one id. Deletion is permanent. A dry run checks the request and does not delete the registration."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_AD_TAGS_FIND",
+      "label": "Find ad tag",
+      "group": "ads-event-manager",
+      "entity": "Ad tag",
+      "access": "READ",
+      "requiresPii": false,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": null,
+      "description": "Read the ad tag for one advertiser. maxResults is 1. The tag code is data. DataDoe does not run it. Use the returned tagId as adTagId when you create a DSP event audience. A read needs event_manager_view or ads_data_manager_view.",
+      "result": "tagId, tagCode, creationDateTime, and autoCreateStandardEventTemplates when Amazon sends it, plus nextToken.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "maxResults": {
+            "type": "number",
+            "const": 1
+          },
+          "nextToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Reads the advertiser ad tag. maxResults is 1. tagCode is returned as data. DataDoe does not run it. Pass nextToken when Amazon returns one."
+      }
+    },
+    {
+      "type": "AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD",
+      "label": "Add identity deletion requests",
+      "group": "ads-event-manager",
+      "entity": "Identity deletion request",
+      "access": "WRITE",
+      "requiresPii": true,
+      "accountAvailability": "SELLERS_AND_VENDORS",
+      "marketplaceNote": null,
+      "maxItems": {
+        "api": 500,
+        "mcp": 500
+      },
+      "description": "Submit 1 to 500 identity deletion requests, one user each. Set authorizeDeletion to true. Each request uses scope CONVERSIONS, one target, and 1 to 9 match keys with one value each. DataDoe formats EMAIL, PHONE, FIRST_NAME, LAST_NAME, CITY, STATE and POSTAL by Amazon rules, then SHA-256 hashes them. Start PHONE with + or 00 and the country code. ADDRESS accepts only a SHA-256 digest. DataDoe does not hash a digest again. MAID, MATCH_ID, RAMP_ID, REAL_ID, MERKLE_ID, KANTAR_ID, FIP and AREF_TOKEN are sent as entered. DataDoe does not return the keys or values. A receipt does not confirm erasure. This Action needs PII access and event_manager_edit.",
+      "result": "identityDeletionRequestId, creationDateTime, and scope for each accepted request. Keys and values are not returned.",
+      "detailsJsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "authorizeDeletion": {
+            "type": "boolean",
+            "const": true
+          },
+          "identityDeletionRequests": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "const": "CONVERSIONS"
+                },
+                "targets": {
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "matchKeys": {
+                        "type": "object",
+                        "properties": {
+                          "keys": {
+                            "minItems": 1,
+                            "maxItems": 9,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ADDRESS",
+                                    "CITY",
+                                    "EMAIL",
+                                    "FIRST_NAME",
+                                    "LAST_NAME",
+                                    "PHONE",
+                                    "POSTAL",
+                                    "STATE",
+                                    "AREF_TOKEN",
+                                    "FIP",
+                                    "KANTAR_ID",
+                                    "MAID",
+                                    "MATCH_ID",
+                                    "MERKLE_ID",
+                                    "RAMP_ID",
+                                    "REAL_ID"
+                                  ]
+                                },
+                                "values": {
+                                  "minItems": 1,
+                                  "maxItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "values"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "keys"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "matchKeys"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "scope",
+                "targets"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "adProduct": {
+            "type": "string",
+            "const": "AMAZON_DSP"
+          }
+        },
+        "required": [
+          "authorizeDeletion",
+          "identityDeletionRequests"
+        ],
+        "additionalProperties": false,
+        "description": "Amazon Ads API v1 beta. Omit adProduct to use the Sponsored Ads advertiser. Set adProduct to AMAZON_DSP to use the verified DSP advertiser. DataDoe does not send adProduct to Amazon. Submits 1 to 500 identity deletion requests, one user each. scope is CONVERSIONS. Each request has one target and 1 to 9 match keys, with one value each. Set authorizeDeletion to true. DataDoe formats EMAIL, PHONE, FIRST_NAME, LAST_NAME, CITY, STATE and POSTAL by Amazon rules, then SHA-256 hashes them. Start PHONE with + or 00 and the country code. ADDRESS accepts only a SHA-256 digest. DataDoe does not hash a digest again. MAID, MATCH_ID, RAMP_ID, REAL_ID, MERKLE_ID, KANTAR_ID, FIP and AREF_TOKEN are sent as entered. DataDoe does not return the keys or values. A receipt does not confirm that Amazon has erased the data."
       }
     },
     {

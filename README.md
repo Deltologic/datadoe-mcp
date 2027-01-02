@@ -413,6 +413,8 @@ The [tool definitions file](scheme/mcp-tools.json) has the input and output sche
 | `studio_webhook_triggers_list` | Studio | Lists the webhook triggers of a Flow, with their status and latest delivery. Change them by updating the Flow. |
 | `work_start` | Work | Sends a message to DataDoe Work and returns a conversation to check. |
 | `work_get` | Work | Returns a DataDoe Work conversation, with its status and responses. |
+| `work_tasks_list` | Work | Lists your scheduled and past Work Tasks. |
+| `work_task_cancel` | Work | Stops the future scheduled messages of one Work Task. |
 | `datadoe_support_ticket_create` | Support | Sends a request to DataDoe support. |
 | `datadoe_support_ticket_check` | Support | Reads a support request and its reply. |
 | `datadoe_support_ticket_update` | Support | Adds information to a support request. |

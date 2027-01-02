@@ -1,6 +1,6 @@
 # DataDoe Actions
 
-Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 317 Action types by group, with their limits, results, and group guides.
+Actions let AI agents and integrations read and change Amazon data through DataDoe. This page lists 326 Action types by group, with their limits, results, and group guides.
 
 - How to enable and run Actions: https://www.datadoe.com/hub/docs/datadoe-actions/introduction.md
 - Full JSON, including the JSON Schema of each Action's `details` (`detailsJsonSchema`): https://api.datadoe.com/api/v1/spec/action-scheme
@@ -419,7 +419,7 @@ Each `AMAZON_APLUS_CONTENT_FIND` result also has `publicImageUrls`, next to `dat
 - Accounts: Sellers only
 - Requires PII access: no
 - Max items: 200 (API) / 50 (MCP)
-- Description: Refund a US seller-fulfilled Amazon order item. Amounts are totals for the refunded quantity, not unit prices. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.
+- Description: Refund a seller-fulfilled Amazon order item in any marketplace. Use the currency of the marketplace. Amounts are totals for the refunded quantity, not unit prices. When Amazon lists VAT or sales tax separately for the order, send it in the tax fields. DataDoe subtracts a restocking fee from the item price. The REST API accepts up to 200 refund lines. MCP accepts up to 50 refund lines. A dry run returns the amounts DataDoe will send to Amazon. Amazon has no preview for this feed, so a dry run does not confirm that Amazon will accept the refund. An accepted line means Amazon accepted the adjustment. It does not confirm that the buyer has been paid.
 - Result: The result includes the feed ID, feed status, and one result per line. Each line is accepted, rejected, or unknown, with the Amazon code and message when Amazon returns them.
 
 #### `AMAZON_ORDERS_CONFIRM_SHIPMENT`: Confirm shipment
@@ -3352,6 +3352,7 @@ Before you use a new audience in a campaign, read it with `exact` and wait until
 - a dataset or combined audience needs a description
 - a behavioral audience needs one ASIN rule and the lookback Amazon requires for that subtype
 - a dataset, behavioral, combined, or event audience is for DSP only, so set `adProducts` to `AMAZON_DSP`
+- a DSP event audience uses the same advertiser as the lookup. For an ad tag, copy `tagId` from `AMAZON_ADS_AD_TAGS_FIND` into `audienceConfiguration.event.adTagId`, and use the tag event name as `rules[].eventIdentifier.adTagEventName`. For a conversion definition, copy the definition id from `AMAZON_ADS_CONVERSION_DEFINITIONS_FIND` into `rules[].eventIdentifier.conversionDefinitionId`
 
 `AMAZON_ADS_AUDIENCES_UPDATE` updates up to 100 audiences. A field you omit stays as it is. A parameter list you send replaces that list in full. You cannot send an empty list. The country, clean room, and lookalike reach stay as they were when you created the audience. A global advertiser cannot update audiences.
 
@@ -3396,6 +3397,109 @@ You can send more than one audience for the same SKU. DataDoe sends them in one 
 Read current audience prices from `amazon_listings_audience_pricing`. One row is one connection, marketplace, SKU, and audience. `unit_price` is the single-unit price. `quantity_discount_tiers` lists those tiers. When `discount_type` is `percent`, `value` is the percent off the single-unit price. When `discount_type` is `fixed`, `value` is the unit price.
 
 To check a price before you send it, run `dryRun`, then `AMAZON_LISTINGS_PRICING_UPDATE_VERIFY`, then `AMAZON_LISTINGS_PRICING_UPDATE`. When the change includes `productType`, `dryRun` checks the product-type schema. The verify Action asks Amazon to preview the price with replace, because validation preview does not accept merge. It does not change the price. The price update still merges that audience only.
+
+### Events and conversions
+
+Conversion definitions, mobile app registrations, the ad tag, and identity deletion for one advertiser.
+
+#### `AMAZON_ADS_CONVERSION_DEFINITIONS_FIND`: Find conversion definitions
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read conversion definitions for one advertiser. You can filter by 1 to 100 definition ids. maxResults is 1 to 100. Pass nextToken from the previous page with the same filters. A read needs event_manager_view.
+- Result: Definition id, name, type, counting method, ingestion method, event source, value, dataset, and timestamps, as Amazon supplied them, plus nextToken.
+
+#### `AMAZON_ADS_CONVERSION_DEFINITIONS_ADD`: Add conversion definitions
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Create 1 to 10 conversion definitions. Each item needs a name, conversion type, counting method, ingestion method, and event source. Value, dataset name, and measurement type are optional. Amazon returns each success and each error at the input index. A change needs ads_data_manager_edit or event_manager_edit.
+- Result: The created definition id for each successful input index, and the Amazon error for each failed index.
+
+#### `AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE`: Update conversion definitions
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Update 1 to 10 conversion definitions. Send the definition id and at least one of name, conversion type, counting method, event source, or value. A field you omit stays as it is. Ingestion method, dataset name, and measurement type cannot change. A change needs ads_data_manager_edit or event_manager_edit.
+- Result: The definition id for each successful input index, and the Amazon error for each failed index.
+
+#### `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND`: Find mobile app registrations
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read mobile app registrations for one advertiser. You can filter by registration id, MMP, platform, bundle id, or the exact app name. maxResults is 1 to 100. Pass nextToken to read the next page. A read needs event_manager_view.
+- Result: Registration id, name, bundle, platform, MMP, dataset, SKAN settings, and activity fields, plus nextToken.
+
+#### `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD`: Add mobile app registrations
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Register 1 to 10 mobile apps. Each item needs a bundle id, MMP, app name, and platform. Platform is IOS, ANDROID, FIRE_TV, or FIRE_TABLET. A change needs event_manager_edit.
+- Result: The registration id for each successful input index, and the Amazon error for each failed index.
+
+#### `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE`: Update mobile app registrations
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 10 (API) / 10 (MCP)
+- Description: Rename 1 to 10 mobile app registrations. Send the registration id and the new app name. Other fields cannot change. A change needs event_manager_edit.
+- Result: The registration id for each successful input index, and the Amazon error for each failed index.
+
+#### `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE`: Remove mobile app registration
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: 1 (API) / 1 (MCP)
+- Description: Delete one mobile app registration. Send exactly one registration id. Deletion is permanent. A dry run checks the request and does not delete the registration. DataDoe does not retry a delete that Amazon may already have accepted. A change needs event_manager_edit.
+- Result: The deleted registration id, or the Amazon error for that id.
+
+#### `AMAZON_ADS_AD_TAGS_FIND`: Find ad tag
+
+- Access: Read
+- Accounts: Sellers and Vendors
+- Requires PII access: no
+- Max items: not limited, every call counts as 1 item
+- Description: Read the ad tag for one advertiser. maxResults is 1. The tag code is data. DataDoe does not run it. Use the returned tagId as adTagId when you create a DSP event audience. A read needs event_manager_view or ads_data_manager_view.
+- Result: tagId, tagCode, creationDateTime, and autoCreateStandardEventTemplates when Amazon sends it, plus nextToken.
+
+#### `AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD`: Add identity deletion requests
+
+- Access: Write
+- Accounts: Sellers and Vendors
+- Requires PII access: yes
+- Max items: 500 (API) / 500 (MCP)
+- Description: Submit 1 to 500 identity deletion requests, one user each. Set authorizeDeletion to true. Each request uses scope CONVERSIONS, one target, and 1 to 9 match keys with one value each. DataDoe formats EMAIL, PHONE, FIRST_NAME, LAST_NAME, CITY, STATE and POSTAL by Amazon rules, then SHA-256 hashes them. Start PHONE with + or 00 and the country code. ADDRESS accepts only a SHA-256 digest. DataDoe does not hash a digest again. MAID, MATCH_ID, RAMP_ID, REAL_ID, MERKLE_ID, KANTAR_ID, FIP and AREF_TOKEN are sent as entered. DataDoe does not return the keys or values. A receipt does not confirm erasure. This Action needs PII access and event_manager_edit.
+- Result: identityDeletionRequestId, creationDateTime, and scope for each accepted request. Keys and values are not returned.
+
+#### Guide: Events and conversions
+
+These Actions read and change conversion definitions, mobile app registrations, the ad tag, and identity deletion for one advertiser. They are in beta.
+
+Omit `adProduct` to use the Sponsored Ads advertiser. Set `adProduct` to `AMAZON_DSP` to use the verified DSP advertiser on this Seller or Vendor. Use the same advertiser when you look up an id and when you create a DSP event audience.
+
+- `AMAZON_ADS_CONVERSION_DEFINITIONS_FIND` lists definitions. Filter by 1 to 100 ids. `maxResults` is 1 to 100. Pass `nextToken` to read the next page.
+- `AMAZON_ADS_CONVERSION_DEFINITIONS_ADD` creates 1 to 10 definitions. Each item needs a name, conversion type, counting method, ingestion method, and event source.
+- `AMAZON_ADS_CONVERSION_DEFINITIONS_UPDATE` changes 1 to 10 definitions. A field you omit stays as it is. You cannot change the ingestion method, dataset name, or measurement type.
+- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_FIND` lists app registrations. A name filter uses `EXACT_MATCH`.
+- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_ADD` registers 1 to 10 apps. Each item needs a bundle id, mobile measurement partner (MMP), app name, and platform.
+- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_UPDATE` renames 1 to 10 registrations.
+- `AMAZON_ADS_MOBILE_APP_REGISTRATIONS_REMOVE` deletes one registration. A dry run does not delete it.
+- `AMAZON_ADS_AD_TAGS_FIND` reads the ad tag. `maxResults` is 1. `tagCode` is data. DataDoe does not run it. Copy `tagId` to `adTagId` on a DSP event audience, and use the tag event name as `adTagEventName`.
+- `AMAZON_ADS_IDENTITY_DELETION_REQUESTS_ADD` submits 1 to 500 deletion requests, one user each. Set `authorizeDeletion` to true. Each request uses scope `CONVERSIONS`, one target, and 1 to 9 match keys. DataDoe formats `EMAIL`, `PHONE`, `FIRST_NAME`, `LAST_NAME`, `CITY`, `STATE` and `POSTAL` by Amazon rules, then SHA-256 hashes them. Start `PHONE` with `+` or `00` and the country code. `ADDRESS` accepts only a SHA-256 digest. DataDoe does not hash a digest again. `MAID`, `MATCH_ID`, `RAMP_ID`, `REAL_ID`, `MERKLE_ID`, `KANTAR_ID`, `FIP` and `AREF_TOKEN` are sent as entered. DataDoe does not return the keys or values. A receipt does not confirm erasure. This Action needs PII access.
+
+A conversion definition read needs `event_manager_view`. A conversion definition change needs `ads_data_manager_edit` or `event_manager_edit`. A mobile app read needs `event_manager_view`, and a mobile app change needs `event_manager_edit`. An ad tag read needs `event_manager_view` or `ads_data_manager_view`. An identity deletion needs `event_manager_edit`. An empty page is a successful read. Amazon reports each success and each error at the same index as the request.
 
 ### Brands and creative assets
 
