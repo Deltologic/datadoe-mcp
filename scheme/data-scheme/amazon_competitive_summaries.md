@@ -36,7 +36,7 @@ actions_details_schema_get reports whether each Action type is enabled for the O
 - `seller_or_vendor_name` (`TEXT`, required) — DataDoe connection context display name for the seller or vendor.
 - `marketplace_seller_id` (`TEXT`, nullable) — Amazon Seller Central seller ID from the connection (connection_seller_id). Null when the connection has no seller ID.
 - `asin` (`TEXT`, required)
-- `featured_buying_options` (`JSON`, nullable) — Amazon featuredBuyingOptions array from the latest successful competitive summary, including nested promotions.
+- `featured_buying_options` (`JSON`, nullable) — Amazon featuredBuyingOptions array from the latest successful competitive summary, including nested promotions. Amazon does not currently support it in Saudi Arabia or the United Arab Emirates, so the array is empty there, even when an ASIN has a Featured Offer. For Buy Box data in those marketplaces, use amazon_item_offers.
 - `lowest_priced_offers` (`JSON`, nullable) — Amazon lowestPricedOffers array from the latest successful competitive summary, including nested promotions.
 - `reference_prices` (`JSON`, nullable) — Amazon referencePrices array from the latest successful competitive summary.
 - `similar_items` (`JSON`, nullable) — Amazon similarItems array from the latest successful competitive summary.
